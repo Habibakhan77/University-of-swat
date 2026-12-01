@@ -280,7 +280,7 @@ export async function runSeed(strapi: Core.Strapi, options: SeedOptions): Promis
       const facultyPhoto = FACULTY_PHOTOS[f.slug];
       const fImage = facultyPhoto
         ? await media.photo(facultyPhoto, 'cover')
-        : await media.image({ ratio: 'cover', key: `faculty-${f.slug}`, title: f.shortName, kicker: f.type === 'center' ? 'Centre' : 'Faculty', theme: f.accent });
+        : await media.image({ ratio: 'cover', key: `faculty-${f.slug}`, title: f.shortName, kicker: f.type === 'center' ? 'Centre' : 'Faculty', theme: f.accent === 'gold' ? 'grey' : f.accent });
       const facultyId = await w.create(
         'api::faculty.faculty',
         {
@@ -638,7 +638,7 @@ export async function runSeed(strapi: Core.Strapi, options: SeedOptions): Promis
     const partners: Array<Record<string, unknown>> = [];
     for (const p of PARTNERS) {
       const { key, ...rest } = p;
-      partners.push({ ...rest, logo: await media.image({ ratio: 'square', key: `partner-${key}`, title: p.name, kicker: 'Partner logo', theme: 'gold' }) });
+      partners.push({ ...rest, logo: await media.image({ ratio: 'square', key: `partner-${key}`, title: p.name, kicker: 'Partner logo', theme: 'grey' }) });
     }
     const homePhotos = await homePhotoFields(media);
     await w.single(

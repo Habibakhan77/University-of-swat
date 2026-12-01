@@ -1820,3 +1820,32 @@ consistency). Content, data and colours unchanged.
   was 138px), since the footer's card already brings its own top space
 - Unchanged: the card still overlaps the footer's top edge; the bottom bar (copyright, Admin login, Back to
   top) is as before. Checked at 1440, 1024 and 375px, English and Urdu, light and dark (no horizontal scroll)
+
+## Judge feedback (branch `judge-feedback`)
+
+- **Colours: green and maroon only.** The university logo has no gold or yellow, so neither has the site. The
+  gold ramp is gone from the design tokens; maroon is the accent (buttons, eyebrow rules, highlights, chips,
+  badges, the assistant, the footer); the warm "sand" neutral is now the neutral grey of the university flag.
+  On green and photo backgrounds, former gold buttons, icons and rules are white or light green. The Strapi
+  admin theme follows (maroon "alternative" accents, grey warnings), as do the OG images and theme colour.
+  The style guide lists measured WCAG contrast (all AA, light and dark; dark-mode maroon buttons 6.7:1)
+- **Homepage order:** the Vice Chancellor's message (his portrait and his verbatim published words, linked to
+  the source on uswat.edu.pk) is now the second section, straight after the hero
+- **Find your program** bar right under the hero: level, faculty and program dropdowns filled from Strapi;
+  Go opens the program page, or the programs list filtered by level and faculty. A plain GET form without JS
+- **Slimmer header:** one compact row (crest, name, menu, search, Apply). Once scrolled it shrinks to a thin,
+  opaque sticky bar (crest + menu + Apply) with a soft shadow; the slimmer utility bar scrolls away.
+  Ctrl/Cmd+K still opens search. Compact on phones (56px, 52px once scrolled)
+- **Students & Campus Life** replaces "Campus Life" (Strapi Site Settings, en + ur): a students' hub with
+  Online Services, Admissions, Hostels, Societies & YDC, Library, Sports, Alumni and Forms, each with an icon
+  and one line. The /campus-life page shows the same hub tiles and an "Online services" section (Strapi's
+  external systems). Mobile menu links now show icon + one line too. Header and mega menus are always opaque
+- **A–Z index** at `/a-z` and `/ur/a-z`: every page and service in the menu, the external systems and every
+  faculty, department, program and office in Strapi, filed by letter ("Department of Physics" under P),
+  with letter chips, a live filter and a count. Built from the cached search index, so it updates when
+  editors publish. Linked from the footer (Strapi), the search dialog and the sitemap
+- **Lighter feel:** removed the decorative swooshes, waves, corner sweeps, gateway line art and most mountain
+  art; kept the small hero mountain mark and the footer valley as the Swat identity. Softer neutral
+  background; section cards keep their real university photos
+- Seed data (`cms/scripts/seed/data/navigation.ts`, `site.ts`) updated so a fresh seed has the new menu,
+  footer link and A–Z link; the running database was updated in place

@@ -59,11 +59,11 @@ export const SITE_SETTINGS = {
       },
       {
         title: 'University',
-        links: [link('About', '/about'), link('Administration', '/administration'), link('Research', '/research'), link('Campus Life', '/campus-life'), link('Alumni', '/administration/alumni-association'), link('Contact', '/contact')],
+        links: [link('About', '/about'), link('Administration', '/administration'), link('Research', '/research'), link('Students & Campus Life', '/campus-life'), link('Alumni', '/administration/alumni-association'), link('Contact', '/contact')],
       },
       {
         title: 'Resources',
-        links: [link('Downloads', '/downloads'), link('Tenders', '/tenders'), link('Jobs', '/jobs'), link('Faculty Directory', '/faculty-directory')],
+        links: [link('Downloads', '/downloads'), link('Tenders', '/tenders'), link('Jobs', '/jobs'), link('Faculty Directory', '/faculty-directory'), link('A–Z index', '/a-z')],
       },
     ],
     socialLinks: [
@@ -110,8 +110,8 @@ export const SITE_SETTINGS = {
     ],
     footerColumns: [
       { title: 'تعلیم', links: [link('داخلے', '/admissions'), link('پروگرام', '/academics/programs'), link('فیس اسٹرکچر', '/admissions#fees'), link('وظائف', '/admissions#scholarships')] },
-      { title: 'جامعہ', links: [link('تعارف', '/about'), link('انتظامیہ', '/administration'), link('تحقیق', '/research'), link('کیمپس لائف', '/campus-life'), link('سابق طلبہ', '/administration/alumni-association'), link('رابطہ', '/contact')] },
-      { title: 'وسائل', links: [link('ڈاؤن لوڈز', '/downloads'), link('ٹینڈرز', '/tenders'), link('ملازمتیں', '/jobs'), link('اساتذہ کی فہرست', '/faculty-directory')] },
+      { title: 'جامعہ', links: [link('تعارف', '/about'), link('انتظامیہ', '/administration'), link('تحقیق', '/research'), link('طلبہ و کیمپس لائف', '/campus-life'), link('سابق طلبہ', '/administration/alumni-association'), link('رابطہ', '/contact')] },
+      { title: 'وسائل', links: [link('ڈاؤن لوڈز', '/downloads'), link('ٹینڈرز', '/tenders'), link('ملازمتیں', '/jobs'), link('اساتذہ کی فہرست', '/faculty-directory'), link('اے تا زیڈ فہرست', '/a-z')] },
     ],
     copyright: '© جامعہ سوات۔ جملہ حقوق محفوظ ہیں۔',
     defaultSeo: { metaTitle: 'جامعہ سوات', metaDescription: 'جامعہ سوات کی سرکاری ویب سائٹ: داخلے، پروگرام، تحقیق، خبریں اور خدمات۔' },

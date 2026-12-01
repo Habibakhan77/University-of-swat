@@ -86,14 +86,14 @@ export const RATIOS = {
 
 export type Ratio = keyof typeof RATIOS;
 
-/** Brand palette from the university logo. */
+/** Brand palette from the university logo (green, maroon) and the flag's neutral grey; no gold or yellow. */
 const THEMES = {
-  green: { from: '#145c3c', to: '#082a1b', line: '#d4a72c', ridge: '#04170e' },
-  maroon: { from: '#7d2233', to: '#3f0f19', line: '#d4a72c', ridge: '#26080e' },
-  gold: { from: '#a67f17', to: '#5e4512', line: '#f7f3e8', ridge: '#2c1f08' },
-  slate: { from: '#2f4650', to: '#162126', line: '#d4a72c', ridge: '#0c1417' },
-  teal: { from: '#0f6e6e', to: '#073b3d', line: '#e3c060', ridge: '#032224' },
-  blue: { from: '#1f4e8c', to: '#0c2547', line: '#e3c060', ridge: '#06152b' },
+  green: { from: '#145c3c', to: '#082a1b', line: '#e2e5e5', ridge: '#04170e' },
+  maroon: { from: '#7d2233', to: '#3f0f19', line: '#e2e5e5', ridge: '#26080e' },
+  grey: { from: '#6c7473', to: '#2a2e2e', line: '#f6f7f7', ridge: '#111313' },
+  slate: { from: '#2f4650', to: '#162126', line: '#e2e5e5', ridge: '#0c1417' },
+  teal: { from: '#0f6e6e', to: '#073b3d', line: '#e2e5e5', ridge: '#032224' },
+  blue: { from: '#1f4e8c', to: '#0c2547', line: '#e2e5e5', ridge: '#06152b' },
   coral: { from: '#b2453a', to: '#5a1d17', line: '#f7f3e8', ridge: '#33100d' },
 } as const;
 
