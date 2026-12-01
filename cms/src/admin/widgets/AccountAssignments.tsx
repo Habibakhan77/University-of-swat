@@ -17,10 +17,13 @@ import {
 import { Cross } from '@strapi/icons';
 import { useDashboard, type DashboardData, type SuperAdminData } from './api';
 import { ActionLink, SectionLabel } from './parts';
+import { FacultyLogins } from './FacultyLogins';
 
 const isSuperAdmin = (d: DashboardData | null): d is SuperAdminData => d?.role === 'super-admin';
 
 /**
+ * Department Editor: faculty logins for their own department(s) (FacultyLogins).
+ *
  * Super Admin: who edits what. Assign Department Editors (Department Admins) to a department and link a
  * Faculty Member login to its profile. Users are invited and given a role in Settings → Users first.
  */
@@ -36,7 +39,8 @@ export function AccountAssignments() {
   const [busy, setBusy] = useState(false);
 
   if (error) return <Widget.Error>Could not load departments and users.</Widget.Error>;
-  if (raw && !data) return <Widget.NoPermissions>Only a Super Admin can assign accounts.</Widget.NoPermissions>;
+  if (raw?.role === 'department-editor') return <FacultyLogins departmentNames={raw.departments.map((d) => d.name)} />;
+  if (raw && !data) return <Widget.NoPermissions>Only a Super Admin or a Department Editor can manage logins.</Widget.NoPermissions>;
   if (!data) return <Widget.Loading />;
 
   const department = data.departments.find((d) => d.documentId === departmentId);
