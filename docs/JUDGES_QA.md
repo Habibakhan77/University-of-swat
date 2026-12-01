@@ -101,7 +101,7 @@ On the server, the webhook travels on the internal Docker network; Nginx blocks 
 |---|---|
 | **Super Admin** | Everything, including users, roles and settings |
 | **Media Cell Editor** | Create, edit and publish news, announcements, events and homepage hero slides; use the Media Library |
-| **Department Editor** (Department Admin) | Edit **only their own department**: its page (overview, vision, mission, head's message, contact) and its programs, faculty members, news and events, publications, labs, alumni stories, achievements, gallery, downloads and research projects. Cannot hide a department, change its address or assign editors |
+| **Department Editor** (Department Admin) | Edit **only their own department**: its page (overview, vision, mission, head's message, contact) and its programs, faculty members, news and events, publications, labs, alumni stories, achievements, gallery, downloads and research projects. Can create, deactivate and reactivate **faculty logins for their own department's teachers**. Cannot hide a department, change its address, assign editors or create any other kind of account |
 | **Faculty Member** | Edit **only their own profile** (qualification, specialization, biography, photo, contact, Google Scholar / ORCID) and **their own publications**. Name, designation, department and "head" are set by the department |
 
 How the rules work:
@@ -109,8 +109,18 @@ How the rules work:
 - **Department Admins**: each Department has a list of editor e-mail addresses. A Super Admin assigns them in the
   *Department admins & faculty logins* widget on the admin homepage (pick a department, pick a user with the
   Department Editor role, **Assign**); the endpoint refuses users who don't have that role.
-- **Faculty logins**: each Faculty Member profile has a private *Account email*. The Super Admin links a login in the
-  same widget; one login edits one profile.
+- **Faculty logins**: each Faculty Member profile has a private *Account email*; one login edits one profile.
+  A **Department Editor** manages the logins of their own department in the same widget: pick one of their
+  faculty members, enter the teacher's name and e-mail, **Create login and get link**. Strapi's own invite flow
+  creates the account and the widget shows the registration link with a **Copy link** button, to send on
+  WhatsApp or by e-mail; the teacher opens it and chooses their own password. The widget lists the department's
+  logins (Active / Invite sent / Deactivated) with **Deactivate** and **Reactivate**. Deactivating blocks sign-in
+  at once and voids an unused invite link; reactivating a teacher who never registered issues a fresh link.
+  The server (`cms/src/bootstrap/faculty-logins.ts`) decides everything: the faculty member must be in the
+  editor's department, the new account always gets the Faculty Member role (never Super Admin, Department Editor
+  or Media Cell, whatever the request says), and only Faculty Member logins linked to the editor's own
+  department can be deactivated or reactivated. The Super Admin keeps full control: linking any existing login
+  to any profile in the widget, and every user in Settings → Users.
 - **Hiding a department**: the Super Admin switches off **isActive** on the department. It disappears from the
   website, menus, search, the faculty directory and the live counters; nothing is deleted. Editors can't change it.
 

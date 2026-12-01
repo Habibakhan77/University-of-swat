@@ -183,7 +183,8 @@ export default {
         icon: User,
         title: { id: 'uswat.widget.assignments', defaultMessage: 'Department admins & faculty logins' },
         component: async () => (await import('./widgets/AccountAssignments')).AccountAssignments,
-        permissions: [{ action: 'admin::users.update' }],
+        // Super Admins and Department Editors (their faculty logins); not Media Cell or Faculty Members.
+        permissions: [{ action: 'plugin::content-manager.explorer.update', subject: 'api::department.department' }],
       },
       // Strapi Cloud's "Deploy Now" advert (only present when the Cloud plugin is installed).
       ...builtIn.filter((widget) => widget.id !== 'deploy-now'),

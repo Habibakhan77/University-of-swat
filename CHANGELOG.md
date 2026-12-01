@@ -1809,6 +1809,21 @@ consistency). Content, data and colours unchanged.
 - Renamed the link to **Admin login** (Urdu "ایڈمن لاگ ان"), same key icon; it opens `/admin` in a new tab
   (`target="_blank" rel="noopener"`, with a screen-reader "opens in a new tab" note)
 
+## Department Editors manage their own department's faculty logins
+
+- The *Department admins & faculty logins* widget now opens for Department Editors too (widget permission:
+  update Department, which Super Admins and Department Editors have; Media Cell and Faculty Members don't)
+- A Department Editor sees only their department's faculty members and can **create a faculty login** (pick a
+  member, name, e-mail), see the department's logins with their status (Active / Invite sent / Deactivated),
+  and **deactivate / reactivate** them
+- Invites use Strapi's own registration flow; the widget shows the registration link with a **Copy link**
+  button to send on WhatsApp or by e-mail. Deactivating blocks sign-in at once and voids an unused link;
+  reactivating someone who never registered issues a fresh link
+- Server-side rules (`cms/src/bootstrap/faculty-logins.ts`, `GET/POST /uswat/faculty-logins`,
+  `POST /uswat/faculty-logins/status`): the member must be in the editor's department, the account always gets
+  the Faculty Member role, and only Faculty-Member-only logins linked to the editor's department can be changed.
+  The Super Admin view is unchanged
+
 ## Compact footer
 
 - The green footer is about a quarter shorter on desktop (1440px: green area 634 → 490px, the part above the
