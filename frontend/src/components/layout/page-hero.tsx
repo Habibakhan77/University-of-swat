@@ -9,7 +9,7 @@ import { displaySerif } from "@/lib/hero-font";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/ui/breadcrumbs";
 import { Container } from "@/components/ui/container";
 import { ImageCredit } from "@/components/ui/image-credit";
-import { GandharaPattern, GoldWave, PeakLineArt, Swoosh } from "@/components/brand/motifs";
+import { GandharaPattern } from "@/components/brand/motifs";
 
 interface PageHeroProps {
   locale: Locale;
@@ -33,7 +33,7 @@ interface PageHeroProps {
   size?: "default" | "compact";
 }
 
-/** Splits a title so its last word can carry the gold swoosh. */
+/** Splits a title into its words and the last word (kept together on one line). */
 function splitLast(title: string): [string, string] {
   const words = title.trim().split(/\s+/);
   if (words.length < 2) return ["", title.trim()];
@@ -42,8 +42,8 @@ function splitLast(title: string): [string, string] {
 
 /**
  * Compact page header in the homepage's design language, shared by About, Academics, faculty profiles and
- * News: breadcrumbs on the page background, then a deep-green rounded band with the gold eyebrow rule, a
- * serif title whose last word carries the gold swoosh, a short intro, optional chips and actions, and a
+ * News: breadcrumbs on the page background, then a deep-green rounded band with the maroon eyebrow rule, a
+ * serif title whose last word carries the maroon swoosh, a short intro, optional chips and actions, and a
  * photo (from Strapi) on the end side that melts into the green. Without a photo the end side shows `art`
  * or a faint Gandhara pattern.
  */
@@ -80,7 +80,6 @@ export function PageHero({ locale, breadcrumbs, eyebrow, title, titleLang, intro
               />
               {/* Melts into the green: from the bottom on phones, from the text side from 768px. */}
               <span aria-hidden className="absolute inset-0 bg-linear-to-t from-forest-900 via-forest-900/25 to-transparent md:bg-linear-to-r md:via-forest-900/45 md:via-35% md:to-transparent md:to-75% rtl:md:bg-linear-to-l" />
-              <GoldWave className="absolute inset-x-0 -bottom-px h-6 text-gold-bright md:hidden" />
               {image.credit ? <ImageCredit credit={image.credit} className="absolute end-3 top-3 md:top-auto md:bottom-3" /> : null}
             </div>
           ) : side ? (
@@ -90,21 +89,19 @@ export function PageHero({ locale, breadcrumbs, eyebrow, title, titleLang, intro
             </div>
           ) : null}
 
-          <PeakLineArt className="pointer-events-none absolute start-0 bottom-0 -z-10 w-72 text-white opacity-[0.07] rtl:-scale-x-100" />
 
           <div className={cn("relative flex flex-col items-start justify-center gap-4 px-6 pb-8 sm:px-10 sm:pb-10 md:order-1 md:py-10 lg:px-14", image ? "pt-2" : "pt-8 sm:pt-10", !side && "max-w-5xl", compact && "pb-7 sm:pb-8 md:py-8")}>
-            <p className="inline-flex items-center gap-3 text-overline text-gold-200 uppercase">
-              <span aria-hidden className="h-0.5 w-10 shrink-0 rounded-full bg-gold-400" />
+            <p className="inline-flex items-center gap-3 text-overline text-forest-100 uppercase">
+              <span aria-hidden className="h-0.5 w-10 shrink-0 rounded-full bg-white/50" />
               {eyebrow}
             </p>
             <h1
               lang={titleLang}
-              className={cn(compact ? "text-heading-xl sm:text-[2.25rem] sm:leading-tight" : "text-display-lg", "text-balance text-sand-50", serif)}
+              className={cn(compact ? "text-heading-xl sm:text-[2.25rem] sm:leading-tight" : "text-display-lg", "text-balance text-grey-50", serif)}
             >
               {lead}
               <span className="relative inline-block whitespace-nowrap">
                 {last}
-                <Swoosh className="absolute -bottom-2.5 start-0 h-3 w-full text-gold-bright" />
               </span>
             </h1>
             {intro ? (

@@ -3,7 +3,6 @@ import { iconFor } from "@/lib/icons";
 import type { StatItem } from "@/lib/strapi/home";
 import type { SiteImage } from "@/lib/strapi/site";
 import { Container } from "@/components/ui/container";
-import { GoldWave } from "@/components/brand/motifs";
 import { StatCounter } from "./stat-counter";
 
 interface StatsBandProps {
@@ -17,8 +16,8 @@ interface StatsBandProps {
 
 /**
  * "The University at a Glance": a rounded deep-green banner with the heading, the live counters separated
- * by thin dividers (each with a gold icon) and, on the end side, a real photo that melts into the green
- * with a gold wave along its bottom edge. Below 1280px the photo sits on top. The values come from
+ * by thin dividers (each with a maroon icon) and, on the end side, a real photo that melts into the green
+ * (no decorative wave). Below 1280px the photo sits on top. The values come from
  * GET /api/stats, which Strapi counts from the database (published campuses, faculties and programs,
  * active departments), so they are never 0 and never out of date; they count up as the banner scrolls
  * into view (CSS only, off for reduced motion).
@@ -35,7 +34,6 @@ export function StatsBand({ stats, eyebrow, title, intlLocale, image }: StatsBan
               <Image src={image.src} alt="" fill sizes="(min-width: 1280px) 32vw, 100vw" className="object-cover object-[50%_40%]" />
               {/* Melts into the green: from the bottom up to 1279px, from the text side from 1280px. */}
               <span className="absolute inset-0 bg-linear-to-t from-forest-900 via-forest-900/20 to-transparent xl:bg-linear-to-r xl:from-forest-900 xl:via-forest-900/40 xl:via-30% xl:to-transparent xl:to-60% rtl:xl:bg-linear-to-l" />
-              <GoldWave className="absolute inset-x-0 -bottom-px h-7 text-gold-bright sm:h-9" />
             </div>
           ) : null}
 
@@ -43,7 +41,7 @@ export function StatsBand({ stats, eyebrow, title, intlLocale, image }: StatsBan
             className={`relative grid gap-7 px-6 py-6 sm:px-8 sm:py-8 xl:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] xl:items-center xl:gap-8 xl:py-10 xl:ps-10 ${image ? "xl:pe-[33%]" : "xl:pe-10"}`}
           >
             <div className="flex flex-col gap-3">
-              <p className="inline-flex items-center gap-3 text-overline tracking-[0.18em] text-gold-bright uppercase">
+              <p className="inline-flex items-center gap-3 text-overline tracking-[0.18em] text-white uppercase">
                 <span aria-hidden className="h-0.5 w-9 rounded-full bg-current" />
                 {eyebrow}
               </p>
@@ -61,7 +59,7 @@ export function StatsBand({ stats, eyebrow, title, intlLocale, image }: StatsBan
                         The icon lives inside <dd>: a <dl> group may only contain <dt> and <dd>. */}
                     <dt className="order-3 text-body-sm font-medium text-forest-50">{stat.label}</dt>
                     <dd className="order-2 flex flex-col items-center gap-2">
-                      <Icon aria-hidden className="size-8 text-gold-bright" strokeWidth={1.5} />
+                      <Icon aria-hidden className="size-8 text-white" strokeWidth={1.5} />
                       <span className="text-display-lg leading-none text-white">
                         <StatCounter value={stat.value} suffix={stat.suffix} intlLocale={intlLocale} />
                       </span>

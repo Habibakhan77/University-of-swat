@@ -50,7 +50,7 @@ export function ThemeToggle({
         size === "sm" ? "size-8" : "size-11",
         tone === "surface" && "text-fg-muted hover:bg-canvas-subtle hover:text-fg",
         tone === "inverted" &&
-          "text-forest-50 hover:bg-white/10 hover:text-gold-300 focus-visible:text-gold-300 focus-visible:outline-gold-300",
+          "text-forest-50 hover:bg-white/10 hover:text-forest-200 focus-visible:text-forest-200 focus-visible:outline-forest-200",
         showLabel &&
           "h-12 w-full justify-between rounded-xl border border-line bg-surface px-4 text-body-sm text-fg shadow-xs hover:bg-surface",
         className,

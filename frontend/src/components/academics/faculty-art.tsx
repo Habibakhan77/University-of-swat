@@ -14,7 +14,8 @@ export const FACULTY_ACCENTS: Record<FacultyAccent, { base: string; deep: string
   teal: { base: "#0f6e6e", deep: "#04292a", tint: "#a7dcd9" },
   blue: { base: "#1f4e8c", deep: "#0a1d3a", tint: "#b9cdea" },
   coral: { base: "#a8402f", deep: "#3d140d", tint: "#f3c3b8" },
-  gold: { base: "#80600f", deep: "#2c1f08", tint: "#efd993" },
+  // "gold" is a stored Strapi value; it now renders as the neutral flag grey (the site has no gold or yellow).
+  gold: { base: "#4d5756", deep: "#161a1a", tint: "#cfd5d4" },
 };
 
 /**

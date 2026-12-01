@@ -7,7 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { iconFor } from "@/lib/icons";
 import { langAttr } from "@/lib/strapi/academics-model";
 import type { Facility } from "@/lib/strapi/organisation-model";
-import { GandharaPattern, MountainRidge } from "@/components/brand/motifs";
+import { GandharaPattern } from "@/components/brand/motifs";
 import { ImageCredit } from "@/components/ui/image-credit";
 
 /** A Campus Life page as a card: its photo (or icon artwork when none is published), title and summary. */
@@ -15,7 +15,7 @@ export function FacilityCard({ facility, priority = false }: { facility: Facilit
   const locale = useLocale();
   const t = useTranslations("organisation");
   return (
-    <article className="group/facility relative flex h-full flex-col overflow-hidden rounded-3xl border border-line/70 bg-surface shadow-xs transition-[border-color,box-shadow] hover:border-gold-400/70 hover:shadow-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
+    <article className="group/facility relative flex h-full flex-col overflow-hidden rounded-3xl border border-line/70 bg-surface shadow-xs transition-[border-color,box-shadow] hover:border-accent/70 hover:shadow-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
       <div className="relative isolate aspect-video overflow-hidden bg-forest-800">
         {facility.image ? (
           <>
@@ -32,8 +32,7 @@ export function FacilityCard({ facility, priority = false }: { facility: Facilit
         ) : (
           <>
             <GandharaPattern className="-z-10 text-white/[0.07]" />
-            <MountainRidge className="absolute inset-x-0 bottom-0 -z-10 h-1/3 w-full text-black/20" />
-            <NamedIcon iconName={facility.icon} aria-hidden strokeWidth={1.25} className="absolute inset-0 m-auto size-16 text-gold-200" />
+            <NamedIcon iconName={facility.icon} aria-hidden strokeWidth={1.25} className="absolute inset-0 m-auto size-16 text-forest-100" />
           </>
         )}
       </div>

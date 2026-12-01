@@ -5,7 +5,6 @@ import type { Partner } from "@/lib/strapi/home";
 import { isExternalHref } from "@/lib/strapi/site";
 import { Container } from "@/components/ui/container";
 import { SmartLink } from "@/components/layout/smart-link";
-import { PeaksAndPines } from "@/components/brand/motifs";
 import { HomeSectionHeader } from "@/components/home/home-section-header";
 import { cn } from "@/lib/cn";
 
@@ -50,7 +49,6 @@ export function PartnersSection({ partners, locale, labels }: PartnersSectionPro
           title={labels.title}
           art={
             <>
-              <PeaksAndPines className="h-20 w-auto text-forest-300 opacity-60 dark:text-forest-700" />
               <Handshake aria-hidden className="mb-2 size-20 shrink-0 text-forest-400 opacity-70 rtl:-scale-x-100 dark:text-forest-600" strokeWidth={1} />
             </>
           }
@@ -64,14 +62,14 @@ export function PartnersSection({ partners, locale, labels }: PartnersSectionPro
                     <Image src={partner.logo.src} alt="" width={partner.logo.width} height={partner.logo.height} className="size-10 object-contain" />
                   </span>
                 ) : (
-                  <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-gold-100 text-forest-800 dark:bg-gold-950 dark:text-gold-200">
+                  <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-maroon-100 text-forest-800 dark:bg-maroon-950 dark:text-forest-100">
                     <Handshake aria-hidden className="size-7 rtl:-scale-x-100" strokeWidth={1.75} />
                   </span>
                 )}
-                <span aria-hidden className="w-0.5 self-stretch rounded-full bg-gold-400" />
+                <span aria-hidden className="w-0.5 self-stretch rounded-full bg-accent" />
                 <span className="flex min-w-0 flex-col gap-1">
                   {/* Names and countries are entered in English for both languages. */}
-                  <span className="text-body font-bold text-pretty text-forest-900 dark:text-sand-50">
+                  <span className="text-body font-bold text-pretty text-forest-900 dark:text-grey-50">
                     <bdi lang={nameLang}>{partner.name}</bdi>
                   </span>
                   {partner.country || partner.year ? (

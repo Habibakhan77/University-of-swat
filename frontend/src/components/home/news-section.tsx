@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import type { NewsItem } from "@/lib/strapi/home";
 import { cn } from "@/lib/cn";
 import { displaySerif } from "@/lib/hero-font";
-import { GateLineArt, PeakLineArt } from "@/components/brand/motifs";
+
 import { Container } from "@/components/ui/container";
 import { ImageCredit } from "@/components/ui/image-credit";
 import { Reveal } from "@/components/ui/reveal";
@@ -44,7 +44,7 @@ function FeaturedCard({ item, locale, labels, serif }: { item: NewsItem; locale:
         <PostCover id={item.id} category="news" image={item.image} sizes="(min-width: 1024px) 56vw, 100vw" />
         {item.featured ? (
           <span className="absolute start-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-forest-800 px-3.5 py-1.5 text-caption font-semibold tracking-wide text-white uppercase shadow-md ring-1 ring-white/15">
-            <Star aria-hidden className="size-3.5 fill-gold-bright text-gold-bright" />
+            <Star aria-hidden className="size-3.5 fill-white text-white" />
             {labels.featured}
           </span>
         ) : null}
@@ -57,13 +57,12 @@ function FeaturedCard({ item, locale, labels, serif }: { item: NewsItem; locale:
       </div>
 
       <div className="relative z-10 flex flex-1 flex-col gap-4 rounded-b-3xl bg-surface px-6 pt-7 pb-6 sm:px-8 sm:pt-8 sm:pb-8">
-        <GateLineArt className="absolute end-0 bottom-0 -z-10 w-48 text-primary-text opacity-[0.12] sm:w-64 dark:opacity-[0.16]" />
         <DateLine item={item} />
         <h3
           lang={lang}
           className={cn(
-            "relative ps-5 text-heading-md leading-snug sm:text-heading-lg [&:lang(ur)]:leading-[1.9] text-forest-900 dark:text-sand-50",
-            "before:absolute before:inset-y-1 before:start-0 before:w-1.5 before:rounded-full before:bg-gold-bright",
+            "relative ps-5 text-heading-md leading-snug sm:text-heading-lg [&:lang(ur)]:leading-[1.9] text-forest-900 dark:text-grey-50",
+            "before:absolute before:inset-y-1 before:start-0 before:w-1.5 before:rounded-full before:bg-accent",
             serif,
           )}
         >
@@ -79,7 +78,7 @@ function FeaturedCard({ item, locale, labels, serif }: { item: NewsItem; locale:
         {/* Visual only: the whole card is already the link. */}
         <span
           aria-hidden
-          className="mt-auto inline-flex w-fit items-center gap-2 rounded-full bg-gold-bright px-5 py-2.5 text-body-sm font-semibold text-forest-950 shadow-sm transition-colors group-hover/news:bg-gold-bright-hover"
+          className="mt-auto inline-flex w-fit items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-body-sm font-semibold text-primary-fg shadow-sm transition-colors group-hover/news:bg-primary-hover"
         >
           {labels.readMore}
           <ArrowRight className="size-4 transition-transform duration-200 group-hover/news:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover/news:-translate-x-0.5" />
@@ -102,7 +101,7 @@ function CompactCard({ item, locale, serif }: { item: NewsItem; locale: Locale; 
           <DateLine item={item} />
           <h3
             lang={lang}
-            className={cn("line-clamp-3 text-body-lg font-semibold leading-snug sm:text-heading-sm [&:lang(ur)]:leading-[1.9] text-forest-900 dark:text-sand-50", serif)}
+            className={cn("line-clamp-3 text-body-lg font-semibold leading-snug sm:text-heading-sm [&:lang(ur)]:leading-[1.9] text-forest-900 dark:text-grey-50", serif)}
           >
             <Link href={item.href} className={cn(stretched, "decoration-current/30 underline-offset-4 group-hover/news:underline")}>
               {item.title}
@@ -135,22 +134,21 @@ export function NewsSection({ news, locale, labels }: NewsSectionProps) {
     <section aria-labelledby="home-news">
       <Container size="wide" className="flex flex-col gap-10 lg:gap-12">
         <div className="relative isolate flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <PeakLineArt className="absolute start-1/2 top-0 -z-10 hidden w-[min(28rem,36vw)] -translate-x-1/2 -translate-y-4 text-primary-text opacity-[0.14] md:block dark:opacity-20 rtl:translate-x-1/2" />
           <div className="flex flex-col gap-3">
             <p className="inline-flex items-center gap-3 text-overline text-primary-text uppercase">
               <span aria-hidden className="flex items-center">
-                <span className="h-0.5 w-10 rounded-full bg-gold-400" />
-                <span className="size-1.5 rounded-full bg-gold-400" />
+                <span className="h-0.5 w-10 rounded-full bg-accent" />
+                <span className="size-1.5 rounded-full bg-accent" />
               </span>
               {labels.eyebrow}
             </p>
-            <h2 id="home-news" className={cn("text-display-lg text-forest-900 dark:text-sand-50", serif)}>
+            <h2 id="home-news" className={cn("text-display-lg text-forest-900 dark:text-grey-50", serif)}>
               {labels.title}
             </h2>
           </div>
           <Link
             href="/news"
-            className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border-2 border-gold-400 bg-surface/70 px-6 py-2.5 text-body-sm font-semibold text-forest-800 transition-colors hover:bg-gold-50 dark:text-gold-200 dark:hover:bg-gold-950/40"
+            className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border-2 border-accent bg-surface/70 px-6 py-2.5 text-body-sm font-semibold text-forest-800 transition-colors hover:bg-maroon-50 dark:text-forest-100 dark:hover:bg-maroon-950/40"
           >
             {labels.all}
             <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />

@@ -3,7 +3,6 @@ import { ArrowRight, ArrowUpRight, Landmark, MapPin, GraduationCap, Users } from
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { SiteImage } from "@/lib/strapi/site";
-import { PeaksAndPines } from "@/components/brand/motifs";
 import { Container } from "@/components/ui/container";
 import { SmartLink } from "@/components/layout/smart-link";
 
@@ -53,14 +52,13 @@ export function AudiencePathways({ pathways, labels, photos }: AudiencePathwaysP
         <div className="relative flex items-end justify-between gap-6">
           <div className="flex flex-col gap-2">
             <p className="inline-flex items-center gap-3 text-overline tracking-[0.18em] text-accent-text uppercase">
-              <span aria-hidden className="h-0.5 w-9 rounded-full bg-gold-400" />
+              <span aria-hidden className="h-0.5 w-9 rounded-full bg-accent" />
               {labels.eyebrow}
             </p>
             <h2 id="home-pathways" className="text-display-lg text-fg">
               {labels.title}
             </h2>
           </div>
-          <PeaksAndPines className="hidden h-24 w-auto shrink-0 text-forest-200 opacity-80 md:block lg:h-28 dark:text-forest-800" />
         </div>
         <ul className="grid items-start gap-3 sm:grid-cols-2 lg:gap-4 xl:grid-cols-4">
           {shown.map((p) => {

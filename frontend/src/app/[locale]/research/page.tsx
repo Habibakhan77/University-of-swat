@@ -119,8 +119,8 @@ export default async function ResearchPage() {
                     <BookOpen aria-hidden className="absolute -end-6 -bottom-6 -z-10 size-48 text-white/6" />
                     <div className="flex flex-col gap-3 lg:max-w-3xl">
                       {j.shortName ? (
-                        <p className="inline-flex items-center gap-3 text-overline text-gold-200 uppercase">
-                          <span aria-hidden className="h-0.5 w-8 rounded-full bg-gold-400" />
+                        <p className="inline-flex items-center gap-3 text-overline text-forest-100 uppercase">
+                          <span aria-hidden className="h-0.5 w-8 rounded-full bg-white/50" />
                           {j.shortName}
                         </p>
                       ) : null}
@@ -146,7 +146,7 @@ export default async function ResearchPage() {
                       </div>
                       <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-body-sm font-semibold">
                         {j.url ? (
-                          <SmartLink href={j.url} external className="inline-flex items-center gap-1.5 text-gold-200 hover:underline">
+                          <SmartLink href={j.url} external className="inline-flex items-center gap-1.5 text-forest-100 hover:underline">
                             {t("visitJournal")}
                           </SmartLink>
                         ) : null}

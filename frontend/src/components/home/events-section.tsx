@@ -4,7 +4,7 @@ import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { displaySerif } from "@/lib/hero-font";
 import type { EventItem, Notice } from "@/lib/strapi/home";
-import { PeakLineArt } from "@/components/brand/motifs";
+
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 
@@ -49,13 +49,12 @@ export function EventsSection({ events, announcements, locale, labels }: EventsS
         {events.length ? (
           <div className="flex flex-col gap-8 lg:col-span-7 xl:col-span-8">
             <div className="relative isolate flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-              <PeakLineArt className="absolute start-1/2 top-0 -z-10 hidden w-[min(24rem,30vw)] -translate-x-1/2 -translate-y-3 text-primary-text opacity-[0.14] md:block dark:opacity-20 rtl:translate-x-1/2" />
               <div className="flex flex-col gap-3">
                 <p className="inline-flex items-center gap-3 text-overline text-primary-text uppercase">
-                  <span aria-hidden className="h-0.5 w-9 rounded-full bg-gold-400" />
+                  <span aria-hidden className="h-0.5 w-9 rounded-full bg-accent" />
                   {labels.eyebrow}
                 </p>
-                <h2 id="home-events" className={cn("text-display-lg text-forest-900 dark:text-sand-50", serif)}>
+                <h2 id="home-events" className={cn("text-display-lg text-forest-900 dark:text-grey-50", serif)}>
                   {labels.title}
                 </h2>
               </div>
@@ -98,7 +97,7 @@ function EventRow({ event, locale, labels }: { event: EventItem; locale: Locale;
         dateTime={event.start}
         className={cn(
           "flex size-18 shrink-0 flex-col items-center justify-center rounded-xl sm:size-22",
-          event.upcoming ? "bg-forest-800 text-white" : "bg-gold-50 text-forest-950 dark:bg-white/8 dark:text-sand-50",
+          event.upcoming ? "bg-forest-800 text-white" : "bg-maroon-50 text-forest-950 dark:bg-white/8 dark:text-grey-50",
         )}
       >
         <span className="text-heading-xl leading-none font-bold tabular-nums sm:text-[2rem]">{event.day}</span>
@@ -110,7 +109,7 @@ function EventRow({ event, locale, labels }: { event: EventItem; locale: Locale;
         <span
           className={cn(
             "inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-caption leading-5 font-bold tracking-wide uppercase [&:lang(ur)]:leading-7",
-            event.upcoming ? "bg-gold-bright text-forest-950" : "bg-forest-100 text-forest-800 dark:bg-primary-soft dark:text-primary-soft-fg",
+            event.upcoming ? "bg-white text-forest-950" : "bg-forest-100 text-forest-800 dark:bg-primary-soft dark:text-primary-soft-fg",
           )}
         >
           {event.upcoming ? labels.upcoming : labels.past}
@@ -169,15 +168,14 @@ function AnnouncementsCard({
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-3xl bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(11_58_38/0.25)] ring-1 ring-line/70 dark:shadow-black/40">
       <div className="relative isolate overflow-hidden bg-forest-800 px-6 pt-5 pb-4">
-        <PeakLineArt className="absolute end-4 bottom-1 -z-10 w-40 text-white opacity-25 rtl:-scale-x-100" />
         <h2 id="home-announcements" className="flex items-center gap-3 text-heading-md text-white">
-          <Megaphone aria-hidden className="size-6 text-gold-bright rtl:-scale-x-100" strokeWidth={1.75} />
+          <Megaphone aria-hidden className="size-6 text-white rtl:-scale-x-100" strokeWidth={1.75} />
           {labels.announcements}
         </h2>
       </div>
-      {/* The green header's curved bottom edge, lined with gold. */}
+      {/* The green header's curved bottom edge, lined with maroon. */}
       <svg aria-hidden focusable="false" viewBox="0 0 400 22" preserveAspectRatio="none" className="-mt-px block h-4 w-full rtl:-scale-x-100">
-        <path className="fill-gold-bright" d="M0 0h400v14C290 24 130 22 0 8Z" />
+        <path className="fill-maroon-600" d="M0 0h400v14C290 24 130 22 0 8Z" />
         <path className="fill-forest-800" d="M0 0h400v6C290 18 130 17 0 2Z" />
       </svg>
 

@@ -19,7 +19,7 @@ const CENTRE_ODD_LAST =
 
 /**
  * The head of an office, for the sidebar of Campus Life and office pages: a small round photo with a thin
- * gold ring, name, designation, email and phone, and (unless already on it) a link to the office's own page.
+ * maroon ring, name, designation, email and phone, and (unless already on it) a link to the office's own page.
  */
 export function HeadProfile({ office, title, showOfficeLink = true }: { office: Office; title: string; showOfficeLink?: boolean }) {
   const locale = useLocale();
@@ -27,13 +27,13 @@ export function HeadProfile({ office, title, showOfficeLink = true }: { office: 
   const phone = office.contact?.phone;
   return (
     <section aria-labelledby="office-head" className="flex flex-col items-center gap-3 rounded-3xl border border-line/70 bg-surface p-6 text-center shadow-xs">
-      <h2 id="office-head" className="inline-flex items-center gap-2 text-overline text-gold-700 uppercase dark:text-gold-200">
-        <span aria-hidden className="h-0.5 w-6 rounded-full bg-gold-400" />
+      <h2 id="office-head" className="inline-flex items-center gap-2 text-overline text-maroon-700 uppercase dark:text-forest-100">
+        <span aria-hidden className="h-0.5 w-6 rounded-full bg-accent" />
         {title}
       </h2>
       {office.headName ? (
         <>
-          <div className="relative mt-1 size-24 shrink-0 overflow-hidden rounded-full bg-forest-50 ring-2 ring-gold-400 ring-offset-4 ring-offset-surface dark:bg-forest-900">
+          <div className="relative mt-1 size-24 shrink-0 overflow-hidden rounded-full bg-forest-50 ring-2 ring-accent ring-offset-4 ring-offset-surface dark:bg-forest-900">
             {office.headPhoto ? (
               <Image src={office.headPhoto.src} alt={office.headPhoto.alt || office.headName.value} fill sizes="96px" className="object-cover object-top" />
             ) : (
@@ -119,7 +119,7 @@ export function StaffGrid({ staff }: { staff: StaffMember[] }) {
           <li key={`${s.name}-${s.designation ?? ""}`} className="w-full @lg:w-[calc((100%-1rem)/2)] @3xl:w-[calc((100%-2rem)/3)]">
             {/* A compact row in a narrow column; a centred card from 512px. */}
             <div className="flex h-full items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-xs @lg:flex-col @lg:gap-3 @lg:p-5 @lg:text-center">
-              <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-soft-fg ring-1 ring-gold-400/40">
+              <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-soft-fg ring-1 ring-accent/40">
                 <UserRound className="size-6" />
               </span>
               {/* Names are published in English: on the Urdu page the text reads left to right (globals.css). */}
@@ -223,7 +223,7 @@ export function MoreCampusLife({ facilities }: { facilities: Facility[] }) {
             <Link
               href={f.href}
               lang={langAttr(f.title, locale)}
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-body-sm font-medium text-fg shadow-xs transition-colors hover:border-gold-400 hover:text-primary-text"
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-body-sm font-medium text-fg shadow-xs transition-colors hover:border-accent hover:text-primary-text"
             >
               <Icon aria-hidden className="size-4 text-primary-text" />
               {f.title.value}

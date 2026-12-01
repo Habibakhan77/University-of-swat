@@ -52,7 +52,7 @@ export function SectionHeading({
           <p
             className={cn(
               "inline-flex items-center gap-3 text-overline uppercase",
-              inverted ? "text-gold-300" : "text-accent-text",
+              inverted ? "text-forest-200" : "text-accent-text",
             )}
           >
             <span aria-hidden className={cn("h-px w-8 bg-current", centered && "hidden")} />
@@ -60,7 +60,7 @@ export function SectionHeading({
             <span aria-hidden className={cn("h-px w-8 bg-current", !centered && "hidden")} />
           </p>
         ) : null}
-        <Heading id={id} className={cn(titleSizes[size], inverted ? "text-sand-50" : "text-fg")}>
+        <Heading id={id} className={cn(titleSizes[size], inverted ? "text-grey-50" : "text-fg")}>
           {title}
         </Heading>
         {description ? (

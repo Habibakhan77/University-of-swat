@@ -18,7 +18,7 @@ import { RichText } from "@/components/ui/rich-text";
 
 export { ActionAnchor };
 
-/** A section of the hub in the homepage pattern: gold rule + small-caps eyebrow + serif heading, then content. */
+/** A section of the hub in the homepage pattern: maroon rule + small-caps eyebrow + serif heading, then content. */
 export function HubSection({
   id,
   eyebrow,

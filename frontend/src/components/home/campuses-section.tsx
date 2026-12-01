@@ -8,7 +8,6 @@ import type { CampusCard } from "@/lib/strapi/home";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { ImageCredit } from "@/components/ui/image-credit";
-import { CardCornerSwoosh, MountainRidge, PeaksAndPines, Rosette } from "@/components/brand/motifs";
 import { HomeSectionHeader } from "@/components/home/home-section-header";
 
 interface CampusesSectionProps {
@@ -35,7 +34,6 @@ export function CampusesSection({ campuses, locale, labels }: CampusesSectionPro
           locale={locale}
           eyebrow={labels.eyebrow}
           title={labels.title}
-          art={<PeaksAndPines className="h-24 w-auto text-forest-300 opacity-60 dark:text-forest-700" />}
         />
         <ul className="grid gap-6 lg:grid-cols-2 lg:gap-8">
           {campuses.map((campus, i) => {
@@ -71,31 +69,30 @@ export function CampusesSection({ campuses, locale, labels }: CampusesSectionPro
                     */}
                     <div className="relative col-start-1 row-start-1 mt-14 flex flex-col items-start gap-3 self-end bg-linear-to-t from-forest-950 to-forest-900/90 p-6 pt-2 pb-10 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:-z-10 before:h-28 before:bg-linear-to-t before:from-forest-900/90 before:to-transparent before:content-[''] sm:p-8 sm:pt-2 sm:pb-12">
                       {campus.established ? (
-                        <span className="inline-flex items-center gap-2 rounded-full bg-sand-50 px-3.5 py-1.5 text-body-sm font-semibold text-forest-900 shadow-sm">
+                        <span className="inline-flex items-center gap-2 rounded-full bg-grey-50 px-3.5 py-1.5 text-body-sm font-semibold text-forest-900 shadow-sm">
                           <CalendarDays aria-hidden className="size-4" />
                           {labels.established(campus.established)}
                         </span>
                       ) : null}
                       <h3 className={cn("flex items-center gap-2.5 text-heading-xl text-balance", serif)} lang={lang}>
-                        <MapPin aria-hidden className="size-7 shrink-0 fill-gold-400 text-forest-950" strokeWidth={1.75} />
+                        <MapPin aria-hidden className="size-7 shrink-0 fill-accent text-forest-950" strokeWidth={1.75} />
                         <Link href={campus.href} className="outline-none after:absolute after:inset-0 after:z-10 after:content-['']">
                           {campus.name}
                         </Link>
                       </h3>
                       {campus.summary ? (
-                        <p className="max-w-xl text-body text-pretty text-sand-50" lang={lang}>
+                        <p className="max-w-xl text-body text-pretty text-grey-50" lang={lang}>
                           {campus.summary}
                         </p>
                       ) : null}
                       <span
                         aria-hidden
-                        className="mt-2 inline-flex items-center gap-2 rounded-full bg-gold-bright px-5 py-2.5 text-body-sm font-semibold text-forest-950 shadow-md transition-colors group-hover/campus:bg-gold-bright-hover"
+                        className="mt-2 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-body-sm font-semibold text-forest-950 shadow-md transition-colors group-hover/campus:bg-forest-50"
                       >
                         {labels.about}
                         <ArrowRight className="size-4 rtl:-scale-x-100 motion-safe:transition-transform motion-safe:group-hover/campus:translate-x-1 motion-safe:rtl:group-hover/campus:-translate-x-1" />
                       </span>
                     </div>
-                    <CardCornerSwoosh className="absolute end-0 bottom-0 h-10 w-1/2 sm:h-14" />
                   </article>
                 </Reveal>
               </li>
@@ -115,10 +112,6 @@ function CampusArt() {
   return (
     <div aria-hidden className="absolute inset-0 -z-20 bg-linear-to-br from-maroon-600 via-maroon-800 to-maroon-950">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_15%,rgb(255_255_255/0.14),transparent_55%)]" />
-      <Rosette className="absolute end-[8%] top-[10%] size-40 text-gold-300/25 sm:size-52" />
-      <Rosette className="absolute end-[42%] top-[22%] size-16 text-gold-300/20" />
-      <Rosette className="absolute start-[10%] top-[8%] size-24 text-gold-300/15" />
-      <MountainRidge className="absolute inset-x-0 bottom-0 h-2/5 text-maroon-950/70" />
     </div>
   );
 }

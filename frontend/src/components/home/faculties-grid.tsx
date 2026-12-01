@@ -8,7 +8,6 @@ import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { ImageCredit } from "@/components/ui/image-credit";
 import { FacultyArt } from "@/components/academics/faculty-art";
-import { PeaksAndPines, PhotoCurveEdge } from "@/components/brand/motifs";
 import { HomeSectionHeader } from "@/components/home/home-section-header";
 
 interface FacultiesGridProps {
@@ -42,11 +41,10 @@ export function FacultiesGrid({ faculties, locale, labels }: FacultiesGridProps)
           eyebrow={labels.eyebrow}
           title={labels.title}
           intro={labels.intro}
-          art={<PeaksAndPines className="h-24 w-auto text-forest-300 opacity-60 dark:text-forest-700" />}
           action={
             <Link
               href="/academics"
-              className="group inline-flex w-fit items-center gap-2 rounded-full border-2 border-gold-400 bg-surface px-5 py-2.5 text-body-sm font-semibold text-forest-900 shadow-sm transition-colors hover:bg-gold-50 dark:text-sand-50 dark:hover:bg-gold-950"
+              className="group inline-flex w-fit items-center gap-2 rounded-full border-2 border-accent bg-surface px-5 py-2.5 text-body-sm font-semibold text-forest-900 shadow-sm transition-colors hover:bg-maroon-50 dark:text-grey-50 dark:hover:bg-maroon-950"
             >
               {labels.all}
               <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:rtl:group-hover:-translate-x-0.5" />
@@ -81,7 +79,7 @@ function FacultyCardView({ faculty, icon: Icon, locale, labels }: FacultyCardVie
 
   return (
     <article className="group/card relative flex h-full flex-col rounded-2xl border border-line/70 bg-surface shadow-md transition-[translate,box-shadow] duration-300 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-canvas-subtle hover:shadow-xl motion-safe:hover:-translate-y-1 dark:border-line">
-      {/* Photo with a gold curved edge; the icon tile overlaps its bottom-start corner. */}
+      {/* Photo; the icon tile overlaps its bottom-start corner. */}
       <div className="relative">
         <div className="relative aspect-video overflow-hidden rounded-t-2xl bg-surface-sunken">
           {faculty.image ? (
@@ -95,10 +93,9 @@ function FacultyCardView({ faculty, icon: Icon, locale, labels }: FacultyCardVie
           ) : (
             <FacultyArt id={faculty.id} accent={faculty.accent} icon={Icon} />
           )}
-          <PhotoCurveEdge className="absolute inset-x-0 -bottom-px h-8 sm:h-9" />
           {faculty.image?.credit ? <ImageCredit credit={faculty.image.credit} className="absolute start-3 top-3 z-20 max-w-[calc(100%-7rem)]" /> : null}
           {faculty.isCenter ? (
-            <span className="absolute end-3 top-3 rounded-full bg-gold-400 px-3 py-1 text-overline text-forest-950 uppercase shadow-sm">
+            <span className="absolute end-3 top-3 rounded-full bg-maroon-700 px-3 py-1 text-overline text-white uppercase shadow-sm">
               {labels.centre}
             </span>
           ) : null}

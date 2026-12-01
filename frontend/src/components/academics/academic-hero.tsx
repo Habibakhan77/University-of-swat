@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/ui/breadcrumbs";
 import { Container } from "@/components/ui/container";
 import { ImageCredit } from "@/components/ui/image-credit";
-import { GandharaPattern, MountainRidge } from "@/components/brand/motifs";
+import { GandharaPattern } from "@/components/brand/motifs";
 import { FacultyArt, accentStyle } from "./faculty-art";
 
 interface AcademicHeroProps {
@@ -77,12 +77,6 @@ export function AcademicHero({
           ) : (
             <GandharaPattern className="-z-10 text-white/[0.07]" />
           )}
-          <MountainRidge
-            className={cn(
-              "pointer-events-none absolute inset-x-0 bottom-0 -z-10 w-full text-black/15",
-              compact ? "h-10 sm:h-14" : "h-16 sm:h-24",
-            )}
-          />
 
           <div
             className={cn(
@@ -92,7 +86,7 @@ export function AcademicHero({
               image?.credit && (compact ? "pb-12 sm:pb-7" : "pb-14 sm:pb-12"),
             )}
           >
-            <p className="inline-flex items-center gap-3 text-overline text-gold-200 uppercase">
+            <p className="inline-flex items-center gap-3 text-overline text-forest-100 uppercase">
               <span aria-hidden className="h-px w-8 bg-current" />
               {eyebrow}
             </p>
@@ -124,7 +118,7 @@ export function AcademicHero({
 export function HeroChip({ icon: Icon, children }: { icon?: LucideIcon; children: ReactNode }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-body-sm font-medium text-white ring-1 ring-white/20 backdrop-blur-sm">
-      {Icon ? <Icon aria-hidden className="size-4 text-gold-200" /> : null}
+      {Icon ? <Icon aria-hidden className="size-4 text-forest-100" /> : null}
       {children}
     </span>
   );

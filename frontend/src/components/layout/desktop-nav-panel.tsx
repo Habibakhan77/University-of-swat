@@ -126,9 +126,9 @@ export default function DesktopNavPanel({ group, overviewLabel, feature, promo, 
           </span>
         </SmartLink>
       ) : promo ? (
-        <div className="relative isolate flex flex-col items-start gap-2.5 self-start overflow-hidden rounded-2xl bg-forest-800 p-6 text-sand-50 [--ring:var(--color-gold-300)] dark:bg-forest-900">
+        <div className="relative isolate flex flex-col items-start gap-2.5 self-start overflow-hidden rounded-2xl bg-forest-800 p-6 text-grey-50 [--ring:var(--color-forest-200)] dark:bg-forest-900">
           <GandharaPattern className="-z-10 text-white opacity-[0.06]" />
-          <p className="text-overline text-gold-300 uppercase">{promo.eyebrow}</p>
+          <p className="text-overline text-forest-200 uppercase">{promo.eyebrow}</p>
           <p className="text-heading-md">{promo.title}</p>
           <p className="text-body-sm text-forest-100">{promo.text}</p>
           <SmartLink

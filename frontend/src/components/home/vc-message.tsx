@@ -8,7 +8,7 @@ import { VC_WORDS_LANG, type VcMessage as VcMessageData } from "@/lib/strapi/vc-
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { SmartLink } from "@/components/layout/smart-link";
-import { CornerSweep, FrameSweeps, Swoosh, ValleyGateStrip } from "@/components/brand/motifs";
+
 
 interface VcMessageProps {
   vc: VcMessageData;
@@ -23,7 +23,7 @@ interface VcMessageProps {
   };
 }
 
-/** Splits a heading so its last two words can carry the gold swoosh. */
+/** Splits a heading so its last two words stay together on one line. */
 function splitTitle(title: string): [string, string] {
   const words = title.trim().split(/\s+/);
   if (words.length < 3) return ["", words.join(" ")];
@@ -32,7 +32,7 @@ function splitTitle(title: string): [string, string] {
 
 /**
  * Teaser of the Vice Chancellor's message, linking to the full message page. One wide white card: his
- * portrait (from Strapi) in a gold-framed green mat on the start side, the message on the end side.
+ * portrait (from Strapi) in a maroon-framed green mat on the start side, the message on the end side.
  *
  * The heading is ours; the quote is a verbatim excerpt of his published message, always shown in the
  * English original (lang="en", dir="ltr", also on the Urdu site) and linked to where it was published.
@@ -48,12 +48,10 @@ export function VcMessage({ vc, locale, labels }: VcMessageProps) {
     <section aria-labelledby="home-vc">
       <Container size="wide">
         <div className="relative isolate grid items-center gap-10 overflow-hidden rounded-3xl border border-line/70 bg-surface p-6 shadow-lg sm:p-10 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] md:gap-12 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:gap-16 lg:p-14 dark:border-line">
-          <CornerSweep className="absolute end-0 top-0 -z-10 w-44 sm:w-60 lg:w-80" />
 
-          {/* Portrait: green mat, thin gold frame, gold sweeps round two corners. */}
+          {/* Portrait: green mat with a thin maroon frame. */}
           <Reveal className="relative mx-auto w-full max-w-64 sm:max-w-72 md:max-w-none">
-            <FrameSweeps className="absolute -inset-2.5 size-[calc(100%+1.25rem)] text-gold-400" />
-            <div className="relative aspect-4/5 overflow-hidden rounded-[1.75rem] border-2 border-gold-400 bg-[radial-gradient(120%_90%_at_50%_30%,var(--color-forest-600),var(--color-forest-800)_60%,var(--color-forest-950))] shadow-xl">
+            <div className="relative aspect-4/5 overflow-hidden rounded-[1.75rem] border-2 border-accent bg-[radial-gradient(120%_90%_at_50%_30%,var(--color-forest-600),var(--color-forest-800)_60%,var(--color-forest-950))] shadow-xl">
               {vc.photo ? (
                 <Image
                   src={vc.photo.src}
@@ -67,17 +65,16 @@ export function VcMessage({ vc, locale, labels }: VcMessageProps) {
           </Reveal>
 
           <Reveal delay={0.1} className="flex min-w-0 flex-col items-start gap-6 lg:self-stretch">
-            <p className="inline-flex items-center gap-3 text-overline text-forest-900 uppercase dark:text-sand-100">
-              <span aria-hidden className="h-0.5 w-10 rounded-full bg-gold-400" />
+            <p className="inline-flex items-center gap-3 text-overline text-forest-900 uppercase dark:text-grey-100">
+              <span aria-hidden className="h-0.5 w-10 rounded-full bg-accent" />
               {labels.eyebrow}
             </p>
 
             {vc.title ? (
-              <h2 id="home-vc" lang={lang} className={cn("text-display-lg text-balance text-forest-900 sm:pe-16 xl:pe-28 dark:text-sand-50", serif)}>
+              <h2 id="home-vc" lang={lang} className={cn("text-display-lg text-balance text-forest-900 sm:pe-16 xl:pe-28 dark:text-grey-50", serif)}>
                 {titleLead}
                 <span className="relative inline-block whitespace-nowrap">
                   {titleTail}
-                  <Swoosh className="absolute -bottom-3 start-0 h-3 w-full text-gold-400" />
                 </span>
               </h2>
             ) : (
@@ -94,17 +91,16 @@ export function VcMessage({ vc, locale, labels }: VcMessageProps) {
 
                 {/* His words stay in the English original, left to right, on both sites. */}
                 <div lang={VC_WORDS_LANG} dir="ltr" className="flex items-start gap-3 sm:gap-5 lg:col-span-2">
-                  <span aria-hidden className={cn("-mt-2 shrink-0 text-[3.25rem] leading-none sm:-mt-3 text-gold-400 select-none sm:text-[5.5rem]", displaySerif.className)}>
+                  <span aria-hidden className={cn("-mt-2 shrink-0 text-[3.25rem] leading-none sm:-mt-3 text-accent select-none sm:text-[5.5rem]", displaySerif.className)}>
                     &ldquo;
                   </span>
-                  <blockquote cite={vc.sourceUrl ?? undefined} className="border-l-2 border-gold-400 pl-4 sm:pl-5 text-left text-body-lg text-pretty text-fg">
+                  <blockquote cite={vc.sourceUrl ?? undefined} className="border-l-2 border-accent pl-4 sm:pl-5 text-left text-body-lg text-pretty text-fg">
                     <p>{vc.excerpt}</p>
                   </blockquote>
                 </div>
 
                 {/* Decorative valley strip: its own cell beside the attribution, bleeding to the card's bottom-end corner. */}
                 <div aria-hidden className="relative hidden self-stretch lg:col-start-2 lg:-me-14 lg:-mb-14 lg:block">
-                  <ValleyGateStrip className="absolute inset-x-0 bottom-0 h-full max-h-40 w-full text-forest-700 opacity-25 dark:text-forest-200 dark:opacity-20" />
                 </div>
 
                 <figcaption className="flex flex-col items-start gap-1 lg:col-start-1">

@@ -367,7 +367,7 @@ export default async function DepartmentPage({ params }: Props) {
             <FactList facts={facts} />
           </SidePanel>
           <div className="rounded-2xl bg-fac-gradient p-5 text-white sm:p-6">
-            <Building2 aria-hidden className="mb-3 size-6 text-gold-200" />
+            <Building2 aria-hidden className="mb-3 size-6 text-forest-100" />
             <p className="text-heading-sm">{t("admissionsInfo")}</p>
             <p className="mt-1.5 mb-4 text-body-sm text-white/85">{t("admissionsText")}</p>
             <ButtonLink href="/admissions" variant="accent" size="sm" trailingIcon={<ArrowRight aria-hidden className="rtl:-scale-x-100" />}>

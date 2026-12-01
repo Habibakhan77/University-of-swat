@@ -45,7 +45,7 @@ export function LanguageSwitcher({ labels, variant = "link", tone = "surface", c
         className={cn(
           "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption font-semibold transition-colors",
           tone === "inverted"
-            ? "text-forest-50 hover:bg-white/10 hover:text-gold-300 focus-visible:text-gold-300 focus-visible:outline-gold-300"
+            ? "text-forest-50 hover:bg-white/10 hover:text-forest-200 focus-visible:text-forest-200 focus-visible:outline-forest-200"
             : "text-fg-muted hover:bg-canvas-subtle hover:text-fg",
           className,
         )}

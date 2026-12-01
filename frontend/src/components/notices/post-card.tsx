@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { displaySerif } from "@/lib/hero-font";
 import { langAttr } from "@/lib/strapi/academics-model";
 import { formatDateTime, formatDay, type Post } from "@/lib/strapi/notices-model";
-import { GateLineArt } from "@/components/brand/motifs";
+
 import { ImageCredit } from "@/components/ui/image-credit";
 import { CATEGORY_STYLE, CategoryBadge, PostCover } from "./shared";
 
@@ -116,7 +116,7 @@ export function FeaturedPostCard({ post, labels }: { post: Post; labels: { featu
       <div className={cn("relative aspect-video shrink-0 overflow-hidden bg-surface-sunken lg:aspect-auto lg:min-h-80", zoom)}>
         <PostCover id={post.id} category={post.category} image={post.image} priority sizes="(min-width: 1024px) 760px, 100vw" />
         <span className="absolute start-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-forest-800 px-3.5 py-1.5 text-caption font-semibold tracking-wide text-white uppercase shadow-md ring-1 ring-white/15">
-          <Star aria-hidden className="size-3.5 fill-gold-bright text-gold-bright" />
+          <Star aria-hidden className="size-3.5 fill-white text-white" />
           {labels.featured}
         </span>
         {/* Above the card's link overlay so the credit's own link stays clickable. */}
@@ -127,7 +127,6 @@ export function FeaturedPostCard({ post, labels }: { post: Post; labels: { featu
         ) : null}
       </div>
       <div className="relative flex flex-1 flex-col justify-center gap-4 px-6 py-7 sm:px-8 sm:py-9 lg:px-10">
-        <GateLineArt className="absolute end-0 bottom-0 -z-10 w-48 text-primary-text opacity-[0.1] sm:w-64 dark:opacity-[0.16]" />
         <div className="flex flex-wrap items-center gap-3">
           <CategoryBadge category={post.category} />
           <PostWhen post={post} />
@@ -135,8 +134,8 @@ export function FeaturedPostCard({ post, labels }: { post: Post; labels: { featu
         <h2
           lang={langAttr(post.title, locale)}
           className={cn(
-            "relative ps-5 text-heading-lg text-balance text-forest-900 [&:lang(ur)]:leading-[1.9] dark:text-sand-50",
-            "before:absolute before:inset-y-1 before:start-0 before:w-1.5 before:rounded-full before:bg-gold-bright",
+            "relative ps-5 text-heading-lg text-balance text-forest-900 [&:lang(ur)]:leading-[1.9] dark:text-grey-50",
+            "before:absolute before:inset-y-1 before:start-0 before:w-1.5 before:rounded-full before:bg-accent",
             serif,
           )}
         >
@@ -151,7 +150,7 @@ export function FeaturedPostCard({ post, labels }: { post: Post; labels: { featu
         ) : null}
         <span
           aria-hidden
-          className="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-gold-bright px-5 py-2.5 text-body-sm font-semibold text-forest-950 shadow-sm transition-colors group-hover/post:bg-gold-bright-hover"
+          className="mt-2 inline-flex w-fit items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-body-sm font-semibold text-primary-fg shadow-sm transition-colors group-hover/post:bg-primary-hover"
         >
           {labels.read}
           <ArrowRight className="size-4 transition-transform duration-200 group-hover/post:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover/post:-translate-x-0.5" />

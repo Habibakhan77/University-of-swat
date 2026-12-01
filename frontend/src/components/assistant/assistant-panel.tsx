@@ -332,25 +332,25 @@ export default function AssistantPanel({
       )}
     >
       {/* Header */}
-      <div className="shrink-0 bg-forest-900 text-sand-50 max-sm:pt-[env(safe-area-inset-top)]">
+      <div className="shrink-0 bg-forest-900 text-grey-50 max-sm:pt-[env(safe-area-inset-top)]">
         <div className="flex items-center gap-3 py-2.5 ps-4 pe-2">
           <Avatar size={36} />
           <div className="min-w-0 flex-1">
             <h2 id={`${uid}-title`} className={cn("truncate text-body font-semibold", locale === "en" && displaySerif.className)}>
               {labels.title}
             </h2>
-            {t ? <p className="truncate text-caption text-sand-50/80">{t("subtitle")}</p> : null}
+            {t ? <p className="truncate text-caption text-grey-50/80">{t("subtitle")}</p> : null}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-sand-50/85 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold-300"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-grey-50/85 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-forest-200"
           >
             <X aria-hidden className="size-5" />
             <span className="sr-only">{labels.close}</span>
           </button>
         </div>
-        <div aria-hidden className="h-0.5 bg-gold-400" />
+        <div aria-hidden className="h-0.5 bg-accent" />
       </div>
 
       {/* Messages */}
@@ -427,7 +427,7 @@ export default function AssistantPanel({
                   >
                     <p
                       dir="auto"
-                      className="max-w-[85%] self-end rounded-2xl rounded-ee-md bg-forest-700 px-3.5 py-2 text-body-sm whitespace-pre-line text-sand-50 shadow-sm [overflow-wrap:anywhere]"
+                      className="max-w-[85%] self-end rounded-2xl rounded-ee-md bg-forest-700 px-3.5 py-2 text-body-sm whitespace-pre-line text-grey-50 shadow-sm [overflow-wrap:anywhere]"
                     >
                       <span className="sr-only">{t("you")}: </span>
                       {turn.question}
@@ -487,7 +487,7 @@ export default function AssistantPanel({
               showTurn(unseen);
               setUnseen(null);
             }}
-            className="absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-forest-800 px-3.5 py-1.5 text-caption font-semibold text-sand-50 shadow-lg ring-1 ring-gold-400/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:animate-fade-up motion-safe:[animation-duration:0.25s]"
+            className="absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-forest-800 px-3.5 py-1.5 text-caption font-semibold text-grey-50 shadow-lg ring-1 ring-accent/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:animate-fade-up motion-safe:[animation-duration:0.25s]"
           >
             <ArrowDown aria-hidden className="size-3.5" />
             {t("newAnswer")}
@@ -592,7 +592,7 @@ export default function AssistantPanel({
           <button
             type="submit"
             disabled={!assistant || !question.trim()}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-forest-700 text-sand-50 shadow-sm transition-colors hover:bg-forest-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none disabled:hover:bg-forest-700"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-forest-700 text-grey-50 shadow-sm transition-colors hover:bg-forest-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none disabled:hover:bg-forest-700"
           >
             <SendHorizontal aria-hidden className="size-4.5 rtl:-scale-x-100" />
             <span className="sr-only">{t ? t("send") : labels.open}</span>
@@ -608,7 +608,7 @@ const iconButton =
 
 function Avatar({ size }: { size: number }) {
   return (
-    <span aria-hidden className="inline-flex shrink-0 overflow-hidden rounded-full bg-white p-px ring-1 ring-gold-400/60" style={{ width: size, height: size }}>
+    <span aria-hidden className="inline-flex shrink-0 overflow-hidden rounded-full bg-white p-px ring-1 ring-accent/60" style={{ width: size, height: size }}>
       <Image src="/brand/uswat-logo.png" alt="" width={size} height={size} className="size-full rounded-full object-contain" />
     </span>
   );
@@ -673,14 +673,14 @@ function Answer({
   const isFaq = reply.message.key === "faq";
 
   return (
-    <Bubble className={cn("flex flex-col gap-2.5", reply.notFound && "border-s-2 border-gold-400")}>
+    <Bubble className={cn("flex flex-col gap-2.5", reply.notFound && "border-s-2 border-accent")}>
       <span className="sr-only">{t("assistant")}: </span>
       <p className={cn(isFaq && "font-semibold")} lang={isFaq ? foreign(reply.quote?.lang) : undefined}>
         {t(`replies.${reply.message.key}`, reply.message.values)}
       </p>
       {reply.quote ? (
         <div className="flex flex-col gap-1">
-          <p lang={foreign(reply.quote.lang)} dir={reply.quote.lang === "ur" ? "rtl" : dir} className="border-s-2 border-gold-400 ps-3 whitespace-pre-line text-fg-muted">
+          <p lang={foreign(reply.quote.lang)} dir={reply.quote.lang === "ur" ? "rtl" : dir} className="border-s-2 border-accent ps-3 whitespace-pre-line text-fg-muted">
             {reply.quote.text}
           </p>
           {reply.quote.truncated ? <p className="text-[0.6875rem] text-fg-subtle">{t("shortened")}</p> : null}

@@ -45,7 +45,7 @@ export function ButtonsSection() {
       id="buttons"
       index="04"
       title="Buttons"
-      description="One clear primary action per view. Primary is green, secondary maroon, and gold is reserved for the single most important call-to-action on a page — usually Apply."
+      description="One clear primary action per view. Primary is green; maroon (accent) is reserved for the single most important call-to-action on a page — usually Apply."
     >
       <Specimen title="Variants" code={'<Button variant="primary">Apply now</Button>'} className="flex flex-wrap items-center gap-3">
         <Button>Primary</Button>
@@ -84,7 +84,7 @@ export function ButtonsSection() {
       <Specimen title="Call-to-action on brand surface" surface="dark" className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <GandharaPattern className="-z-10 text-white opacity-[0.05]" />
         <div className="flex flex-col gap-1">
-          <p className="text-overline text-gold-300 uppercase">Admissions open</p>
+          <p className="text-overline text-forest-200 uppercase">Admissions open</p>
           <p className="text-heading-lg">Fall 2026 undergraduate programs</p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -95,7 +95,7 @@ export function ButtonsSection() {
             href="#buttons"
             variant="ghost"
             size="lg"
-            className="text-sand-50 inset-ring inset-ring-white/25 hover:bg-white/10"
+            className="text-grey-50 inset-ring inset-ring-white/25 hover:bg-white/10"
           >
             Merit lists
           </ButtonLink>
@@ -206,13 +206,13 @@ export function CardsSection() {
             <GandharaPattern className="-z-10 text-white opacity-[0.06]" />
             <CardBody className="justify-between gap-8">
               <div className="flex flex-col gap-4">
-                <Rosette className="size-9 text-gold-300" />
-                <p className="text-overline text-gold-300 uppercase">From the Vice Chancellor</p>
+                <Rosette className="size-9 text-forest-200" />
+                <p className="text-overline text-forest-200 uppercase">From the Vice Chancellor</p>
                 <CardTitle size="lg">
                   <CardLink href="#cards">&ldquo;A university rooted in the valley and open to the world.&rdquo;</CardLink>
                 </CardTitle>
               </div>
-              <span className="inline-flex items-center gap-2 text-body-sm font-semibold text-gold-300">
+              <span className="inline-flex items-center gap-2 text-body-sm font-semibold text-forest-200">
                 Read the message
                 <ArrowRight aria-hidden className="size-4 transition-transform group-hover/card:translate-x-1 rtl:-scale-x-100 rtl:group-hover/card:-translate-x-1" />
               </span>
@@ -270,7 +270,7 @@ export function LayoutSection() {
       id="layout"
       index="07"
       title="Container & section heading"
-      description="Containers keep line lengths readable and gutters consistent. Section headings pair a gold eyebrow with a strong title, and put the 'view all' action where the eye ends."
+      description="Containers keep line lengths readable and gutters consistent. Section headings pair a maroon eyebrow with a strong title, and put the 'view all' action where the eye ends."
     >
       <Specimen title="Container widths" note="Gutters are fluid: 16px on phones, 40px on desktop" surface="none">
         <div className="flex flex-col gap-2 overflow-hidden rounded-2xl border border-line bg-surface py-6">
@@ -454,10 +454,10 @@ export function MotifsSection() {
       description="Two motifs drawn from the valley: the layered ridgelines of the Hindu Kush, and the eight-petalled lotus rosette carved on the Gandhara stupas at Butkara and Saidu Sharif. Used sparingly — hero, footer and dividers."
     >
       <Specimen title="Ridgeline + rosette field" surface="none">
-        <div className="relative isolate overflow-hidden rounded-2xl bg-forest-800 pt-20 text-sand-50 dark:bg-forest-900">
+        <div className="relative isolate overflow-hidden rounded-2xl bg-forest-800 pt-20 text-grey-50 dark:bg-forest-900">
           <GandharaPattern className="-z-10 text-white opacity-[0.06]" />
           <div className="px-6 pb-10 sm:px-10">
-            <p className="text-overline text-gold-300 uppercase">Charbagh · Swat</p>
+            <p className="text-overline text-forest-200 uppercase">Charbagh · Swat</p>
             <p className="mt-3 max-w-lg text-display-lg">Where the valley meets the world</p>
           </div>
           <MountainRidge className="h-24 text-canvas sm:h-32" />

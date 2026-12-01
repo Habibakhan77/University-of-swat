@@ -33,7 +33,7 @@ export interface HeroSlide {
   id: string;
   /** The title as plain text (asterisks removed). */
   title: string;
-  /** The same title split into plain and highlighted (gold) runs. */
+  /** The same title split into plain and highlighted (maroon) runs. */
   titleParts: TitlePart[];
   subtitle: string | null;
   image: SiteImage | null;
@@ -381,7 +381,7 @@ async function loadHome(locale: Locale): Promise<Loaded<HomeContent | null>> {
 }
 
 /**
- * Splits "Knowledge rooted *in the valley*" into plain and highlighted runs. Editors mark the gold words
+ * Splits "Knowledge rooted *in the valley*" into plain and highlighted runs. Editors mark the maroon words
  * with asterisks; an unmatched asterisk is kept as written, so a typo never hides text.
  */
 export function splitHighlight(title: string): TitlePart[] {

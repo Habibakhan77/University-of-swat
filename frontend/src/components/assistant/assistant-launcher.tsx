@@ -20,7 +20,7 @@ export interface AssistantLabels {
 }
 
 /**
- * "Ask the University": a deep-green round button with a thin gold ring, bottom-right (bottom-left in
+ * "Ask the University": a deep-green round button with a thin maroon ring, bottom-right (bottom-left in
  * Urdu). On hover or keyboard focus it widens into a pill that spells out its name (instantly, without
  * the slide, under reduced motion). While the panel is open the button is hidden, so the panel's own
  * close button is the only one; focus comes back here on close. This is all the page loads up front; the panel and everything it
@@ -58,8 +58,8 @@ export function AssistantLauncher({ labels, version }: { labels: AssistantLabels
           setOpen(true);
         }}
         className={cn(
-          "group fixed end-4 bottom-4 z-40 inline-flex h-14 min-w-14 items-center justify-center rounded-full bg-forest-800 text-sand-50 sm:end-6 sm:bottom-6",
-          "shadow-lg shadow-forest-950/30 ring-2 ring-gold-400",
+          "group fixed end-4 bottom-4 z-40 inline-flex h-14 min-w-14 items-center justify-center rounded-full bg-forest-800 text-grey-50 sm:end-6 sm:bottom-6",
+          "shadow-lg shadow-forest-950/30 ring-2 ring-accent",
           "transition-[background-color,box-shadow] duration-200 ease-out hover:bg-forest-700 hover:shadow-xl",
           "focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring print:hidden",
           // The `hidden` attribute alone loses to inline-flex.

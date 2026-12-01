@@ -23,7 +23,7 @@ interface Milestone {
 }
 
 /**
- * Pull-quote highlight of the founding year: the year large in gold, then what the published milestones
+ * Pull-quote highlight of the founding year: the year large in maroon, then what the published milestones
  * of that year say (verbatim from Strapi), so the fact and its wording stay the editors'.
  */
 export function FoundingFact({ year, milestones, label, lang }: { year: number; milestones: Milestone[]; label: string; lang?: string }) {
@@ -31,16 +31,16 @@ export function FoundingFact({ year, milestones, label, lang }: { year: number; 
   const yearSerif = displaySerif.className;
   const text = milestones.map((m) => m.description ?? m.title);
   return (
-    <figure className="relative isolate overflow-hidden rounded-3xl border-s-4 border-gold-400 bg-gold-50 px-6 py-6 sm:px-8 sm:py-7 dark:bg-forest-950 dark:ring-1 dark:ring-gold-400/25">
-      <span aria-hidden className={cn("pointer-events-none absolute top-3 end-5 -z-10 h-20 text-[7rem] leading-[0.9] text-gold-400/35 select-none", yearSerif)}>
+    <figure className="relative isolate overflow-hidden rounded-3xl border-s-4 border-accent bg-maroon-50 px-6 py-6 sm:px-8 sm:py-7 dark:bg-forest-950 dark:ring-1 dark:ring-accent/25">
+      <span aria-hidden className={cn("pointer-events-none absolute top-3 end-5 -z-10 h-20 text-[7rem] leading-[0.9] text-accent/35 select-none", yearSerif)}>
         &ldquo;
       </span>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
         <p className="flex shrink-0 flex-col">
-          <span className="text-overline text-gold-700 uppercase dark:text-gold-200">{label}</span>
-          <span className={cn("tabular text-[3.25rem] leading-none font-bold text-forest-800 sm:text-[4rem] dark:text-gold-200", yearSerif)}>{year}</span>
+          <span className="text-overline text-maroon-700 uppercase dark:text-forest-100">{label}</span>
+          <span className={cn("tabular text-[3.25rem] leading-none font-bold text-forest-800 sm:text-[4rem] dark:text-forest-100", yearSerif)}>{year}</span>
         </p>
-        <blockquote lang={lang} className={cn("flex flex-col gap-2 text-body-lg text-pretty text-forest-900 dark:text-sand-50", serif)}>
+        <blockquote lang={lang} className={cn("flex flex-col gap-2 text-body-lg text-pretty text-forest-900 dark:text-grey-50", serif)}>
           {text.map((line) => (
             <p key={line}>{line}</p>
           ))}
@@ -50,7 +50,7 @@ export function FoundingFact({ year, milestones, label, lang }: { year: number; 
   );
 }
 
-/** The milestones timeline: a gold rule with gold dots and the year in a green pill. */
+/** The milestones timeline: a maroon rule with maroon dots and the year in a green pill. */
 /*
  * Desktop (1024px+): the outer cell takes no height of its own (h-0) but stretches to the row, so the
  * history column alone sets the section's height. The card sticks under the header and tab bar, is never
@@ -64,8 +64,8 @@ export function MilestoneTimeline({ title, milestones, lang }: { title: string; 
   return (
     <div className="lg:h-0 lg:min-h-full">
       <div className={cn("flex flex-col rounded-3xl border border-line/70 bg-surface shadow-sm lg:sticky", STICKY_TOP, STICKY_MAX_H)}>
-        <h3 className="inline-flex items-center gap-3 px-6 pt-6 pb-6 text-overline text-forest-900 uppercase sm:px-7 sm:pt-7 dark:text-sand-100">
-          <span aria-hidden className="h-0.5 w-8 rounded-full bg-gold-400" />
+        <h3 className="inline-flex items-center gap-3 px-6 pt-6 pb-6 text-overline text-forest-900 uppercase sm:px-7 sm:pt-7 dark:text-grey-100">
+          <span aria-hidden className="h-0.5 w-8 rounded-full bg-accent" />
           {title}
         </h3>
         {/* Focusable, so the list can be scrolled from the keyboard where it scrolls. */}
@@ -75,11 +75,11 @@ export function MilestoneTimeline({ title, milestones, lang }: { title: string; 
           tabIndex={0}
           className="rounded-b-3xl px-6 pb-6 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:px-7 sm:pb-7 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pt-1 lg:pb-14 lg:[mask-image:linear-gradient(to_bottom,#000_calc(100%-3.5rem),transparent)] lg:[scrollbar-width:thin]"
         >
-          <ol className="relative flex flex-col gap-6 border-s-2 border-gold-200 ps-6 dark:border-gold-400/35">
+          <ol className="relative flex flex-col gap-6 border-s-2 border-forest-100 ps-6 dark:border-accent/35">
             {milestones.map((m) => (
               <li key={`${m.year}-${m.title}`} className="relative flex flex-col items-start gap-1.5">
-                <span aria-hidden className="absolute -start-[2.05rem] top-1 size-4 rounded-full border-[3px] border-surface bg-gold-400 ring-2 ring-gold-400/40" />
-                <span className="tabular rounded-full bg-forest-800 px-2.5 py-0.5 text-body-sm leading-6 font-bold text-gold-200 dark:bg-forest-700">{m.year}</span>
+                <span aria-hidden className="absolute -start-[2.05rem] top-1 size-4 rounded-full border-[3px] border-surface bg-accent ring-2 ring-accent/40" />
+                <span className="tabular rounded-full bg-forest-800 px-2.5 py-0.5 text-body-sm leading-6 font-bold text-forest-100 dark:bg-forest-700">{m.year}</span>
                 <p className="text-body font-semibold text-fg" lang={lang}>
                   {m.title}
                 </p>
@@ -107,13 +107,13 @@ export interface GlanceItem {
   suffix?: string | null;
 }
 
-/** "At a glance": compact deep-green stat cards in the homepage stats style (gold icon, white number). */
+/** "At a glance": compact deep-green stat cards in the homepage stats style (maroon icon, white number). */
 export function AtAGlance({ title, items, intlLocale }: { title: string; items: GlanceItem[]; intlLocale: string }) {
   if (!items.length) return null;
   return (
     <div className="flex flex-col gap-5">
-      <h3 className="inline-flex items-center gap-3 text-overline text-forest-900 uppercase dark:text-sand-100">
-        <span aria-hidden className="h-0.5 w-8 rounded-full bg-gold-400" />
+      <h3 className="inline-flex items-center gap-3 text-overline text-forest-900 uppercase dark:text-grey-100">
+        <span aria-hidden className="h-0.5 w-8 rounded-full bg-accent" />
         {title}
       </h3>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
@@ -127,7 +127,7 @@ export function AtAGlance({ title, items, intlLocale }: { title: string; items: 
               {/* Label first in the markup (read as "Campuses: 2"), shown under the number. */}
               <dt className="order-3 text-body-sm font-medium text-forest-50">{item.label}</dt>
               <dd className="order-2 flex flex-col items-center gap-2">
-                <Icon aria-hidden className="size-7 text-gold-bright" strokeWidth={1.5} />
+                <Icon aria-hidden className="size-7 text-white" strokeWidth={1.5} />
                 <span className="text-heading-xl leading-none font-bold text-white sm:text-[2rem]">
                   {item.year !== undefined ? (
                     <span className="tabular">{item.year}</span>
@@ -156,15 +156,15 @@ export function StatementCard({ tone, label, text, lang, icon }: { tone: "green"
       className={cn(
         "relative isolate flex h-full flex-col gap-5 overflow-hidden rounded-3xl p-7 sm:p-9",
         green
-          ? "bg-forest-900 text-sand-50 shadow-xl shadow-forest-950/20 dark:ring-1 dark:ring-white/10"
-          : "bg-sand-100 text-forest-900 ring-1 ring-gold-400/40 dark:bg-gold-950 dark:text-sand-50 dark:ring-gold-400/35",
+          ? "bg-forest-900 text-grey-50 shadow-xl shadow-forest-950/20 dark:ring-1 dark:ring-white/10"
+          : "bg-grey-100 text-forest-900 ring-1 ring-accent/40 dark:bg-maroon-950 dark:text-grey-50 dark:ring-accent/35",
       )}
     >
       <span
         aria-hidden
         className={cn(
           "pointer-events-none absolute top-4 end-6 -z-10 h-24 text-[8rem] leading-[0.9] select-none sm:end-8",
-          green ? "text-gold-400/25" : "text-gold-400/45",
+          green ? "text-accent/25" : "text-accent/45",
           displaySerif.className,
         )}
       >
@@ -175,12 +175,12 @@ export function StatementCard({ tone, label, text, lang, icon }: { tone: "green"
           aria-hidden
           className={cn(
             "flex size-12 items-center justify-center rounded-2xl [&>svg]:size-6",
-            green ? "bg-white/10 text-gold-bright ring-1 ring-white/15" : "bg-forest-800 text-gold-200",
+            green ? "bg-white/10 text-white ring-1 ring-white/15" : "bg-forest-800 text-forest-100",
           )}
         >
           {icon}
         </span>
-        <span className={cn("text-overline uppercase", green ? "text-gold-200" : "text-forest-800 dark:text-gold-200")}>{label}</span>
+        <span className={cn("text-overline uppercase", green ? "text-forest-100" : "text-forest-800 dark:text-forest-100")}>{label}</span>
       </p>
       <p className={cn("text-heading-md leading-relaxed font-normal text-pretty", serif)} lang={lang}>
         {text}
@@ -193,8 +193,8 @@ export function StatementCard({ tone, label, text, lang, icon }: { tone: "green"
 export function CoreValues({ title, values, lang }: { title: string; values: { title: string; description: string | null; icon: string | null }[]; lang?: string }) {
   return (
     <div className="flex flex-col gap-5">
-      <h3 className="inline-flex items-center gap-3 text-overline text-forest-900 uppercase dark:text-sand-100">
-        <span aria-hidden className="h-0.5 w-8 rounded-full bg-gold-400" />
+      <h3 className="inline-flex items-center gap-3 text-overline text-forest-900 uppercase dark:text-grey-100">
+        <span aria-hidden className="h-0.5 w-8 rounded-full bg-accent" />
         {title}
       </h3>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -217,27 +217,27 @@ export function CoreValues({ title, values, lang }: { title: string; values: { t
   );
 }
 
-/** The motto, centred in a gold-bordered pill. */
+/** The motto, centred in a maroon-bordered pill. */
 export function Motto({ label, motto, lang }: { label: string; motto: string; lang?: string }) {
   const serif = useSerif(lang);
   return (
-    <p className="mx-auto flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border-2 border-gold-400 bg-surface px-6 py-3 text-center shadow-sm sm:px-8">
-      <span className="text-overline text-gold-700 uppercase dark:text-gold-200">{label}</span>
-      <span aria-hidden className="hidden h-4 w-px bg-gold-400 sm:block" />
-      <span lang={lang} className={cn("text-heading-sm text-forest-900 dark:text-sand-50", serif)}>
+    <p className="mx-auto flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border-2 border-accent bg-surface px-6 py-3 text-center shadow-sm sm:px-8">
+      <span className="text-overline text-maroon-700 uppercase dark:text-forest-100">{label}</span>
+      <span aria-hidden className="hidden h-4 w-px bg-accent sm:block" />
+      <span lang={lang} className={cn("text-heading-sm text-forest-900 dark:text-grey-50", serif)}>
         {motto}
       </span>
     </p>
   );
 }
 
-/** A principal officer: round portrait with a thin gold ring, the office, the head and a link. */
+/** A principal officer: round portrait with a thin maroon ring, the office, the head and a link. */
 export function OfficerCard({ office }: { office: Office }) {
   const locale = useLocale();
   const t = useTranslations("organisation");
   return (
-    <article className="group/officer relative flex h-full flex-col items-center gap-3 rounded-3xl border border-line/70 bg-surface p-6 text-center shadow-xs transition-[border-color,box-shadow] hover:border-gold-400/70 hover:shadow-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
-      <div className="relative size-24 shrink-0 overflow-hidden rounded-full bg-forest-50 ring-2 ring-gold-400 ring-offset-4 ring-offset-surface dark:bg-forest-900">
+    <article className="group/officer relative flex h-full flex-col items-center gap-3 rounded-3xl border border-line/70 bg-surface p-6 text-center shadow-xs transition-[border-color,box-shadow] hover:border-accent/70 hover:shadow-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
+      <div className="relative size-24 shrink-0 overflow-hidden rounded-full bg-forest-50 ring-2 ring-accent ring-offset-4 ring-offset-surface dark:bg-forest-900">
         {office.headPhoto ? (
           <Image src={office.headPhoto.src} alt={office.headPhoto.alt || (office.headName?.value ?? "")} fill sizes="96px" className="object-cover object-top" />
         ) : (

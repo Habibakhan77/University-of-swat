@@ -20,7 +20,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { SiteChrome } from "@/lib/strapi/site";
 import { displaySerif } from "@/lib/hero-font";
-import { PeakLineArt, ValleySilhouette } from "@/components/brand/motifs";
+import { ValleySilhouette } from "@/components/brand/motifs";
 import {
   SocialIcon,
   socialTitle,
@@ -62,7 +62,7 @@ const SOCIAL_BG: Record<SocialPlatform, string> = {
 };
 
 const linkClass =
-  "inline-flex items-center gap-1.5 rounded-sm py-1 text-body text-forest-50 transition-colors duration-150 hover:text-gold-bright";
+  "inline-flex items-center gap-1.5 rounded-sm py-1 text-body text-forest-50 transition-colors duration-150 hover:text-white";
 
 /**
  * Site footer. On top, the "Ready to apply?" card (Site Settings → applyCta) straddles the edge between
@@ -101,7 +101,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
               <div className="flex items-start gap-4 md:items-center md:gap-6">
                 <span
                   aria-hidden
-                  className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gold-100 text-forest-950 sm:size-16"
+                  className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white text-forest-900 sm:size-16"
                 >
                   <GraduationCap
                     className="size-7 sm:size-8"
@@ -110,7 +110,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
                 </span>
                 <span
                   aria-hidden
-                  className="hidden h-16 w-px shrink-0 bg-gold-400 md:block"
+                  className="hidden h-16 w-px shrink-0 bg-white/25 md:block"
                 />
                 <div className="flex min-w-0 flex-col gap-1.5">
                   <h2
@@ -129,13 +129,12 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
                   ) : null}
                 </div>
               </div>
-              <PeakLineArt className="mx-auto hidden h-20 w-64 shrink text-forest-300 opacity-70 lg:block xl:w-80" />
               <SmartLink
                 href={cta.href}
                 external={cta.external}
                 className={cn(
                   buttonVariants({ size: "lg" }),
-                  "group/cta shrink-0 justify-center rounded-full bg-gold-bright px-7 text-forest-950 shadow-md hover:bg-gold-bright-hover md:ms-auto lg:ms-0",
+                  "group/cta shrink-0 justify-center rounded-full bg-white px-7 text-forest-950 shadow-md hover:bg-forest-50 md:ms-auto lg:ms-0",
                 )}
               >
                 {cta.label}
@@ -149,7 +148,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
         </div>
       ) : null}
 
-      <div className="bg-forest-900 [--ring:var(--color-gold-300)]">
+      <div className="bg-forest-900 [--ring:var(--color-forest-200)]">
         <div className="relative isolate overflow-hidden">
           <ValleySilhouette className="absolute inset-x-0 bottom-0 -z-10 h-24 text-forest-200 opacity-80 sm:h-28 lg:h-32" />
 
@@ -175,7 +174,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
                 />
                 <span
                   aria-hidden
-                  className="h-16 w-px shrink-0 bg-gold-400"
+                  className="h-16 w-px shrink-0 bg-white/25"
                 />
                 <span className="flex min-w-0 flex-col gap-1.5">
                   <span
@@ -201,7 +200,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
                   <p className="flex items-start gap-3">
                     <MapPin
                       aria-hidden
-                      className="mt-1 size-5 shrink-0 text-gold-bright"
+                      className="mt-1 size-5 shrink-0 text-white"
                     />
                     <span className="max-w-sm">{chrome.contact.address}</span>
                   </p>
@@ -213,7 +212,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
                   >
                     <Phone
                       aria-hidden
-                      className="size-5 shrink-0 text-gold-bright"
+                      className="size-5 shrink-0 text-white"
                     />
                     <span dir="ltr">{chrome.contact.phone}</span>
                   </a>
@@ -225,7 +224,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
                   >
                     <Mail
                       aria-hidden
-                      className="size-5 shrink-0 text-gold-bright"
+                      className="size-5 shrink-0 text-white"
                     />
                     <span dir="ltr">{chrome.contact.email}</span>
                   </a>
@@ -236,7 +235,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
                     external
                     className={cn(
                       linkClass,
-                      "gap-3 self-start font-semibold text-gold-bright hover:text-gold-bright-hover",
+                      "gap-3 self-start font-semibold text-white hover:text-forest-50",
                     )}
                   >
                     <MapPinned aria-hidden className="size-5 shrink-0" />
@@ -333,7 +332,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
           </Container>
         </div>
 
-        <div className="border-t-2 border-gold-400 bg-forest-950">
+        <div className="border-t border-white/10 bg-forest-950">
           <Container
             size="wide"
             // End padding keeps "Back to top" and the copyright clear of the floating assistant button.
@@ -347,17 +346,17 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
                 href={ADMIN_PATH}
                 target="_blank"
                 rel="noopener"
-                className="inline-flex items-center gap-2 rounded-sm py-1 text-body-sm text-forest-100 transition-colors hover:text-gold-bright"
+                className="inline-flex items-center gap-2 rounded-sm py-1 text-body-sm text-forest-100 transition-colors hover:text-white"
               >
-                <KeyRound aria-hidden className="size-4 text-gold-bright" />
+                <KeyRound aria-hidden className="size-4 text-white" />
                 {t("adminLogin")}
                 <span className="sr-only"> {tCommon("opensInNewTab")}</span>
               </a>
               <a
                 href="#top"
-                className="inline-flex items-center gap-2 rounded-sm py-1 text-body font-semibold text-white transition-colors hover:text-gold-bright sm:border-s sm:border-white/20 sm:ps-6"
+                className="inline-flex items-center gap-2 rounded-sm py-1 text-body font-semibold text-white transition-colors hover:text-white sm:border-s sm:border-white/20 sm:ps-6"
               >
-                <ArrowUp aria-hidden className="size-5 text-gold-bright" />
+                <ArrowUp aria-hidden className="size-5 text-white" />
                 {t("backToTop")}
               </a>
             </div>
@@ -379,7 +378,7 @@ function FooterColumn({
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <h2 className="flex items-center gap-2 text-[0.9375rem] leading-snug font-bold tracking-[0.05em] text-gold-bright uppercase xl:whitespace-nowrap">
+      <h2 className="flex items-center gap-2 text-[0.9375rem] leading-snug font-bold tracking-[0.05em] text-white uppercase xl:whitespace-nowrap">
         <Icon aria-hidden className="size-6 shrink-0" strokeWidth={1.75} />
         {title}
       </h2>

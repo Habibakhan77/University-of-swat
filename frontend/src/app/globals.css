@@ -3,8 +3,9 @@
 /*
  * University of Swat design tokens.
  *
- * Layer 1 — brand ramps (@theme): forest green, maroon, gold and a warm "sand" neutral, all derived from the
- *           university crest. The default Tailwind palette is removed so only brand colours can be used.
+ * Layer 1 — brand ramps (@theme): forest green (primary) and maroon (accent) from the university crest, and a
+ *           neutral grey from the university flag. There is deliberately no maroon or yellow.
+ *           The default Tailwind palette is removed so only brand colours can be used.
  * Layer 2 — semantic tokens (:root / .dark): what components actually use (canvas, surface, fg, primary…).
  *           Dark mode only swaps layer 2.
  */
@@ -29,7 +30,7 @@
   --color-forest-900: #082b1c;
   --color-forest-950: #041a11;
 
-  /* Maroon — secondary. 700 is the crest maroon. */
+  /* Maroon — accent (and secondary). 700 is the crest maroon. */
   --color-maroon-50: #fcf2f3;
   --color-maroon-100: #f7e1e4;
   --color-maroon-200: #edc0c7;
@@ -42,35 +43,19 @@
   --color-maroon-900: #3f0f19;
   --color-maroon-950: #26080e;
 
-  /* Gold — accent. 400 is the crest gold. Never used for body text on light backgrounds. */
-  --color-gold-50: #fcf8ea;
-  --color-gold-100: #f8edc9;
-  --color-gold-200: #efd993;
-  --color-gold-300: #e3c060;
-  --color-gold-400: #d4a72c;
-  --color-gold-500: #b98b18;
-  --color-gold-600: #957011;
-  --color-gold-700: #765710;
-  --color-gold-800: #5e4512;
-  --color-gold-900: #4d3913;
-  --color-gold-950: #2c1f08;
-  /* Bright sun gold, only on photos (hero highlight, swoosh, primary button, active dot). */
-  --color-gold-bright: #f5c518;
-  --color-gold-bright-hover: #f8d240;
-
-  /* Sand — warm neutral (off-white paper to deep ink). */
-  --color-sand-0: #ffffff;
-  --color-sand-50: #faf8f2;
-  --color-sand-100: #f3efe5;
-  --color-sand-200: #e7e1d3;
-  --color-sand-300: #d3cbb9;
-  --color-sand-400: #aaa18d;
-  --color-sand-500: #7d7564;
-  --color-sand-600: #5e584b;
-  --color-sand-700: #48443a;
-  --color-sand-800: #2f2c26;
-  --color-sand-900: #1d1b17;
-  --color-sand-950: #12110e;
+  /* Grey — neutral (the grey of the university flag), from off-white canvas to deep ink. */
+  --color-grey-0: #ffffff;
+  --color-grey-50: #f6f7f7;
+  --color-grey-100: #eef0f0;
+  --color-grey-200: #e2e5e5;
+  --color-grey-300: #c9cecd;
+  --color-grey-400: #9aa1a0;
+  --color-grey-500: #6c7473;
+  --color-grey-600: #525958;
+  --color-grey-700: #3e4443;
+  --color-grey-800: #2a2e2e;
+  --color-grey-900: #1b1e1e;
+  --color-grey-950: #111313;
 
   /* Ink — green-tinted neutrals for dark mode surfaces. */
   --color-ink-50: #eef1ee;
@@ -266,44 +251,44 @@
   color-scheme: light;
   --shadow-rgb: 20 34 26;
 
-  --canvas: var(--color-sand-50);
-  --canvas-subtle: var(--color-sand-100);
-  --surface: var(--color-sand-0);
-  --surface-raised: var(--color-sand-0);
-  --surface-sunken: var(--color-sand-100);
-  --line: #e4ded0;
-  --line-strong: var(--color-sand-300);
-  --fg: #161b18;
-  --fg-muted: var(--color-sand-600);
-  --fg-subtle: #6f685a;
-  --fg-inverse: var(--color-sand-50);
+  --canvas: var(--color-grey-50);
+  --canvas-subtle: var(--color-grey-100);
+  --surface: var(--color-grey-0);
+  --surface-raised: var(--color-grey-0);
+  --surface-sunken: var(--color-grey-100);
+  --line: #e1e4e4;
+  --line-strong: var(--color-grey-300);
+  --fg: #151918;
+  --fg-muted: var(--color-grey-600);
+  --fg-subtle: #5c6463;
+  --fg-inverse: var(--color-grey-50);
   --ring: var(--color-forest-600);
 
   --primary: var(--color-forest-700);
   --primary-hover: var(--color-forest-800);
-  --primary-fg: var(--color-sand-50);
+  --primary-fg: var(--color-grey-50);
   --primary-text: var(--color-forest-700);
   --primary-soft: var(--color-forest-50);
   --primary-soft-fg: var(--color-forest-800);
 
   --secondary: var(--color-maroon-700);
   --secondary-hover: var(--color-maroon-800);
-  --secondary-fg: var(--color-sand-50);
+  --secondary-fg: var(--color-grey-50);
   --secondary-text: var(--color-maroon-700);
   --secondary-soft: var(--color-maroon-50);
   --secondary-soft-fg: var(--color-maroon-800);
 
-  --accent: var(--color-gold-400);
-  --accent-hover: var(--color-gold-300);
-  --accent-fg: var(--color-forest-950);
-  --accent-text: var(--color-gold-700);
-  --accent-soft: var(--color-gold-50);
-  --accent-soft-fg: var(--color-gold-800);
+  --accent: var(--color-maroon-700);
+  --accent-hover: var(--color-maroon-800);
+  --accent-fg: #ffffff;
+  --accent-text: var(--color-maroon-700);
+  --accent-soft: var(--color-maroon-50);
+  --accent-soft-fg: var(--color-maroon-800);
 
   --success-soft: var(--color-forest-50);
   --success-soft-fg: var(--color-forest-800);
-  --warning-soft: var(--color-gold-50);
-  --warning-soft-fg: var(--color-gold-800);
+  --warning-soft: var(--color-grey-100);
+  --warning-soft-fg: var(--color-grey-800);
   --danger: #b42318;
   --danger-soft: #fdf0ee;
   --danger-soft-fg: #912018;
@@ -342,17 +327,17 @@
   --secondary-soft: #2e1218;
   --secondary-soft-fg: var(--color-maroon-200);
 
-  --accent: var(--color-gold-400);
-  --accent-hover: var(--color-gold-300);
-  --accent-fg: var(--color-forest-950);
-  --accent-text: var(--color-gold-300);
-  --accent-soft: #2a210c;
-  --accent-soft-fg: var(--color-gold-200);
+  --accent: var(--color-maroon-300);
+  --accent-hover: var(--color-maroon-200);
+  --accent-fg: var(--color-maroon-950);
+  --accent-text: var(--color-maroon-300);
+  --accent-soft: #2e1218;
+  --accent-soft-fg: var(--color-maroon-200);
 
   --success-soft: #11291d;
   --success-soft-fg: var(--color-forest-200);
-  --warning-soft: #2a210c;
-  --warning-soft-fg: var(--color-gold-200);
+  --warning-soft: #1d2221;
+  --warning-soft-fg: var(--color-ink-100);
   --danger: #f97066;
   --danger-soft: #2f1412;
   --danger-soft-fg: #fdb4ad;
@@ -412,7 +397,7 @@
   }
 
   ::selection {
-    background-color: var(--color-gold-200);
+    background-color: var(--color-forest-100);
     color: var(--color-forest-950);
   }
 
@@ -595,7 +580,7 @@
   /*
    * Hero scrim: the photo is full-bleed and the text sits on it. A dark-green gradient behind the text
    * only: from the reading side from 1024px (left; mirrored in Urdu), from the bottom on narrower screens
-   * where the text spans the width. Tuned so white and gold text pass WCAG AA over every slide photo
+   * where the text spans the width. Tuned so white text passes WCAG AA over every slide photo
    * (scripted check of the brightest pixels behind each line); the rest of the photo stays bright.
    */
   .hero-scrim {
@@ -619,7 +604,7 @@
     }
     /*
      * A soft, borderless shade that hugs the text block (it moves with it at every width) so white and
-     * gold text keep WCAG AA over the brightest parts of the photos while the rest of the photo stays
+     * light text keep WCAG AA over the brightest parts of the photos while the rest of the photo stays
      * untouched. Its strength is the measured minimum.
      */
     .hero-text-shade {

@@ -305,8 +305,8 @@ function ApplyCard({ page }: { page: AdmissionsPage }) {
   const apply = page.apply;
   if (!apply) return null;
   return (
-    <div className="relative isolate overflow-hidden rounded-2xl bg-forest-800 p-6 text-forest-50 shadow-lg [--ring:var(--color-gold-300)] dark:bg-forest-900">
-      <div aria-hidden className="absolute -end-16 -top-16 -z-10 size-48 rounded-full bg-gold-400/20 blur-2xl" />
+    <div className="relative isolate overflow-hidden rounded-2xl bg-forest-800 p-6 text-forest-50 shadow-lg [--ring:var(--color-forest-200)] dark:bg-forest-900">
+      <div aria-hidden className="absolute -end-16 -top-16 -z-10 size-48 rounded-full bg-accent/20 blur-2xl" />
       <p className="text-heading-sm text-white">{apply.title}</p>
       {apply.text ? <p className="mt-2 text-body-sm text-forest-100">{apply.text}</p> : null}
       {apply.action ? (

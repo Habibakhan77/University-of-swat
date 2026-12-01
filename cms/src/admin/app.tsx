@@ -7,7 +7,8 @@ const ADMIN_TITLE = 'University of Swat — Admin';
 
 /**
  * University colours (frontend/src/app/globals.css): forest green as the primary colour (buttons, links,
- * active menu items, focus rings), gold for Strapi's "alternative" accents. White text on primary600
+ * active menu items, focus rings), maroon for Strapi's "alternative" accents and the flag's neutral grey for
+ * warnings: the university's logo has no gold or yellow, so neither has the admin. White text on primary600
  * (#186642) is 7:1, and on the dark theme's buttons (#2a8156) 4.9:1.
  */
 const forest = {
@@ -22,7 +23,8 @@ const forest = {
   800: '#0b3a26',
   900: '#082b1c',
 } as const;
-const gold = { 100: '#f8edc9', 200: '#efd993', 500: '#b98b18', 600: '#957011', 700: '#765710' } as const;
+const maroon = { 100: '#f7e1e4', 200: '#edc0c7', 500: '#a23447', 600: '#872436', 700: '#6d1a2a' } as const;
+const grey = { 100: '#eef0f0', 200: '#c9cecd', 500: '#6c7473', 600: '#525958', 700: '#3e4443' } as const;
 
 const theme = {
   light: {
@@ -34,11 +36,16 @@ const theme = {
       primary700: forest[700],
       buttonPrimary500: forest[500],
       buttonPrimary600: forest[600],
-      alternative100: gold[100],
-      alternative200: gold[200],
-      alternative500: gold[500],
-      alternative600: gold[600],
-      alternative700: gold[700],
+      alternative100: maroon[100],
+      alternative200: maroon[200],
+      alternative500: maroon[500],
+      alternative600: maroon[600],
+      alternative700: maroon[700],
+      warning100: grey[100],
+      warning200: grey[200],
+      warning500: grey[500],
+      warning600: grey[600],
+      warning700: grey[700],
     },
   },
   dark: {
@@ -50,11 +57,16 @@ const theme = {
       primary700: forest[200],
       buttonPrimary500: forest[400],
       buttonPrimary600: forest[500],
-      alternative100: '#2c1f08',
-      alternative200: '#5e4512',
-      alternative500: '#d4a72c',
-      alternative600: '#e3c060',
-      alternative700: '#efd993',
+      alternative100: '#2e1218',
+      alternative200: '#521320',
+      alternative500: '#db8e9a',
+      alternative600: '#edc0c7',
+      alternative700: '#f7e1e4',
+      warning100: '#1d2221',
+      warning200: '#3e4443',
+      warning500: '#9aa1a0',
+      warning600: '#c9cecd',
+      warning700: '#eef0f0',
     },
   },
 };

@@ -16,7 +16,7 @@ import { PartnersList } from "@/components/organisation/partners-list";
 import { SourceNote } from "@/components/notices/shared";
 import { SmartLink } from "@/components/layout/smart-link";
 import { SourceLink } from "@/components/ui/source-link";
-import { MountainRidge } from "@/components/brand/motifs";
+
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { ImageCredit } from "@/components/ui/image-credit";
@@ -42,7 +42,7 @@ const HISTORY_LEAD = 2;
 /**
  * History, milestones, vision and mission, principal officers, campuses, recognition and partners. All
  * content from Strapi, in the homepage's design language: a compact green hero, a sticky tab bar that
- * marks the section being read, and the gold-rule + serif header on every section, one gap apart.
+ * marks the section being read, and the maroon-rule + serif header on every section, one gap apart.
  */
 export default async function AboutPage() {
   const locale = await resolveLocale();
@@ -206,7 +206,7 @@ export default async function AboutPage() {
                   {vcOffice ? (
                     <div className="flex flex-col gap-4 rounded-2xl bg-forest-900 p-5 text-white ring-1 ring-white/10 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                       <p className="flex items-center gap-3 text-heading-sm">
-                        <MessageSquareQuote aria-hidden className="size-6 shrink-0 text-gold-200" />
+                        <MessageSquareQuote aria-hidden className="size-6 shrink-0 text-forest-100" />
                         {t("vcMessageTeaser")}
                       </p>
                       <ButtonLink href="/about/vice-chancellor" variant="accent" size="sm" trailingIcon={<ArrowRight aria-hidden className="rtl:-scale-x-100" />}>
@@ -229,9 +229,7 @@ export default async function AboutPage() {
                         <div className="relative aspect-video overflow-hidden bg-forest-900">
                           {c.image ? (
                             <Image src={c.image.src} alt={c.image.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
-                          ) : (
-                            <MountainRidge className="absolute inset-x-0 bottom-0 h-1/2 w-full text-white/10" />
-                          )}
+                          ) : null}
                           {c.image?.credit ? <ImageCredit credit={c.image.credit} className="absolute end-3 bottom-3" /> : null}
                         </div>
                         <div className="flex flex-1 flex-col gap-3 p-5 sm:p-6">

@@ -148,7 +148,7 @@ export default async function AcademicsPage() {
                     >
                       <Icon aria-hidden className="size-6" strokeWidth={1.75} />
                     </span>
-                    <p className="text-overline text-gold-200 uppercase">{typeLabel}</p>
+                    <p className="text-overline text-forest-100 uppercase">{typeLabel}</p>
                     <h3 id={`faculty-${faculty.slug}`} lang={nameLang} className="text-heading-lg text-balance">
                       <Link href={faculty.href} className="rounded-sm hover:underline hover:decoration-white/50 hover:underline-offset-4">
                         {faculty.name.value}
@@ -176,7 +176,7 @@ export default async function AcademicsPage() {
                     {faculty.departments.length ? (
                       <>
                         <p className="mb-4 inline-flex items-center gap-3 px-1 text-overline text-fac uppercase">
-                          <span aria-hidden className="h-0.5 w-8 rounded-full bg-gold-400" />
+                          <span aria-hidden className="h-0.5 w-8 rounded-full bg-accent" />
                           {t("departmentsCount", { count: faculty.departments.length })}
                         </p>
                         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-2">

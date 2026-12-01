@@ -52,7 +52,7 @@ export function Specimen({ title, note, code, surface = "grid", className, child
           surface === "grid" &&
             "bg-surface bg-[radial-gradient(var(--line)_1px,transparent_1px)] bg-size-[20px_20px] p-6 sm:p-10",
           surface === "plain" && "bg-surface p-6 sm:p-10",
-          surface === "dark" && "relative isolate bg-forest-800 p-6 text-sand-50 sm:p-10 dark:bg-forest-900",
+          surface === "dark" && "relative isolate bg-forest-800 p-6 text-grey-50 sm:p-10 dark:bg-forest-900",
         )}
       >
         <div className={className}>{children}</div>

@@ -150,7 +150,7 @@ export default function HeroInteractive({ slides, labels }: { slides: HeroSlide[
   const controls = (
     // Arrow keys from the dots and buttons inside bubble up to this wrapper.
     <div className="flex items-center gap-4" onKeyDown={onKeyDown}>
-      {/* Dots: the current slide is a gold pill, the others outlined circles (44px tall hit areas). */}
+      {/* Dots: the current slide is a maroon pill, the others outlined circles (44px tall hit areas). */}
       <div className="flex items-center gap-1">
         {slides.map((slide, i) => (
           <button
@@ -166,7 +166,7 @@ export default function HeroInteractive({ slides, labels }: { slides: HeroSlide[
             <span
               className={cn(
                 "block h-2.5 rounded-full transition-[width,background-color,box-shadow] duration-300 ease-out-expo",
-                i === index ? "w-8 bg-gold-bright" : "w-2.5 ring-[1.5px] ring-white/85 ring-inset group-hover/dot:bg-white/40",
+                i === index ? "w-8 bg-white" : "w-2.5 ring-[1.5px] ring-white/85 ring-inset group-hover/dot:bg-white/40",
               )}
             />
           </button>

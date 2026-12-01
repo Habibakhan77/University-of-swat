@@ -14,23 +14,16 @@ const ramps: { name: string; token: string; role: string; anchor: string; hex: R
   {
     name: "Maroon",
     token: "maroon",
-    role: "Secondary — announcements, emphasis",
+    role: "Accent — eyebrows, highlights, the single strongest call-to-action",
     anchor: "700",
     hex: { "50": "#fcf2f3", "100": "#f7e1e4", "200": "#edc0c7", "300": "#db8e9a", "400": "#c35a6b", "500": "#a23447", "600": "#872436", "700": "#6d1a2a", "800": "#521320", "900": "#3f0f19", "950": "#26080e" },
   },
   {
-    name: "Gold",
-    token: "gold",
-    role: "Accent — highlights, eyebrows, focus of attention",
-    anchor: "400",
-    hex: { "50": "#fcf8ea", "100": "#f8edc9", "200": "#efd993", "300": "#e3c060", "400": "#d4a72c", "500": "#b98b18", "600": "#957011", "700": "#765710", "800": "#5e4512", "900": "#4d3913", "950": "#2c1f08" },
-  },
-  {
-    name: "Sand",
-    token: "sand",
-    role: "Neutral — paper backgrounds, text, borders",
+    name: "Grey",
+    token: "grey",
+    role: "Neutral (the university flag's grey) — backgrounds, text, borders",
     anchor: "50",
-    hex: { "50": "#faf8f2", "100": "#f3efe5", "200": "#e7e1d3", "300": "#d3cbb9", "400": "#aaa18d", "500": "#7d7564", "600": "#5e584b", "700": "#48443a", "800": "#2f2c26", "900": "#1d1b17", "950": "#12110e" },
+    hex: { "50": "#f6f7f7", "100": "#eef0f0", "200": "#e2e5e5", "300": "#c9cecd", "400": "#9aa1a0", "500": "#6c7473", "600": "#525958", "700": "#3e4443", "800": "#2a2e2e", "900": "#1b1e1e", "950": "#111313" },
   },
   {
     name: "Ink",
@@ -45,8 +38,7 @@ const ramps: { name: string; token: string; role: string; anchor: string; hex: R
 const swatchClass: Record<string, Record<(typeof steps)[number], string>> = {
   forest: { "50": "bg-forest-50", "100": "bg-forest-100", "200": "bg-forest-200", "300": "bg-forest-300", "400": "bg-forest-400", "500": "bg-forest-500", "600": "bg-forest-600", "700": "bg-forest-700", "800": "bg-forest-800", "900": "bg-forest-900", "950": "bg-forest-950" },
   maroon: { "50": "bg-maroon-50", "100": "bg-maroon-100", "200": "bg-maroon-200", "300": "bg-maroon-300", "400": "bg-maroon-400", "500": "bg-maroon-500", "600": "bg-maroon-600", "700": "bg-maroon-700", "800": "bg-maroon-800", "900": "bg-maroon-900", "950": "bg-maroon-950" },
-  gold: { "50": "bg-gold-50", "100": "bg-gold-100", "200": "bg-gold-200", "300": "bg-gold-300", "400": "bg-gold-400", "500": "bg-gold-500", "600": "bg-gold-600", "700": "bg-gold-700", "800": "bg-gold-800", "900": "bg-gold-900", "950": "bg-gold-950" },
-  sand: { "50": "bg-sand-50", "100": "bg-sand-100", "200": "bg-sand-200", "300": "bg-sand-300", "400": "bg-sand-400", "500": "bg-sand-500", "600": "bg-sand-600", "700": "bg-sand-700", "800": "bg-sand-800", "900": "bg-sand-900", "950": "bg-sand-950" },
+  grey: { "50": "bg-grey-50", "100": "bg-grey-100", "200": "bg-grey-200", "300": "bg-grey-300", "400": "bg-grey-400", "500": "bg-grey-500", "600": "bg-grey-600", "700": "bg-grey-700", "800": "bg-grey-800", "900": "bg-grey-900", "950": "bg-grey-950" },
   ink: { "50": "bg-ink-50", "100": "bg-ink-100", "200": "bg-ink-200", "300": "bg-ink-300", "400": "bg-ink-400", "500": "bg-ink-500", "600": "bg-ink-600", "700": "bg-ink-700", "800": "bg-ink-800", "900": "bg-ink-900", "950": "bg-ink-950" },
 };
 
@@ -66,16 +58,15 @@ const semantic: { token: string; swatch: string; text: string; use: string }[] =
 ];
 
 const contrast: { pair: string; light: string; dark: string }[] = [
-  { pair: "Body text on canvas", light: "16.4", dark: "16.7" },
-  { pair: "Muted text on canvas", light: "6.7", dark: "9.4" },
-  { pair: "Subtle text on canvas-subtle", light: "4.8", dark: "6.2" },
-  { pair: "Primary button label", light: "9.3", dark: "5.6" },
-  { pair: "Secondary button label", light: "10.8", dark: "7.4" },
-  { pair: "Accent button label", light: "8.1", dark: "8.1" },
-  { pair: "Primary link on canvas-subtle", light: "8.6", dark: "7.6" },
-  { pair: "Gold eyebrow (accent-text)", light: "6.3", dark: "10.3" },
-  { pair: "Gold-300 on forest-700", light: "5.6", dark: "5.6" },
-  { pair: "Focus ring vs canvas", light: "6.6", dark: "9.0" },
+  { pair: "Body text on canvas", light: "16.5", dark: "16.7" },
+  { pair: "Muted text on canvas", light: "6.7", dark: "10.1" },
+  { pair: "Subtle text on canvas-subtle", light: "5.3", dark: "7.0" },
+  { pair: "Primary button label", light: "9.2", dark: "5.6" },
+  { pair: "Accent (maroon) button label", light: "11.5", dark: "7.4" },
+  { pair: "Primary link on canvas-subtle", light: "8.6", dark: "8.7" },
+  { pair: "Maroon eyebrow (accent-text)", light: "10.7", dark: "7.6" },
+  { pair: "Forest-100 on forest-700", light: "8.0", dark: "8.0" },
+  { pair: "Focus ring vs canvas", light: "6.5", dark: "9.0" },
 ];
 
 const typeScale: { token: string; spec: string; sample: string; className: string }[] = [
@@ -122,7 +113,7 @@ export function ColourSection() {
       id="colour"
       index="01"
       title="Colour"
-      description="Five ramps taken from the university crest — forest green, maroon and gold — on warm, paper-like neutrals. Components never use raw ramps; they use semantic tokens that switch in dark mode."
+      description="Four ramps: forest green (primary) and maroon (accent) from the university logo, the neutral grey of the university flag, and a green-tinted ink for dark mode. There is no gold or yellow. Components never use raw ramps; they use semantic tokens that switch in dark mode."
     >
       <Specimen title="Brand ramps" note="Ringed swatch = the crest colour" surface="none">
         <div className="flex flex-col gap-6">

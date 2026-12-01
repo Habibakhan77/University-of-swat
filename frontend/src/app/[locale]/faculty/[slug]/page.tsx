@@ -22,7 +22,7 @@ import {
   facultyMembersLoaded,
 } from "@/lib/strapi/academics";
 import { getMemberProfile } from "@/lib/strapi/department";
-import { GandharaPattern, GoldWave, MountainRidge, Swoosh } from "@/components/brand/motifs";
+import { GandharaPattern } from "@/components/brand/motifs";
 import { PublicationList } from "@/components/academics/department-sections";
 import { accentStyle } from "@/components/academics/faculty-art";
 import { EnglishOnlyNote } from "@/components/academics/panels";
@@ -86,7 +86,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const dirFor = (lang: Locale | undefined) => (lang === "en" ? "ltr" : lang === "ur" ? "rtl" : undefined);
 
 /**
- * Role pills, coloured by kind: leadership in gold (Head of department), supervision in blue
+ * Role pills, coloured by kind: leadership in maroon (Head of department), supervision in blue
  * (HEC Approved PhD Supervisor), coordination and everything else in the faculty's green family.
  */
 function roleTone(role: string): "accent" | "info" | "primary" {
@@ -98,7 +98,7 @@ function roleTone(role: string): "accent" | "info" | "primary" {
 /** The large portrait overlapping the band. The silhouette appears only when there is no photo. */
 function Portrait({ member }: { member: FacultyMember }) {
   return (
-    <div className="relative size-36 shrink-0 overflow-hidden rounded-[2rem] bg-fac-soft shadow-[0_24px_48px_-20px_rgb(10_30_20/0.6)] ring-2 ring-gold-400 ring-offset-4 ring-offset-surface sm:size-48 sm:rounded-[2.5rem] dark:shadow-[0_24px_48px_-16px_rgb(0_0_0/0.9)]">
+    <div className="relative size-36 shrink-0 overflow-hidden rounded-[2rem] bg-fac-soft shadow-[0_24px_48px_-20px_rgb(10_30_20/0.6)] ring-2 ring-accent ring-offset-4 ring-offset-surface sm:size-48 sm:rounded-[2.5rem] dark:shadow-[0_24px_48px_-16px_rgb(0_0_0/0.9)]">
       {member.photo ? (
         <Image
           src={member.photo.src}
@@ -141,7 +141,7 @@ export default async function FacultyProfilePage({ params }: Props) {
   const url = `${SITE_URL}${localePath(href, locale)}`;
   const nameLang = langAttr(member.name, locale);
   const deptLang = department ? langAttr(department.name, locale) : undefined;
-  // The last word of the name carries the gold swoosh, as in the page heroes.
+  // The last word of the name stays on one line with the rest, as in the page heroes.
   const nameWords = member.name.value.trim().split(/\s+/);
   const nameLast = nameWords.pop() ?? "";
   const nameLead = nameWords.length ? `${nameWords.join(" ")} ` : "";
@@ -201,18 +201,16 @@ export default async function FacultyProfilePage({ params }: Props) {
           backLabel={tCommon("backTo")}
         />
         <header className="mt-4 overflow-hidden rounded-3xl sm:mt-5 border border-line bg-surface shadow-[0_20px_50px_-30px_rgb(10_30_20/0.35)] dark:shadow-[0_20px_50px_-24px_rgb(0_0_0/0.8)]">
-          {/* Department band: deep green with the lotus-rosette pattern, the valley ridgeline and a gold wave. */}
+          {/* Department band: deep green with the lotus-rosette pattern. */}
           <div className="relative isolate h-36 overflow-hidden bg-forest-900 sm:h-48">
             <GandharaPattern className="-z-10 text-white/[0.08]" />
             <div
               aria-hidden
               className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_85%_0%,rgb(255_255_255/0.2),transparent_60%)] rtl:bg-[radial-gradient(circle_at_15%_0%,rgb(255_255_255/0.2),transparent_60%)]"
             />
-            <MountainRidge className="absolute inset-x-0 bottom-0 -z-10 h-12 text-black/20 sm:h-16" />
-            <GoldWave className="absolute inset-x-0 -bottom-px h-5 text-gold-bright sm:h-6" />
             {department ? (
-              <p className="flex items-center justify-center gap-2 px-5 pt-5 text-overline text-gold-200 uppercase sm:justify-start sm:px-8 sm:pt-6">
-                <span aria-hidden className="h-0.5 w-10 shrink-0 rounded-full bg-gold-400" />
+              <p className="flex items-center justify-center gap-2 px-5 pt-5 text-overline text-forest-100 uppercase sm:justify-start sm:px-8 sm:pt-6">
+                <span aria-hidden className="h-0.5 w-10 shrink-0 rounded-full bg-white/50" />
                 <Link href={department.href} lang={deptLang} className="line-clamp-2 text-center hover:text-white hover:underline sm:truncate sm:text-start">
                   {department.name.value}
                 </Link>
@@ -229,12 +227,11 @@ export default async function FacultyProfilePage({ params }: Props) {
               <h1
                 lang={nameLang}
                 dir={dirFor(nameLang)}
-                className={cn("text-heading-xl text-balance text-forest-900 sm:text-display-lg dark:text-sand-50", (nameLang ?? locale) === "en" && displaySerif.className)}
+                className={cn("text-heading-xl text-balance text-forest-900 sm:text-display-lg dark:text-grey-50", (nameLang ?? locale) === "en" && displaySerif.className)}
               >
                 {nameLead}
                 <span className="relative inline-block whitespace-nowrap">
                   {nameLast}
-                  <Swoosh className="absolute -bottom-2.5 start-0 h-3 w-full text-gold-400" />
                 </span>
               </h1>
               <p className="text-body-lg text-fg-muted">{designation}</p>
@@ -305,7 +302,7 @@ export default async function FacultyProfilePage({ params }: Props) {
           <section aria-labelledby="qualifications" className="flex flex-col gap-6">
             <HomeSectionHeader id="qualifications" locale={locale} size="md" eyebrow={t("eyebrows.qualifications")} title={t("qualifications")} />
             {timeline?.length ? (
-              // English degrees: always a left-to-right timeline, also on Urdu pages. Highest degree first, in gold.
+              // English degrees: always a left-to-right timeline, also on Urdu pages. Highest degree first, in maroon.
               <ol lang={qualificationLang} dir="ltr" className="relative flex flex-col gap-4 text-left">
                 {timeline.length > 1 ? <span aria-hidden className="absolute top-6 bottom-6 left-[1.1875rem] w-px bg-line-strong" /> : null}
                 {timeline.map((q, i) => {

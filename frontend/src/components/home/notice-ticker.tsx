@@ -29,14 +29,14 @@ export function NoticeTicker({ notices, locale, labels }: NoticeTickerProps) {
   const items = (copy: boolean) =>
     half.map((notice, i) => (
       <li key={`${notice.id}-${i}`} className="flex shrink-0 items-center gap-3">
-        <span aria-hidden className="size-1.5 rotate-45 bg-gold-300" />
+        <span aria-hidden className="size-1.5 rotate-45 bg-forest-200" />
         <Link
           href={notice.href}
           tabIndex={copy || i >= notices.length ? -1 : undefined}
           aria-hidden={copy || i >= notices.length ? true : undefined}
           className="inline-flex min-h-6 items-center rounded-sm text-body-sm font-medium whitespace-nowrap text-maroon-50 hover:text-white hover:underline"
         >
-          <time dateTime={notice.date} className="me-2 text-caption font-semibold text-gold-200">
+          <time dateTime={notice.date} className="me-2 text-caption font-semibold text-forest-100">
             <bdi>{notice.dateLabel}</bdi>
           </time>
           {/* <bdi> keeps an English title from merging with the Urdu date beside it. */}
@@ -49,12 +49,12 @@ export function NoticeTicker({ notices, locale, labels }: NoticeTickerProps) {
     <section
       data-ticker
       aria-labelledby={titleId}
-      className="group/tick relative z-30 bg-maroon-800 text-maroon-50 [--ring:var(--color-gold-300)] dark:bg-maroon-900"
+      className="group/tick relative z-30 bg-maroon-800 text-maroon-50 [--ring:var(--color-forest-200)] dark:bg-maroon-900"
     >
       <div className="mx-auto flex h-10 w-full max-w-[calc(var(--container-wide)+2*var(--spacing-gutter))] items-center gap-2 px-gutter sm:gap-3">
         <h2
           id={titleId}
-          className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-gold-400 px-2.5 text-[0.6875rem] font-bold tracking-wide text-ink-950 uppercase"
+          className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 text-[0.6875rem] font-bold tracking-wide text-maroon-800 uppercase"
         >
           <Megaphone aria-hidden className="size-3.5" strokeWidth={2} />
           {labels.title}
@@ -82,7 +82,7 @@ export function NoticeTicker({ notices, locale, labels }: NoticeTickerProps) {
         <TickerPause labels={{ pause: labels.pause, play: labels.play }} />
         <Link
           href="/news?category=announcement"
-          className="relative z-10 hidden min-h-8 shrink-0 items-center gap-1.5 rounded-full px-2 text-caption font-semibold text-gold-200 hover:bg-white/10 hover:text-gold-100 md:inline-flex"
+          className="relative z-10 hidden min-h-8 shrink-0 items-center gap-1.5 rounded-full px-2 text-caption font-semibold text-forest-100 hover:bg-white/10 hover:text-maroon-100 md:inline-flex"
         >
           {labels.all}
           <ArrowRight aria-hidden className="size-3.5 rtl:-scale-x-100" />

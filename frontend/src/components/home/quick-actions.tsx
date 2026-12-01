@@ -24,7 +24,7 @@ const lift = "transition-[translate,box-shadow] duration-200 ease-out hover:-tra
 /**
  * The five things most visitors come for (Apply, Merit Lists, Exam Portal, CMS, Fee) as a row of cards
  * directly under the hero (no overlap). The first action (Apply in the seed) is the deep green card with a
- * faint campus photo and a gold arrow button; the others are white cards with a light-green icon tile
+ * faint campus photo and a maroon arrow button; the others are white cards with a light-green icon tile
  * and a small round arrow (↗ and a new tab for external portals). Phones: a 2-column grid with Apply
  * across both columns; 1024px: Apply above a row of four; from 1280px all five in one row.
  */
@@ -72,7 +72,7 @@ export function QuickActions({ actions, label, applyImage }: QuickActionsProps) 
               </span>
               <span
                 aria-hidden
-                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gold-bright text-forest-950 shadow-md transition-transform duration-200 group-hover/qa:translate-x-0.5 rtl:group-hover/qa:-translate-x-0.5"
+                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-forest-950 shadow-md transition-transform duration-200 group-hover/qa:translate-x-0.5 rtl:group-hover/qa:-translate-x-0.5"
               >
                 {primary.external ? <ArrowUpRight className="size-5 rtl:-scale-x-100" /> : <ArrowRight className="size-5 rtl:-scale-x-100" />}
               </span>

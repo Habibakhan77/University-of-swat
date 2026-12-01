@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ExternalLink, MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { MountainRidge } from "@/components/brand/motifs";
+
 import { Button } from "@/components/ui/button";
 
 /**
@@ -29,8 +29,7 @@ export function MapEmbed({ query, title }: { query: string; title: string }) {
         />
       ) : (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center text-white">
-          <MountainRidge className="absolute inset-x-0 bottom-0 h-1/2 w-full text-white/10" />
-          <MapPin aria-hidden className="relative size-10 text-gold-200" />
+          <MapPin aria-hidden className="relative size-10 text-forest-100" />
           <p className="relative max-w-sm text-body-sm text-white/85">{t("mapConsent")}</p>
           <div className="relative flex flex-wrap justify-center gap-3">
             <Button variant="accent" onClick={() => setOpen(true)}>

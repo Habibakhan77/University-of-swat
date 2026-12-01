@@ -5,7 +5,7 @@ import { heroSerif } from "@/lib/hero-font";
 import type { Locale } from "@/i18n/routing";
 import type { HeroSlide } from "@/lib/strapi/home";
 import { buttonVariants } from "@/components/ui/button";
-import { MountainMark, Swoosh, WaveEdge } from "@/components/brand/motifs";
+import { MountainMark } from "@/components/brand/motifs";
 import { SmartLink } from "@/components/layout/smart-link";
 import { ImageCredit } from "@/components/ui/image-credit";
 import { fillTemplate, HERO_ID, HERO_IMAGE_QUALITY, HERO_IMAGE_SIZES, heroFraming, type HeroLabels } from "./hero-shared";
@@ -21,16 +21,15 @@ interface HeroSliderProps {
   labels: HeroLabels;
 }
 
-/** Gold, underlined runs of a title (marked with *asterisks* in Strapi); a run that ends the title gets its own line. */
+/** Highlighted runs of a title (marked with *asterisks* in Strapi); a run that ends the title gets its own line. */
 function SlideTitle({ slide }: { slide: HeroSlide }) {
   const parts = slide.titleParts;
   return parts.map((part, i) => {
     if (!part.highlight) return <span key={i}>{part.text}</span>;
-    // The bright sun gold (gold-bright) for the highlight and its swoosh.
+    // Highlighted runs stay white (no underline art): the scrim is tuned for white text.
     const word = (
-      <span className="relative inline-block max-w-full text-gold-bright">
+      <span className="relative inline-block max-w-full text-white">
         {part.text}
-        <Swoosh className="absolute inset-x-[2%] -bottom-[0.32em] h-[0.3em] w-[96%] text-gold-bright" />
       </span>
     );
     return i === parts.length - 1 && i > 0 ? (
@@ -167,7 +166,7 @@ export function HeroSlider({ slides, locale, heading, labels }: HeroSliderProps)
                           href={slide.primary.href}
                           external={slide.primary.external}
                           externalIcon={false}
-                          className={cn(buttonVariants({ variant: "accent", size: "lg" }), "group/cta rounded-full bg-gold-bright px-6 text-forest-950 shadow-lg shadow-black/25 hover:bg-gold-bright-hover")}
+                          className={cn(buttonVariants({ variant: "accent", size: "lg" }), "group/cta rounded-full bg-white px-6 text-forest-950 shadow-lg shadow-black/25 hover:bg-forest-50")}
                         >
                           <GraduationCap aria-hidden />
                           {slide.primary.label}
@@ -197,12 +196,12 @@ export function HeroSlider({ slides, locale, heading, labels }: HeroSliderProps)
           </div>
 
           {count > 1 ? (
-            <div id={`${HERO_ID}-controls`} className="mt-6 flex items-center gap-4 [--ring:var(--color-gold-300)]">
+            <div id={`${HERO_ID}-controls`} className="mt-6 flex items-center gap-4 [--ring:var(--color-forest-200)]">
               {/* Look-alike of the dots (not interactive) until the real controls are portaled in here. */}
               <div aria-hidden className="flex items-center gap-1 group-data-enhanced/hero:hidden">
                 {slides.map((slide, i) => (
                   <span key={slide.id} className="flex h-11 min-w-6 items-center justify-center">
-                    <span className={cn("block h-2.5 rounded-full", i === 0 ? "w-8 bg-gold-bright" : "w-2.5 ring-[1.5px] ring-white/85 ring-inset")} />
+                    <span className={cn("block h-2.5 rounded-full", i === 0 ? "w-8 bg-white" : "w-2.5 ring-[1.5px] ring-white/85 ring-inset")} />
                   </span>
                 ))}
               </div>
@@ -211,7 +210,6 @@ export function HeroSlider({ slides, locale, heading, labels }: HeroSliderProps)
         </div>
       </div>
 
-      <WaveEdge className="absolute inset-x-0 -bottom-px z-10 h-12 text-canvas sm:h-16 xl:h-24" />
     </section>
   );
 }

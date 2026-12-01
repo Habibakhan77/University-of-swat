@@ -49,19 +49,19 @@ export default async function StyleguidePage() {
   return (
     <>
 
-        <section className="relative isolate overflow-hidden bg-forest-800 text-sand-50 dark:bg-forest-950">
+        <section className="relative isolate overflow-hidden bg-forest-800 text-grey-50 dark:bg-forest-950">
           <GandharaPattern className="-z-10 text-white opacity-[0.05]" />
           <div
             aria-hidden
             className="absolute -top-48 end-[-12%] -z-10 size-[44rem] rounded-full bg-forest-500/30 blur-[120px]"
           />
           <Container size="wide" className="pt-16 pb-28 sm:pt-24 sm:pb-36">
-            <p className="inline-flex items-center gap-3 text-overline text-gold-300 uppercase">
+            <p className="inline-flex items-center gap-3 text-overline text-forest-200 uppercase">
               <span aria-hidden className="h-px w-8 bg-current" />
               Design system
             </p>
             <h1 className="mt-6 max-w-4xl text-display-2xl">
-              Calm, confident and <span className="text-gold-300">unmistakably Swat.</span>
+              Calm, confident and <span className="text-forest-200">unmistakably Swat.</span>
             </h1>
             <p lang="ur" dir="rtl" className="mt-4 w-fit text-heading-lg text-forest-100 sm:text-heading-xl">
               جامعہ سوات
@@ -74,7 +74,7 @@ export default async function StyleguidePage() {
               {principles.map(({ icon: Icon, label, detail }) => (
                 <li key={label} className="flex items-start gap-3">
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/8 ring-1 ring-white/15 ring-inset">
-                    <Icon aria-hidden className="size-4.5 text-gold-300" strokeWidth={1.75} />
+                    <Icon aria-hidden className="size-4.5 text-forest-200" strokeWidth={1.75} />
                   </span>
                   <span className="flex flex-col">
                     <span className="text-body-sm font-semibold">{label}</span>

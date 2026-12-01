@@ -68,8 +68,8 @@ export function OfficeExplorer({ offices, initial }: { offices: ExplorerOffice[]
       {groups.length ? (
         groups.map(({ type, items }) => (
           <section key={type} aria-labelledby={`group-${type}`} className="flex flex-col gap-5">
-            <h3 id={`group-${type}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-heading-lg text-forest-900 dark:text-sand-50">
-              <span aria-hidden className="h-0.5 w-8 self-center rounded-full bg-gold-400" />
+            <h3 id={`group-${type}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-heading-lg text-forest-900 dark:text-grey-50">
+              <span aria-hidden className="h-0.5 w-8 self-center rounded-full bg-accent" />
               {t(`typesPlural.${type}`)}
               <span className="text-body-sm font-normal text-fg-muted">({items.length})</span>
             </h3>

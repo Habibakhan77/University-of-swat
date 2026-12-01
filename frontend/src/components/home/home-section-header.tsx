@@ -19,7 +19,7 @@ interface HomeSectionHeaderProps {
 }
 
 /**
- * Header of the redesigned homepage sections: gold rule + eyebrow, a Merriweather heading (English only;
+ * Header of the redesigned homepage sections: maroon rule + eyebrow, a Merriweather heading (English only;
  * Urdu stays in Nastaliq), an optional intro, faint art in the middle and an action at the end.
  */
 export function HomeSectionHeader({ id, locale, eyebrow, title, intro, introLang, art, action, size = "lg" }: HomeSectionHeaderProps) {
@@ -28,11 +28,11 @@ export function HomeSectionHeader({ id, locale, eyebrow, title, intro, introLang
   return (
     <div className={cn("flex flex-col lg:flex-row lg:items-end lg:gap-8", md ? "gap-4" : "gap-6")}>
       <div className={cn("flex max-w-2xl flex-col", md ? "gap-2" : "gap-3")}>
-        <p className="inline-flex items-center gap-3 text-overline text-forest-900 uppercase dark:text-sand-100">
-          <span aria-hidden className="h-0.5 w-10 rounded-full bg-gold-400" />
+        <p className="inline-flex items-center gap-3 text-overline text-forest-900 uppercase dark:text-grey-100">
+          <span aria-hidden className="h-0.5 w-10 rounded-full bg-accent" />
           {eyebrow}
         </p>
-        <h2 id={id} className={cn(md ? "text-heading-xl sm:text-[2rem] sm:leading-tight" : "text-display-lg", "text-balance text-forest-900 dark:text-sand-50", serif)}>
+        <h2 id={id} className={cn(md ? "text-heading-xl sm:text-[2rem] sm:leading-tight" : "text-display-lg", "text-balance text-forest-900 dark:text-grey-50", serif)}>
           {title}
         </h2>
         {intro ? <p lang={introLang} className={cn("text-pretty text-fg-muted", md ? "text-body" : "text-body-lg")}>{intro}</p> : null}
