@@ -10,6 +10,11 @@ interface BrandProps {
   /** Accessible name of the home link, e.g. "University of Swat — home". */
   homeLabel: string;
   tone?: "surface" | "inverted";
+  /**
+   * The slim header lockup: a smaller crest, and once the header is stuck (data-scrolled on the header group)
+   * the crest shrinks again and, from 1280px, the name folds away so the thin bar holds crest + menu + Apply.
+   */
+  compact?: boolean;
   className?: string;
   onNavigate?: () => void;
 }
@@ -18,7 +23,7 @@ interface BrandProps {
 const FALLBACK_LOGO = { src: "/brand/uswat-logo.png", width: 256, height: 256 } as const;
 
 /** Logo + name lockup linking home. Uses the crest from Strapi Site Settings, else the built-in copy. */
-export function Brand({ siteName, tagline, logo, homeLabel, tone = "surface", className, onNavigate }: BrandProps) {
+export function Brand({ siteName, tagline, logo, homeLabel, tone = "surface", compact = false, className, onNavigate }: BrandProps) {
   const crest = logo ?? FALLBACK_LOGO;
   // The accessible name must contain the visible text (WCAG 2.5.3), so the tagline goes in too.
   const label = tagline ? homeLabel.replace(siteName, `${siteName} ${tagline}`) : homeLabel;
@@ -37,13 +42,16 @@ export function Brand({ siteName, tagline, logo, homeLabel, tone = "surface", cl
         sizes="48px"
         quality={90}
         className={cn(
-          "size-11 shrink-0 object-contain xl:size-12",
+          "shrink-0 object-contain",
+          compact
+            ? "size-9 transition-[width,height] duration-300 ease-out-expo xl:size-10 group-data-[scrolled=true]/header:size-8"
+            : "size-11 xl:size-12",
           // On the dark footer a faint ring keeps the round edge visible.
           tone === "inverted" && "rounded-full ring-1 ring-white/25",
         )}
         priority
       />
-      <span className="flex min-w-0 flex-col">
+      <span className={cn("flex min-w-0 flex-col", compact && "xl:group-data-[scrolled=true]/header:sr-only")}>
         <span
           className={cn(
             "text-body leading-tight font-bold tracking-[-0.01em] text-balance sm:truncate sm:leading-normal xl:text-[1.0625rem]",

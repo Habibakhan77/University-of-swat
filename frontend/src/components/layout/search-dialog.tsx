@@ -113,7 +113,9 @@ export default function SearchDialog({ groups, openRequest }: { groups: NavGroup
   const trimmed = deferred.trim();
   const { sections, options, total } = useMemo(() => {
     if (!trimmed) {
-      const quick = pages.slice(0, 7);
+      // The menu's first pages, then the A–Z index (every page, department, program and office by letter).
+      const az: SearchDoc = { id: "nav:/a-z", type: "page", title: t("azIndex"), lang: locale, href: "/a-z", external: false };
+      const quick = [...pages.filter((p) => p.href !== az.href).slice(0, 6), az];
       return { sections: [{ key: "quick", label: t("quickLinks"), items: quick }], options: quick.map(toOption(id)), total: 0 };
     }
     if (!prepared) {

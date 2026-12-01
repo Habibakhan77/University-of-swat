@@ -62,7 +62,7 @@ const contrast: { pair: string; light: string; dark: string }[] = [
   { pair: "Muted text on canvas", light: "6.7", dark: "10.1" },
   { pair: "Subtle text on canvas-subtle", light: "5.3", dark: "7.0" },
   { pair: "Primary button label", light: "9.2", dark: "5.6" },
-  { pair: "Accent (maroon) button label", light: "11.5", dark: "7.4" },
+  { pair: "Accent (maroon) button label", light: "11.5", dark: "6.7" },
   { pair: "Primary link on canvas-subtle", light: "8.6", dark: "8.7" },
   { pair: "Maroon eyebrow (accent-text)", light: "10.7", dark: "7.6" },
   { pair: "Forest-100 on forest-700", light: "8.0", dark: "8.0" },

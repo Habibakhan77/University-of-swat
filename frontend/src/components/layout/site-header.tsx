@@ -23,10 +23,11 @@ interface SiteHeaderProps {
 
 /**
  * Two rows:
- * 1. Utility bar (deep forest green, ~40px, scrolls away): daily portals from Strapi + language + theme. Hidden on
- *    phones, where the same links live in the menu sheet.
- * 2. Main bar (off-white, sticky): brand, mega menu, search, Apply, menu button. Once it sticks it turns
- *    translucent with a subtle backdrop blur, a soft shadow and a thin maroon line along the bottom.
+ * 1. Utility bar (deep forest green, 32px, desktop only): daily portals from Strapi + language + theme. It is not
+ *    sticky, so it scrolls away (hides) as soon as the page scrolls. On phones the same links live in the menu.
+ * 2. Main bar (sticky, one compact row): crest and name, menu, search, Apply. Once it sticks it shrinks to a thin
+ *    opaque strip with a soft shadow: crest + menu + Apply (the name and the search button fold away from
+ *    1280px; Ctrl/Cmd+K still opens search).
  */
 export async function SiteHeader({ locale, chrome }: SiteHeaderProps) {
   const [t, tTheme, tCommon, tLanguage, tSearch, latestNews] = await Promise.all([
@@ -58,11 +59,11 @@ export async function SiteHeader({ locale, chrome }: SiteHeaderProps) {
 
   return (
     <>
-      {/* Utility bar (desktop): a deep forest band, a shade darker than the footer, with cream text, maroon
-          hover/focus and a faint gold hairline at the bottom. Near-black green in dark mode. */}
+      {/* Utility bar (desktop): a slim deep forest band, a shade darker than the footer, with light text and a
+          faint hairline at the bottom. Near-black green in dark mode. */}
       <div className="relative z-50 hidden bg-[#06231a] text-forest-50 lg:block dark:bg-[#020d08]">
         <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-white/10" />
-        <Container size="wide" className="flex h-10 items-center justify-between gap-6">
+        <Container size="wide" className="flex h-8 items-center justify-between gap-6">
           <nav aria-label={t("utilityNavigation")} className="min-w-0">
             <ul className="flex items-center gap-0.5">
               {(chrome?.utilityLinks ?? []).map((link) => {
@@ -103,27 +104,19 @@ export async function SiteHeader({ locale, chrome }: SiteHeaderProps) {
         <div
           aria-hidden
           className={cn(
-            "absolute inset-0 -z-10 border-b border-line bg-canvas",
-            "transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-out",
-            "group-data-[scrolled=true]/header:border-line/60 group-data-[scrolled=true]/header:bg-canvas/75",
-            "group-data-[scrolled=true]/header:shadow-[0_8px_30px_-18px_rgb(20_30_25/0.45)] dark:group-data-[scrolled=true]/header:shadow-[0_8px_30px_-14px_rgb(0_0_0/0.8)]",
-            "group-data-[scrolled=true]/header:backdrop-blur-xl group-data-[scrolled=true]/header:backdrop-saturate-150",
+            // Always opaque (never see-through), so the bar and the menus under it stay readable on any page.
+            "absolute inset-0 -z-10 border-b border-line bg-surface",
+            "transition-[border-color,box-shadow] duration-300 ease-out",
+            "group-data-[scrolled=true]/header:border-transparent",
+            "group-data-[scrolled=true]/header:shadow-[0_6px_24px_-12px_rgb(20_30_25/0.35)] dark:group-data-[scrolled=true]/header:shadow-[0_6px_24px_-10px_rgb(0_0_0/0.8)]",
           )}
         />
-        {/* Shrinks a little once stuck (height follows --header-h, see globals.css). */}
+        {/* Shrinks once stuck (height follows --header-h, see globals.css). */}
         <Container
           size="wide"
-          className="flex h-(--header-h) items-center gap-4 transition-[height] duration-300 ease-out-expo xl:gap-6"
+          className="flex h-(--header-h) items-center gap-3 transition-[height] duration-300 ease-out-expo xl:gap-5"
         >
-          <Brand
-            siteName={siteName}
-            tagline={chrome?.tagline}
-            logo={chrome?.logo ?? null}
-            homeLabel={homeLabel}
-            className="me-auto xl:me-0 min-[90rem]:shrink-0"
-          />
-          {/* Thin maroon rule between the identity block and the menu (desktop only). */}
-          <span aria-hidden className="hidden h-9 w-px shrink-0 bg-accent/70 xl:-mx-2 xl:block 2xl:mx-0" />
+          <Brand siteName={siteName} logo={chrome?.logo ?? null} homeLabel={homeLabel} compact className="me-auto xl:me-0 xl:shrink-0" />
 
           <div className="hidden h-full flex-1 justify-center xl:flex">
             <DesktopNav
@@ -147,7 +140,9 @@ export async function SiteHeader({ locale, chrome }: SiteHeaderProps) {
           </div>
 
           <div className="flex items-center gap-1 sm:gap-2">
-            <SearchCommand groups={groups} labels={searchLabels} />
+            <div className="contents xl:group-data-[scrolled=true]/header:hidden">
+              <SearchCommand groups={groups} labels={searchLabels} />
+            </div>
             {apply ? (
               <SmartLink
                 href={apply.href}
@@ -155,9 +150,9 @@ export async function SiteHeader({ locale, chrome }: SiteHeaderProps) {
                 className={cn(
                   buttonVariants({ variant: "accent", size: "md" }),
                   // Visible at every width, compact on phones: the admissions path is never hidden in a menu.
-                  "group/button h-9 gap-1.5 px-3 max-sm:rounded-md sm:h-11 sm:gap-2 sm:px-5",
-                  // A soft shadow that deepens as the button lifts a pixel on hover (no lift with reduced motion).
-                  "shadow-[0_2px_8px_-2px_rgb(120_80_0/0.35)] duration-150 hover:-translate-y-px hover:shadow-[0_6px_16px_-4px_rgb(120_80_0/0.45)] motion-reduce:hover:translate-y-0",
+                  "group/button h-9 gap-1.5 px-3 max-sm:rounded-md sm:h-10 sm:gap-2 sm:px-4.5 group-data-[scrolled=true]/header:h-9",
+                  // A soft maroon shadow that deepens as the button lifts a pixel on hover (no lift with reduced motion).
+                  "shadow-[0_2px_8px_-2px_rgb(109_26_42/0.35)] duration-150 hover:-translate-y-px hover:shadow-[0_6px_16px_-4px_rgb(109_26_42/0.45)] motion-reduce:hover:translate-y-0",
                 )}
               >
                 {t("apply")}

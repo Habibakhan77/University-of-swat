@@ -5,6 +5,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import { searchHref } from "@/lib/search/model";
 import { homeSocialImage, localePath, pageMetadata, SITE_URL } from "@/lib/seo";
 import { buildPathways } from "@/lib/pathways";
+import { getAcademicIndex, langAttr, levelGroupOf, programsHref } from "@/lib/strapi/academics";
 import { getAdmissionsPage } from "@/lib/strapi/admissions";
 import { getHomepageData, getHomepageSeo, homepageLoaded } from "@/lib/strapi/home";
 import { getDownloads } from "@/lib/strapi/notices";
@@ -18,6 +19,7 @@ import { HeroSlider } from "@/components/home/hero-slider";
 import { NewsSection } from "@/components/home/news-section";
 import { NoticeTicker } from "@/components/home/notice-ticker";
 import { PartnersSection } from "@/components/home/partners-section";
+import { ProgramQuickFinder, type QuickFinderFaculty, type QuickFinderProgram } from "@/components/home/program-quick-finder";
 import { QuickActions } from "@/components/home/quick-actions";
 import { StatsBand } from "@/components/home/stats-band";
 import { VcMessage } from "@/components/home/vc-message";
@@ -88,16 +90,25 @@ function structuredData(chrome: SiteChrome | null, locale: Locale) {
 
 export default async function HomePage() {
   const locale = await resolveLocale();
-  const [data, chrome, admissions, downloads, t, tCommon, tPaths] = await Promise.all([
+  const [data, chrome, admissions, downloads, academics, t, tCommon, tPaths, tAcademics] = await Promise.all([
     getHomepageData(locale),
     getSiteChrome(locale),
     getAdmissionsPage(locale),
     getDownloads(locale),
+    getAcademicIndex(locale),
     getTranslations({ locale, namespace: "home" }),
     getTranslations({ locale, namespace: "common" }),
     getTranslations({ locale, namespace: "home.pathways" }),
+    getTranslations({ locale, namespace: "academics" }),
   ]);
   const { home, slides, stats, news, ticker, events, announcements, vc, faculties, campuses } = data;
+  // "Find your program": every program and faculty from Strapi, names in the page language where written.
+  const finderFaculties: QuickFinderFaculty[] = academics.faculties
+    .filter((f) => academics.programs.some((p) => p.facultySlug === f.slug))
+    .map((f) => ({ slug: f.slug, name: f.name.value, lang: langAttr(f.name, locale) }));
+  const finderPrograms: QuickFinderProgram[] = academics.programs
+    .map((p) => ({ slug: p.slug, name: p.name.value, lang: langAttr(p.name, locale), group: levelGroupOf(p.level), faculty: p.facultySlug }))
+    .sort((a, b) => a.name.localeCompare(b.name, locale));
   const siteName = chrome?.siteName ?? tCommon("siteName");
   const quickActions = home?.quickActions ?? [];
   const jsonLd = structuredData(chrome, locale);
@@ -148,6 +159,45 @@ export default async function HomePage() {
       ) : (
         <h1 className="sr-only">{siteName}</h1>
       )}
+
+      <ProgramQuickFinder
+        programs={finderPrograms}
+        faculties={finderFaculties}
+        action={localePath(programsHref, locale)}
+        labels={{
+          title: t("finder.title"),
+          level: tAcademics("filters.level"),
+          anyLevel: tAcademics("filters.allLevels"),
+          faculty: tAcademics("filters.faculty"),
+          anyFaculty: tAcademics("filters.allFaculties"),
+          program: t("finder.program"),
+          anyProgram: t("finder.anyProgram"),
+          go: t("finder.go"),
+          groups: {
+            undergraduate: tAcademics("levelGroups.undergraduate"),
+            postgraduate: tAcademics("levelGroups.postgraduate"),
+            doctoral: tAcademics("levelGroups.doctoral"),
+            short: tAcademics("levelGroups.short"),
+          },
+        }}
+      />
+
+      {/* The Vice Chancellor's message is the second section, straight after the hero. */}
+      {vc ? (
+        <div className="pt-section">
+          <VcMessage
+            vc={vc}
+            locale={locale}
+            labels={{
+              eyebrow: t("vcEyebrow"),
+              read: t("readMessage"),
+              source: t("vcSource"),
+              originalLanguage: t("vcOriginalLanguage"),
+              role: vc.designation ? t("vcRole", { designation: vc.designation }) : null,
+            }}
+          />
+        </div>
+      ) : null}
 
       <QuickActions actions={quickActions} label={t("quickActions")} applyImage={home?.applyCardImage ?? null} />
 
@@ -208,20 +258,6 @@ export default async function HomePage() {
             allAnnouncements: t("allAnnouncements"),
           }}
         />
-
-        {vc ? (
-          <VcMessage
-            vc={vc}
-            locale={locale}
-            labels={{
-              eyebrow: t("vcEyebrow"),
-              read: t("readMessage"),
-              source: t("vcSource"),
-              originalLanguage: t("vcOriginalLanguage"),
-              role: vc.designation ? t("vcRole", { designation: vc.designation }) : null,
-            }}
-          />
-        ) : null}
 
         <FacultiesGrid
           faculties={faculties}

@@ -33,7 +33,7 @@ export function QuickActions({ actions, label, applyImage }: QuickActionsProps) 
   const [primary, ...rest] = actions;
 
   return (
-    <nav aria-label={label} className="relative z-20 bg-canvas pt-6 sm:pt-8">
+    <nav aria-label={label} className="relative z-20 pt-10 sm:pt-12">
       <Container size="wide">
         <ul
           className={cn(

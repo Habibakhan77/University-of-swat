@@ -327,9 +327,10 @@
   --secondary-soft: #2e1218;
   --secondary-soft-fg: var(--color-maroon-200);
 
-  --accent: var(--color-maroon-300);
-  --accent-hover: var(--color-maroon-200);
-  --accent-fg: var(--color-maroon-950);
+  /* Buttons stay a true maroon in dark mode (white label 6.7:1, hover 9:1); maroon text on dark uses the lighter 300. */
+  --accent: var(--color-maroon-500);
+  --accent-hover: var(--color-maroon-600);
+  --accent-fg: #ffffff;
   --accent-text: var(--color-maroon-300);
   --accent-soft: #2e1218;
   --accent-soft-fg: var(--color-maroon-200);
@@ -351,16 +352,17 @@
    * <html>). Sticky in-page navigation sits right under it and anchors land below both.
    */
   :root {
-    --header-h: 4rem;
+    --header-h: 3.5rem;
     --subnav-h: 0px;
   }
   @media (width >= 80rem) {
     :root {
-      --header-h: 5rem;
+      --header-h: 4rem;
     }
-    :root[data-scrolled] {
-      --header-h: 4.25rem;
-    }
+  }
+  /* Once stuck the bar becomes a thin strip (crest, menu, Apply) at every width. */
+  :root[data-scrolled] {
+    --header-h: 3.25rem;
   }
   html {
     -webkit-text-size-adjust: 100%;

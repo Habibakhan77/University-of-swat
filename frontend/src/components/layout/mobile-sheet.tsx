@@ -151,22 +151,32 @@ export default function MobileSheet({ groups, services, apply, brand, labels, op
                             </SmartLink>
                           </li>
                         ) : null}
-                        {group.links.map((link) => (
-                          <li key={`${link.label}-${link.href}`}>
-                            <SmartLink
-                              href={link.href}
-                              external={link.external}
-                              externalIcon={false}
-                              onNavigate={hide}
-                              className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 text-body text-fg-muted hover:bg-canvas-subtle hover:text-fg"
-                            >
-                              {link.label}
-                              {link.external ? (
-                                <ArrowUpRight aria-hidden className="size-4 shrink-0 text-fg-subtle rtl:-scale-x-100" />
-                              ) : null}
-                            </SmartLink>
-                          </li>
-                        ))}
+                        {group.links.map((link) => {
+                          // Icon + one line, as in the desktop panels.
+                          const Icon = iconFor(link.icon);
+                          return (
+                            <li key={`${link.label}-${link.href}`}>
+                              <SmartLink
+                                href={link.href}
+                                external={link.external}
+                                externalIcon={false}
+                                onNavigate={hide}
+                                className="group/ml flex min-h-12 items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-canvas-subtle"
+                              >
+                                <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-soft-fg">
+                                  <Icon className="size-4.5" strokeWidth={1.75} />
+                                </span>
+                                <span className="flex min-w-0 flex-1 flex-col">
+                                  <span className="text-body-sm font-semibold text-fg">{link.label}</span>
+                                  {link.description ? <span className="truncate text-caption text-fg-subtle">{link.description}</span> : null}
+                                </span>
+                                {link.external ? (
+                                  <ArrowUpRight aria-hidden className="size-4 shrink-0 text-fg-subtle rtl:-scale-x-100" />
+                                ) : null}
+                              </SmartLink>
+                            </li>
+                          );
+                        })}
                       </ul>
                     </details>
                   </li>

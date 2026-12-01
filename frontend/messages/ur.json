@@ -65,7 +65,7 @@
     "seeAll": "تمام {count, plural, one {# نتیجہ} other {# نتائج}} دیکھیں",
     "resultsCount": "{count, plural, =0 {کوئی نتیجہ نہیں} one {# نتیجہ} other {# نتائج}}",
     "externalSystem": "بیرونی نظام",
-    "campusLife": "کیمپس لائف",
+    "campusLife": "طلبہ و کیمپس لائف",
     "opensInNewTab": "نئے ٹیب میں کھلتا ہے",
     "types": {
       "page": "صفحات",
@@ -98,7 +98,26 @@
     "hintNavigate": "منتخب کرنے کے لیے",
     "hintOpen": "کھولنے کے لیے",
     "hintClose": "بند کرنے کے لیے",
-    "popular": "داخلے|فیس|میرٹ لسٹ|کمپیوٹر|ہاسٹل|وظائف|ٹینڈر|امتحانات"
+    "popular": "داخلے|فیس|میرٹ لسٹ|کمپیوٹر|ہاسٹل|وظائف|ٹینڈر|امتحانات",
+    "azIndex": "اے تا زیڈ فہرست",
+    "az": {
+      "title": "اے تا زیڈ فہرست",
+      "eyebrow": "سب کچھ تلاش کریں",
+      "intro": "ویب سائٹ کے تمام صفحات، خدمات، فیکلٹیز، شعبہ جات، پروگرام اور دفاتر، حروفِ تہجی کی ترتیب سے۔",
+      "search": "فہرست میں تلاش کریں",
+      "placeholder": "مثلاً ہاسٹل، طبیعیات، رجسٹرار",
+      "clear": "تلاش ختم کریں",
+      "letters": "حرف پر جائیں",
+      "count": "{count, plural, =0 {کوئی اندراج نہیں} other {# اندراجات}}",
+      "noMatches": "فہرست میں کچھ نہیں ملا۔ کم حروف لکھیں یا سائٹ سرچ استعمال کریں۔",
+      "types": {
+        "page": "صفحہ",
+        "faculty": "فیکلٹی",
+        "department": "شعبہ",
+        "program": "پروگرام",
+        "office": "دفتر"
+      }
+    }
   },
   "footer": {
     "onlineServices": "آن لائن خدمات",
@@ -229,6 +248,12 @@
         "contact": "رابطہ اور کیمپس کا نقشہ",
         "tenders": "ٹینڈرز"
       }
+    },
+    "finder": {
+      "title": "اپنا پروگرام تلاش کریں",
+      "program": "پروگرام",
+      "anyProgram": "تمام پروگرام",
+      "go": "جائیں"
     }
   },
   "academics": {
@@ -717,8 +742,8 @@
     "recentEvents": "حالیہ تحقیقی تقریبات",
     "allEvents": "تمام تقریبات",
     "policies": "پالیسیاں اور وسائل",
-    "campusLifeTitle": "کیمپس لائف",
-    "campusLifeIntro": "لائبریری، کھیل، ہاسٹلز، طلبہ سوسائٹیاں، سائیکالوجی کلینک اور ہنرکدہ۔",
+    "campusLifeTitle": "طلبہ و کیمپس لائف",
+    "campusLifeIntro": "آن لائن خدمات، داخلے، ہاسٹل، سوسائٹیز، لائبریری، کھیل، سابق طلبہ اور فارم: طلبہ کی ضرورت کی ہر چیز ایک جگہ۔",
     "learnMore": "مزید جانیں",
     "overview": "تعارف",
     "gallery": "تصاویر",
@@ -731,7 +756,7 @@
       "conferences": "تقریبات",
       "resources": "دستاویزات"
     },
-    "campusLifeEyebrow": "کیمپس لائف",
+    "campusLifeEyebrow": "طلبہ کا مرکز",
     "exploreCampusLife": "کلاس روم سے آگے کی زندگی",
     "facilitiesCount": "{count, plural, one {# صفحہ} other {# صفحات}}",
     "facilityEyebrows": {
@@ -756,7 +781,11 @@
       "staff": "ٹیم",
       "documents": "وسائل",
       "related": "مزید دیکھیے"
-    }
+    },
+    "hubTitle": "سب کچھ ایک جگہ",
+    "hubEyebrow": "طلبہ کے لیے",
+    "onlineServicesEyebrow": "آن لائن خدمات",
+    "onlineServicesTitle": "روزمرہ استعمال کے پورٹل"
   },
   "contact": {
     "eyebrow": "ہم سے رابطہ",
