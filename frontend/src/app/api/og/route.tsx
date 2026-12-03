@@ -53,8 +53,8 @@ async function homeCard(): Promise<Response> {
             alignItems: "center",
             gap: 28,
             padding: "28px 56px",
-            background: "rgba(12, 59, 38, 0.92)",
-            borderTop: "6px solid #a23447",
+            background: "rgba(24, 45, 26, 0.94)",
+            borderTop: "6px solid #ab3537",
             color: "#f6f7f7",
           }}
         >
@@ -62,7 +62,7 @@ async function homeCard(): Promise<Response> {
           <img src={logo} width={104} height={104} alt="" style={{ borderRadius: 999, background: "#f6f7f7" }} />
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             <div style={{ fontSize: 50, fontWeight: 700, letterSpacing: -0.5 }}>University of Swat</div>
-            <div style={{ fontSize: 26, color: "#d8ede1" }}>Charbagh, Swat · Khyber Pakhtunkhwa · uswat.edu.pk</div>
+            <div style={{ fontSize: 26, color: "#d9e9da" }}>Charbagh, Swat · Khyber Pakhtunkhwa · uswat.edu.pk</div>
           </div>
         </div>
       </div>
@@ -90,7 +90,7 @@ export async function GET(request: Request): Promise<Response> {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px 72px",
-          background: "linear-gradient(135deg, #0c3b26 0%, #0f4a30 55%, #134d33 100%)",
+          background: "linear-gradient(135deg, #132314 0%, #182d1a 55%, #28492c 100%)",
           color: "#f6f7f7",
           position: "relative",
           fontFamily: "sans-serif",
@@ -111,13 +111,13 @@ export async function GET(request: Request): Promise<Response> {
           <img src={logo} width={120} height={120} alt="" style={{ borderRadius: 999, background: "#f6f7f7" }} />
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             <div style={{ fontSize: 40, fontWeight: 700, letterSpacing: -0.5 }}>University of Swat</div>
-            <div style={{ fontSize: 24, color: "#d8ede1" }}>Charbagh, Swat · Khyber Pakhtunkhwa</div>
+            <div style={{ fontSize: 24, color: "#d9e9da" }}>Charbagh, Swat · Khyber Pakhtunkhwa</div>
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20, maxWidth: 1000 }}>
-          <div style={{ width: 96, height: 6, borderRadius: 3, background: "#a23447" }} />
+          <div style={{ width: 96, height: 6, borderRadius: 3, background: "#ab3537" }} />
           {section ? (
-            <div style={{ fontSize: 26, fontWeight: 600, color: "#d8ede1", textTransform: "uppercase", letterSpacing: 2 }}>{section}</div>
+            <div style={{ fontSize: 26, fontWeight: 600, color: "#d9e9da", textTransform: "uppercase", letterSpacing: 2 }}>{section}</div>
           ) : null}
           {title ? (
             <div style={{ fontSize: title.length > 60 ? 54 : 66, fontWeight: 700, lineHeight: 1.12, letterSpacing: -1 }}>{title}</div>

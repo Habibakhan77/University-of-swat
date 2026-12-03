@@ -9,8 +9,8 @@ import type { SiteImage } from "@/lib/strapi/site";
  * 4.5:1 against white (WCAG AA for text, well above the 3:1 needed for icons).
  */
 export const FACULTY_ACCENTS: Record<FacultyAccent, { base: string; deep: string; tint: string }> = {
-  green: { base: "#186642", deep: "#06291a", tint: "#b1dac3" },
-  maroon: { base: "#872436", deep: "#2e0a12", tint: "#edc0c7" },
+  green: { base: "#28492c", deep: "#0d190e", tint: "#b5d3b8" },
+  maroon: { base: "#822425", deep: "#250808", tint: "#efbdbe" },
   teal: { base: "#0f6e6e", deep: "#04292a", tint: "#a7dcd9" },
   blue: { base: "#1f4e8c", deep: "#0a1d3a", tint: "#b9cdea" },
   coral: { base: "#a8402f", deep: "#3d140d", tint: "#f3c3b8" },

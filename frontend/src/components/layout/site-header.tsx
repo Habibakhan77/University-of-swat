@@ -59,9 +59,9 @@ export async function SiteHeader({ locale, chrome }: SiteHeaderProps) {
 
   return (
     <>
-      {/* Utility bar (desktop): a slim deep forest band, a shade darker than the footer, with light text and a
-          faint hairline at the bottom. Near-black green in dark mode. */}
-      <div className="relative z-50 hidden bg-[#06231a] text-forest-50 lg:block dark:bg-[#020d08]">
+      {/* Utility bar (desktop): a slim band in a darker shade of the primary (logo) green, with light text and a
+          faint hairline at the bottom. */}
+      <div className="relative z-50 hidden bg-forest-900 text-forest-50 lg:block dark:bg-forest-950">
         <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-white/10" />
         <Container size="wide" className="flex h-8 items-center justify-between gap-6">
           <nav aria-label={t("utilityNavigation")} className="min-w-0">
@@ -148,11 +148,11 @@ export async function SiteHeader({ locale, chrome }: SiteHeaderProps) {
                 href={apply.href}
                 external={apply.external}
                 className={cn(
-                  buttonVariants({ variant: "accent", size: "md" }),
+                  buttonVariants({ variant: "primary", size: "md" }),
                   // Visible at every width, compact on phones: the admissions path is never hidden in a menu.
-                  "group/button h-9 gap-1.5 px-3 max-sm:rounded-md sm:h-10 sm:gap-2 sm:px-4.5 group-data-[scrolled=true]/header:h-9",
-                  // A soft maroon shadow that deepens as the button lifts a pixel on hover (no lift with reduced motion).
-                  "shadow-[0_2px_8px_-2px_rgb(109_26_42/0.35)] duration-150 hover:-translate-y-px hover:shadow-[0_6px_16px_-4px_rgb(109_26_42/0.45)] motion-reduce:hover:translate-y-0",
+                  "group/button inset-ring-0 h-9 gap-1.5 px-3 max-sm:rounded-md sm:h-10 sm:gap-2 sm:px-4.5 group-data-[scrolled=true]/header:h-9",
+                  // A soft green shadow that deepens as the button lifts a pixel on hover (no lift with reduced motion).
+                  "shadow-[0_2px_8px_-2px_rgb(24_45_26/0.35)] duration-150 hover:-translate-y-px hover:shadow-[0_6px_16px_-4px_rgb(24_45_26/0.45)] motion-reduce:hover:translate-y-0",
                 )}
               >
                 {t("apply")}

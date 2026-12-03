@@ -12,7 +12,7 @@ import { CATEGORY_STYLE, CategoryBadge, PostCover } from "./shared";
 
 /** Lift and shadow on hover; the photo zooms a little. Both off for reduced motion. */
 const shell =
-  "group/post relative isolate flex h-full flex-col overflow-hidden rounded-2xl bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-14px_rgb(11_58_38/0.18)] ring-1 ring-line/70 transition-[translate,box-shadow] duration-300 ease-out-expo hover:-translate-y-1 hover:shadow-[0_2px_4px_rgb(0_0_0/0.05),0_18px_40px_-16px_rgb(11_58_38/0.3)] focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:shadow-black/40";
+  "group/post relative isolate flex h-full flex-col overflow-hidden rounded-2xl bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-14px_rgb(24_45_26/0.18)] ring-1 ring-line/70 transition-[translate,box-shadow] duration-300 ease-out-expo hover:-translate-y-1 hover:shadow-[0_2px_4px_rgb(0_0_0/0.05),0_18px_40px_-16px_rgb(24_45_26/0.3)] focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:shadow-black/40";
 const zoom =
   "[&_img]:transition-transform [&_img]:duration-700 [&_img]:ease-out-expo group-hover/post:[&_img]:scale-[1.04] motion-reduce:[&_img]:transition-none motion-reduce:group-hover/post:[&_img]:scale-100";
 /** The title link covers the whole card: one link per card for keyboard and screen readers. */

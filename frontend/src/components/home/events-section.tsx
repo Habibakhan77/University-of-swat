@@ -92,7 +92,7 @@ export function EventsSection({ events, announcements, locale, labels }: EventsS
 function EventRow({ event, locale, labels }: { event: EventItem; locale: Locale; labels: EventsSectionProps["labels"] }) {
   const lang = langOf(event.lang, locale);
   return (
-    <article className="group/ev relative isolate flex items-center gap-4 rounded-2xl bg-surface p-3 pe-4 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-14px_rgb(11_58_38/0.22)] ring-1 ring-line/70 transition-[translate,box-shadow] duration-300 ease-out-expo hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgb(0_0_0/0.05),0_16px_32px_-16px_rgb(11_58_38/0.32)] focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:gap-5 sm:pe-5 dark:shadow-black/40">
+    <article className="group/ev relative isolate flex items-center gap-4 rounded-2xl bg-surface p-3 pe-4 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-14px_rgb(24_45_26/0.22)] ring-1 ring-line/70 transition-[translate,box-shadow] duration-300 ease-out-expo hover:-translate-y-0.5 hover:shadow-[0_2px_4px_rgb(0_0_0/0.05),0_16px_32px_-16px_rgb(24_45_26/0.32)] focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:gap-5 sm:pe-5 dark:shadow-black/40">
       <time
         dateTime={event.start}
         className={cn(
@@ -166,7 +166,7 @@ function AnnouncementsCard({
   labels: EventsSectionProps["labels"];
 }) {
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-3xl bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(11_58_38/0.25)] ring-1 ring-line/70 dark:shadow-black/40">
+    <div className="flex h-full flex-col overflow-hidden rounded-3xl bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(24_45_26/0.25)] ring-1 ring-line/70 dark:shadow-black/40">
       <div className="relative isolate overflow-hidden bg-forest-800 px-6 pt-5 pb-4">
         <h2 id="home-announcements" className="flex items-center gap-3 text-heading-md text-white">
           <Megaphone aria-hidden className="size-6 text-white rtl:-scale-x-100" strokeWidth={1.75} />

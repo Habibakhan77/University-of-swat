@@ -88,8 +88,8 @@ export type Ratio = keyof typeof RATIOS;
 
 /** Brand palette from the university logo (green, maroon) and the flag's neutral grey; no gold or yellow. */
 const THEMES = {
-  green: { from: '#145c3c', to: '#082a1b', line: '#e2e5e5', ridge: '#04170e' },
-  maroon: { from: '#7d2233', to: '#3f0f19', line: '#e2e5e5', ridge: '#26080e' },
+  green: { from: '#28492c', to: '#0d190e', line: '#e2e5e5', ridge: '#091109' },
+  maroon: { from: '#6d1a1c', to: '#3d0e0f', line: '#e2e5e5', ridge: '#250808' },
   grey: { from: '#6c7473', to: '#2a2e2e', line: '#f6f7f7', ridge: '#111313' },
   slate: { from: '#2f4650', to: '#162126', line: '#e2e5e5', ridge: '#0c1417' },
   teal: { from: '#0f6e6e', to: '#073b3d', line: '#e2e5e5', ridge: '#032224' },

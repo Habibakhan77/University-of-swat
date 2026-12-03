@@ -1864,3 +1864,10 @@ consistency). Content, data and colours unchanged.
   background; section cards keep their real university photos
 - Seed data (`cms/scripts/seed/data/navigation.ts`, `site.ts`) updated so a fresh seed has the new menu,
   footer link and A–Z link; the running database was updated in place
+- **Official logo colours:** brand colours are now sampled from the crest image itself: green `#182D1A`
+  (its most common pixel; forest-700, primary) and maroon `#6D1A1C` (its most common maroon; maroon-700,
+  accent). These replace `#004225` / `#841B2D`. Hard-coded copies (OG images, manifest, faculty art, hero
+  shade, Strapi admin theme, seed placeholders) follow
+- **Header:** active, hover and open menu pills and the Apply button share one green (`--primary`); the
+  utility bar is a darker step of it (forest-900). Maroon no longer appears on header buttons. In dark mode
+  `--primary` is a lighter step (`#447549`) with white text, so buttons stand out

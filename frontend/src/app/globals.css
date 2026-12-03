@@ -4,7 +4,7 @@
  * University of Swat design tokens.
  *
  * Layer 1 — brand ramps (@theme): forest green (primary) and maroon (accent) from the university crest, and a
- *           neutral grey from the university flag. There is deliberately no maroon or yellow.
+ *           neutral grey from the university flag. There is deliberately no gold or yellow.
  *           The default Tailwind palette is removed so only brand colours can be used.
  * Layer 2 — semantic tokens (:root / .dark): what components actually use (canvas, surface, fg, primary…).
  *           Dark mode only swaps layer 2.
@@ -17,31 +17,31 @@
   --color-white: #ffffff;
   --color-black: #000000;
 
-  /* Forest green — primary. 700 is the crest green. */
-  --color-forest-50: #eff7f2;
-  --color-forest-100: #d8ede1;
-  --color-forest-200: #b1dac3;
-  --color-forest-300: #7fbf9d;
-  --color-forest-400: #4c9f75;
-  --color-forest-500: #2a8156;
-  --color-forest-600: #186642;
-  --color-forest-700: #0f4d32;
-  --color-forest-800: #0b3a26;
-  --color-forest-900: #082b1c;
-  --color-forest-950: #041a11;
+  /* Forest green — primary. 700 is the crest's own green, sampled from the logo file (its most common pixel). */
+  --color-forest-50: #eef6ee;
+  --color-forest-100: #d9e9da;
+  --color-forest-200: #b5d3b8;
+  --color-forest-300: #86b68b;
+  --color-forest-400: #5a9660;
+  --color-forest-500: #447549;
+  --color-forest-600: #28492c;
+  --color-forest-700: #182d1a;
+  --color-forest-800: #132314;
+  --color-forest-900: #0d190e;
+  --color-forest-950: #091109;
 
-  /* Maroon — accent (and secondary). 700 is the crest maroon. */
-  --color-maroon-50: #fcf2f3;
-  --color-maroon-100: #f7e1e4;
-  --color-maroon-200: #edc0c7;
-  --color-maroon-300: #db8e9a;
-  --color-maroon-400: #c35a6b;
-  --color-maroon-500: #a23447;
-  --color-maroon-600: #872436;
-  --color-maroon-700: #6d1a2a;
-  --color-maroon-800: #521320;
-  --color-maroon-900: #3f0f19;
-  --color-maroon-950: #26080e;
+  /* Maroon — accent (and secondary). 700 is the crest's own maroon, sampled from the logo file. */
+  --color-maroon-50: #fcf1f2;
+  --color-maroon-100: #f8e0e1;
+  --color-maroon-200: #efbdbe;
+  --color-maroon-300: #df8c8d;
+  --color-maroon-400: #c85a5c;
+  --color-maroon-500: #ab3537;
+  --color-maroon-600: #822425;
+  --color-maroon-700: #6d1a1c;
+  --color-maroon-800: #511314;
+  --color-maroon-900: #3d0e0f;
+  --color-maroon-950: #250808;
 
   /* Grey — neutral (the grey of the university flag), from off-white canvas to deep ink. */
   --color-grey-0: #ffffff;
@@ -266,7 +266,7 @@
 
   --primary: var(--color-forest-700);
   --primary-hover: var(--color-forest-800);
-  --primary-fg: var(--color-grey-50);
+  --primary-fg: #ffffff;
   --primary-text: var(--color-forest-700);
   --primary-soft: var(--color-forest-50);
   --primary-soft-fg: var(--color-forest-800);
@@ -313,9 +313,10 @@
   --fg-inverse: var(--color-ink-950);
   --ring: var(--color-forest-300);
 
-  --primary: var(--color-forest-400);
-  --primary-hover: var(--color-forest-300);
-  --primary-fg: var(--color-forest-950);
+  /* A lighter step of the logo green, so filled buttons stand out on dark surfaces (3.3:1); white label 5.4:1. */
+  --primary: var(--color-forest-500);
+  --primary-hover: #3a653f;
+  --primary-fg: #ffffff;
   --primary-text: var(--color-forest-300);
   --primary-soft: #11291d;
   --primary-soft-fg: var(--color-forest-200);
@@ -327,7 +328,7 @@
   --secondary-soft: #2e1218;
   --secondary-soft-fg: var(--color-maroon-200);
 
-  /* Buttons stay a true maroon in dark mode (white label 6.7:1, hover 9:1); maroon text on dark uses the lighter 300. */
+  /* Buttons stay a true maroon in dark mode (white label 6.4:1, hover 8:1); maroon text on dark uses the lighter 300. */
   --accent: var(--color-maroon-500);
   --accent-hover: var(--color-maroon-600);
   --accent-fg: #ffffff;
@@ -472,7 +473,7 @@
 
   dialog.sheet::backdrop,
   dialog.command::backdrop {
-    background: rgb(4 26 17 / 0.45);
+    background: rgb(9 17 9 / 0.45);
     backdrop-filter: blur(4px);
     opacity: 0;
     transition:
@@ -588,18 +589,18 @@
   .hero-scrim {
     background: linear-gradient(
       to top,
-      rgb(0 30 15 / 0.85) 0%,
-      rgb(0 30 15 / 0.78) 50%,
-      rgb(0 30 15 / 0.65) 72%,
-      rgb(0 30 15 / 0.4) 88%,
-      rgb(0 30 15 / 0.15) 100%
+      rgb(13 26 14 / 0.85) 0%,
+      rgb(13 26 14 / 0.78) 50%,
+      rgb(13 26 14 / 0.65) 72%,
+      rgb(13 26 14 / 0.4) 88%,
+      rgb(13 26 14 / 0.15) 100%
     );
   }
   @media (width >= 64rem) {
     .hero-scrim {
       --hero-scrim-dir: to right;
       /* A light wash on the far reading edge only: 0.45, gone by 45%. */
-      background: linear-gradient(var(--hero-scrim-dir), rgb(0 30 15 / 0.45) 0%, rgb(0 30 15 / 0.22) 25%, rgb(0 30 15 / 0) 45%);
+      background: linear-gradient(var(--hero-scrim-dir), rgb(13 26 14 / 0.45) 0%, rgb(13 26 14 / 0.22) 25%, rgb(13 26 14 / 0) 45%);
     }
     [dir="rtl"] .hero-scrim {
       --hero-scrim-dir: to left;
@@ -614,7 +615,7 @@
       inset: -2.5rem -3.5rem;
       z-index: -1;
       border-radius: 4rem;
-      background: rgb(0 30 15 / var(--hero-shade, 0.6));
+      background: rgb(13 26 14 / var(--hero-shade, 0.6));
       filter: blur(40px);
       pointer-events: none;
     }
