@@ -1871,3 +1871,7 @@ consistency). Content, data and colours unchanged.
 - **Header:** active, hover and open menu pills and the Apply button share one green (`--primary`); the
   utility bar is a darker step of it (forest-900). Maroon no longer appears on header buttons. In dark mode
   `--primary` is a lighter step (`#447549`) with white text, so buttons stand out
+- **Hero slides:** slide 1 is the new grey-and-white gate illustration (1756×895 WebP, "Illustration"); slide 2 is
+  the real main gate photo ("Photo: University of Swat") with its own text in English and Urdu; admissions and
+  research follow. On phones and tablets the photo now sits above the text, so the whole gate and its lettering
+  show; very wide screens get a taller hero. `npm run hero-photos` also adds slides missing from Strapi

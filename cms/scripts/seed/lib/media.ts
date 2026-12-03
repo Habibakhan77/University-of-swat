@@ -276,7 +276,7 @@ export class MediaFactory {
   /**
    * Uploads a real photo from assets/photos as WebP with its credit as the caption.
    * - `hero`: the full photo at its own resolution (max HERO_MAX_WIDTH = 2400px wide), never cropped or enlarged,
-   *   WebP quality 85. The website frames it with the slide's focal point.
+   *   WebP quality 85 (90 for `fullSize` photos). The website frames it with the slide's focal point.
    * - `og` / `portrait`: cropped (saliency-aware) to exactly that size, enlarging if needed.
    * - `cover`: cropped to 16:9, never enlarged (max 1600×900).
    * - `original`: the photo's own aspect ratio, max 1600px wide (e.g. campus cards, which crop to
@@ -292,7 +292,7 @@ export class MediaFactory {
     let quality = 80;
     if (ratio === 'hero') {
       resized = source.resize({ width: HERO_MAX_WIDTH, withoutEnlargement: true, kernel: 'lanczos3' });
-      quality = 85;
+      quality = photo.fullSize ? 90 : 85;
     } else if (ratio === 'og' || ratio === 'portrait') {
       const { width, height } = RATIOS[ratio];
       resized = source.resize(width, height, { fit: 'cover', position: 'attention', kernel: 'lanczos3' });

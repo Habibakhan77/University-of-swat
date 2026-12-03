@@ -1,6 +1,9 @@
 /**
  * Apply the hero photos and focal points in HERO_PHOTOS (index.ts) to the existing hero slides without a
- * full reseed (run with `npm run hero-photos`, see scripts/hero-photos.js).
+ * full reseed, and add the slides that are missing (run with `npm run hero-photos`, see scripts/hero-photos.js).
+ *
+ * A slide of HERO_SLIDES whose English title is not in Strapi is created at its place and the later slides move
+ * down one, but only while Strapi has fewer slides than HERO_SLIDES, so slides editors renamed are kept.
  *
  * Slides are matched by their order (slide 1 = the first entry of HERO_SLIDES). A photo already in the
  * Media Library under its seed name is reused when it has the current export size (the photo's own width,
@@ -14,6 +17,7 @@ import type { Core, UID } from '@strapi/strapi';
 import { HERO_SLIDES } from './data/site';
 import { PHOTOS } from './data/photos';
 import { HERO_PHOTOS } from './index';
+import { Writer } from './lib/docs';
 import { HERO_MAX_WIDTH, MediaFactory, PHOTO_PREFIX } from './lib/media';
 
 const HERO = 'api::hero-slide.hero-slide' satisfies UID.ContentType;
@@ -44,6 +48,7 @@ export async function runHeroPhotos(strapi: Core.Strapi): Promise<void> {
         limit: 1,
       })) as { id: number }[];
       const imageId = existing[0]?.id ?? (await media.photo(photo));
+      if (await addIfMissing(strapi, i, imageId)) changed += 1;
       const rows = (await strapi.db.query(HERO).findMany({
         where: { order: i + 1 },
         select: ['id', 'focalPoint'],
@@ -65,6 +70,29 @@ export async function runHeroPhotos(strapi: Core.Strapi): Promise<void> {
   }
   log(`${changed} slide row(s) updated.`);
   if (changed) await revalidate();
+}
+
+/** Creates slide `i` (English and Urdu, published) when it is missing, moving the later slides down one place. */
+async function addIfMissing(strapi: Core.Strapi, i: number, image: number): Promise<boolean> {
+  const { key, ur, ...en } = HERO_SLIDES[i];
+  const english = (await strapi.db.query(HERO).findMany({ where: { locale: 'en' }, select: ['documentId', 'title'] })) as {
+    documentId: string;
+    title: string;
+  }[];
+  const count = new Set(english.map((row) => row.documentId)).size;
+  if (count >= HERO_SLIDES.length || english.some((row) => row.title === en.title)) return false;
+  const later = (await strapi.db.query(HERO).findMany({ where: { order: { $gte: i + 1 } }, select: ['id', 'order'] })) as {
+    id: number;
+    order: number;
+  }[];
+  for (const row of later) await strapi.db.query(HERO).update({ where: { id: row.id }, data: { order: row.order + 1 } });
+  await new Writer(strapi).create(
+    HERO,
+    { ...en, image, focalPoint: HERO_PHOTOS[key].focalPoint, order: i + 1 },
+    { ctaUrl: en.ctaUrl, secondaryCtaUrl: en.secondaryCtaUrl, ...ur },
+  );
+  log(`Slide ${i + 1} (${key}) added.`);
+  return true;
 }
 
 /** Same request the Strapi webhook sends for a media change, so the homepage refreshes now. */

@@ -27,7 +27,8 @@ import { ABOUT, ADMISSIONS, HERO_SLIDES, HOMEPAGE, PARTNERS, QUICK_ACTIONS, SITE
  * the part of the photo that must stay in view when the hero crops it to a wide or tall frame.
  */
 export const HERO_PHOTOS: Record<(typeof HERO_SLIDES)[number]['key'], { photo: PhotoKey; focalPoint: string }> = {
-  campus: { photo: 'mainGateIllustration', focalPoint: '70% 60%' }, // the whole gate in the right half, flowers in front, mountains behind
+  campus: { photo: 'mainGateGreyIllustration', focalPoint: '64% 58%' }, // both towers and the lettering in frame at every width
+  gate: { photo: 'mainGate', focalPoint: '50% 70%' }, // the real gate, the campus road and the hills
   admissions: { photo: 'campusMountains', focalPoint: '55% 60%' }, // the academic block and the snowy peak
   research: { photo: 'mainCampus', focalPoint: '50% 50%' }, // academic blocks, lawns and misty hills
 };

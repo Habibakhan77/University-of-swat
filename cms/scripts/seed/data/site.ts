@@ -277,6 +277,21 @@ export const HERO_SLIDES = [
     },
   },
   {
+    key: 'gate',
+    title: 'Welcome to the *University of Swat*',
+    subtitle: 'Our Main Campus stands at Charbagh, at the foot of the green hills of the Swat valley.',
+    ctaLabel: 'Explore campus life',
+    ctaUrl: '/campus-life',
+    secondaryCtaLabel: 'Find us',
+    secondaryCtaUrl: '/contact',
+    ur: {
+      title: 'جامعہ سوات میں *خوش آمدید*',
+      subtitle: 'ہمارا مرکزی کیمپس چارباغ میں، وادیٔ سوات کی سرسبز پہاڑیوں کے دامن میں واقع ہے۔',
+      ctaLabel: 'کیمپس کی زندگی',
+      secondaryCtaLabel: 'ہم سے رابطہ',
+    },
+  },
+  {
     key: 'admissions',
     title: 'Begin your *journey here*',
     subtitle: 'Find your program, check eligibility and fees, and follow every step from application to merit list.',

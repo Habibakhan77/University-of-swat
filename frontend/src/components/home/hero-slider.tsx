@@ -45,8 +45,9 @@ function SlideTitle({ slide }: { slide: HeroSlide }) {
 /**
  * Homepage hero, following the WAI-ARIA carousel pattern.
  *
- * Layout: the slide photo fills the whole hero; the text sits on it on the reading side (left in English,
- * right in Urdu) over a soft dark gradient that keeps the photo bright. A soft wave in the page colour
+ * Layout: from 1280px the slide photo fills the whole hero; the text sits on it on the reading side (left in
+ * English, right in Urdu) over a soft dark gradient that keeps the photo bright. On narrower screens the photo is a
+ * 3:2 (2:1 on tablets) box above the text, so wide subjects such as the main gate are shown whole. A soft wave in the page colour
  * closes the section.
  *
  * A Server Component: the first slide (photo priority-loaded, text and buttons) is plain HTML and CSS,
@@ -71,8 +72,8 @@ export function HeroSlider({ slides, locale, heading, labels }: HeroSliderProps)
       aria-label={labels.region}
       className="group/hero relative isolate overflow-hidden bg-forest-950 text-white"
     >
-      {/* The slide photo fills the whole hero (full-bleed); the text sits directly on it. */}
-      <div className="absolute inset-0 -z-10 isolate overflow-hidden">
+      {/* Below 1280px the whole photo sits above the text; from 1280px it fills the hero and the text sits on it. */}
+      <div className="relative -z-10 isolate aspect-[3/2] overflow-hidden sm:aspect-[2/1] xl:absolute xl:inset-0 xl:aspect-auto">
         {/* First photo; the interactive part stacks the others above it and hides this one (data-off). */}
         <div aria-hidden data-hero-first className="absolute inset-0 -z-20 transition-opacity duration-1000 ease-out data-off:opacity-0">
           {first.image ? (
@@ -93,9 +94,9 @@ export function HeroSlider({ slides, locale, heading, labels }: HeroSliderProps)
 
         {/*
           Legibility with the photo still bright: one soft dark-green gradient behind the text only (.hero-scrim
-          in globals.css). From 1024px it runs from the reading side (left, mirrored to the right in Urdu) and
-          clears by about 60% of the width; on narrower screens the text spans the width, so it runs from the
-          bottom up and leaves the top of the photo clear. Checked for WCAG AA contrast over every slide photo.
+          in globals.css). From 1280px it runs from the reading side (left, mirrored to the right in Urdu) and
+          clears by about 45% of the width; on narrower screens the text is below the photo, so it only blends
+          the photo's bottom edge into the green. Checked for WCAG AA contrast over every slide photo.
         */}
         <div aria-hidden className="hero-scrim absolute inset-0 -z-10" />
 
@@ -106,10 +107,11 @@ export function HeroSlider({ slides, locale, heading, labels }: HeroSliderProps)
         ) : null}
       </div>
 
-      {/* Text on the reading side; the subtle shadow only softens the edges, the gradient carries the contrast. */}
-      <div className="hero-text-shadow pointer-events-none relative mx-auto flex min-h-[34rem] w-full max-w-[calc(var(--container-wide)+2*var(--spacing-gutter))] items-end px-gutter pt-28 pb-20 sm:min-h-[36rem] sm:pb-24 lg:min-h-[39rem] lg:items-center lg:pt-12 lg:pb-24 xl:min-h-[41rem]">
-        <div className="pointer-events-auto relative isolate flex w-full min-w-0 max-w-[35rem] flex-col lg:w-[46%]">
-          <div aria-hidden className="hero-text-shade hidden lg:block" />
+      {/* Placed lower in Urdu and on very wide screens, so it never covers the lettering on the gate photo.
+          Text on the reading side; the subtle shadow only softens the edges, the gradient carries the contrast. */}
+      <div className="hero-text-shadow pointer-events-none relative mx-auto flex w-full max-w-[calc(var(--container-wide)+2*var(--spacing-gutter))] items-end px-gutter pt-8 pb-12 sm:pb-16 xl:min-h-[max(41rem,36vw)] xl:items-center xl:pt-12 xl:pb-24 xl:rtl:items-end xl:rtl:pb-6 min-[120rem]:items-end">
+        <div className="pointer-events-auto relative isolate flex w-full min-w-0 max-w-[35rem] flex-col xl:w-[46%]">
+          <div aria-hidden className="hero-text-shade hidden xl:block" />
           {/* The mountain mark is centred over the eyebrow; the pair sits on the reading side. */}
           <h1 className="mb-5 flex w-fit flex-col items-center gap-2.5 text-overline tracking-[0.3em] text-white uppercase">
             <MountainMark />

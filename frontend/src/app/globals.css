@@ -581,22 +581,15 @@
    */
 
   /*
-   * Hero scrim: the photo is full-bleed and the text sits on it. A dark-green gradient behind the text
-   * only: from the reading side from 1024px (left; mirrored in Urdu), from the bottom on narrower screens
-   * where the text spans the width. Tuned so white text passes WCAG AA over every slide photo
+   * Hero scrim: from 1280px the photo is full-bleed and the text sits on it. A dark-green gradient behind the text
+   * only, from the reading side from 1280px (left; mirrored in Urdu). On narrower screens the text is below
+   * the photo, so only the photo's bottom edge fades into the hero's green. Tuned so white text passes WCAG AA over every slide photo
    * (scripted check of the brightest pixels behind each line); the rest of the photo stays bright.
    */
   .hero-scrim {
-    background: linear-gradient(
-      to top,
-      rgb(13 26 14 / 0.85) 0%,
-      rgb(13 26 14 / 0.78) 50%,
-      rgb(13 26 14 / 0.65) 72%,
-      rgb(13 26 14 / 0.4) 88%,
-      rgb(13 26 14 / 0.15) 100%
-    );
+    background: linear-gradient(to top, var(--color-forest-950) 0%, rgb(9 17 9 / 0) 14%);
   }
-  @media (width >= 64rem) {
+  @media (width >= 80rem) {
     .hero-scrim {
       --hero-scrim-dir: to right;
       /* A light wash on the far reading edge only: 0.45, gone by 45%. */

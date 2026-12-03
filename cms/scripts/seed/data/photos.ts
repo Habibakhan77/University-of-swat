@@ -18,7 +18,7 @@ export interface SeedPhoto {
    * university supplied the photo directly; the credit is then shown without a link.
    */
   source: string | null;
-  /** Upload a `cover` at the file's own 16:9 size instead of capping it at 1600×900. */
+  /** Upload a `cover` at the file's own 16:9 size instead of capping it at 1600×900; higher WebP quality. */
   fullSize?: boolean;
 }
 
@@ -58,6 +58,14 @@ export const PHOTOS = {
     alt: 'Illustration of the University of Swat main gate: the white castellated arch with its "University of Swat" lettering and crest, a university bus on the campus road and flower beds below green hills',
     credit: 'Illustration',
     source: null,
+  },
+  /** The homepage's first hero slide: a second drawn illustration of the gate, in its real grey and white. */
+  mainGateGreyIllustration: {
+    file: 'hero-gate-grey-illustration.webp',
+    alt: 'Illustration of the University of Swat main gate: the grey and white castellated towers and twin arches with the green "University of Swat" lettering and crest, a university bus on the campus road and green hills behind',
+    credit: 'Illustration',
+    source: null,
+    fullSize: true,
   },
   womenCampus: photo(
     'women-campus.webp',
