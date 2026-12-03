@@ -255,8 +255,8 @@ export const PARTNERS = [
 /**
  * Homepage hero, one slide per campus photo (see HERO_PHOTOS in index.ts). The eyebrow above every slide is
  * the site name from Site Settings ("University of Swat" / "جامعہ سوات"), rendered once as the page h1.
- * Words between *asterisks* in a title are shown in gold with a hand-drawn underline (when they end the
- * title, on their own line); the asterisks themselves are never displayed.
+ * Words between *asterisks* in a title are highlighted (on their own line when they end the
+ * title); the asterisks themselves are never displayed.
  */
 export const HERO_SLIDES = [
   {

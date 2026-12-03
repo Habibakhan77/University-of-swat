@@ -114,7 +114,7 @@
     },
     "accent": {
       "type": "enumeration",
-      "enum": ["green", "maroon", "teal", "blue", "coral", "gold"],
+      "enum": ["green", "light_green", "dark_green", "maroon", "muted_maroon", "grey"],
       "default": "green",
       "pluginOptions": {
         "i18n": {

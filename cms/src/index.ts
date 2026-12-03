@@ -2,6 +2,7 @@ import type { Core } from '@strapi/strapi';
 import { ensureLocales } from './bootstrap/locales';
 import { registerDashboardRoutes } from './bootstrap/dashboard';
 import { registerDepartmentGuard } from './bootstrap/department-guard';
+import { renameFacultyAccents } from './bootstrap/faculty-accents';
 import { registerFacultyLoginRoutes } from './bootstrap/faculty-logins';
 import { registerReportRoutes } from './bootstrap/reports';
 import { ensurePublicPermissions } from './bootstrap/public-permissions';
@@ -28,6 +29,7 @@ export default {
    * - Public API read permissions for website content
    * - RBAC conditions: my department, belongs to my department, my profile, my publications
    * - Media Cell Editor, Department Editor and Faculty Member admin roles
+   * - Old faculty accent names (teal, blue, coral, gold) become the green, maroon and grey shades
    * - Webhook that refreshes the website when content changes (on-demand ISR)
    */
   async bootstrap({ strapi }: { strapi: Core.Strapi }) {
@@ -35,6 +37,7 @@ export default {
     await ensurePublicPermissions(strapi);
     await registerConditions(strapi);
     await ensureAdminRoles(strapi);
+    await renameFacultyAccents(strapi);
     await ensureRevalidateWebhook(strapi);
   },
 };

@@ -54,7 +54,7 @@ export interface FacultySeed {
   type: 'faculty' | 'center' | 'institute';
   icon: string;
   /** Card colour on the website (Faculty → accent in Strapi). */
-  accent: 'green' | 'maroon' | 'teal' | 'blue' | 'coral' | 'gold';
+  accent: 'green' | 'light_green' | 'dark_green' | 'maroon' | 'muted_maroon' | 'grey';
   /** The fuller description, shown on the faculty page body. */
   summary: string;
   urSummary: string;
@@ -168,7 +168,7 @@ export const FACULTIES: FacultySeed[] = [
   },
   {
     slug: 'physical-numerical-computational-sciences',
-    accent: 'teal',
+    accent: 'light_green',
     name: 'Faculty of Physical, Numerical and Computational Sciences',
     ur: 'فیکلٹی آف فزیکل، نیومریکل و کمپیوٹیشنل سائنسز',
     shortName: 'Physical & Computational Sciences',
@@ -260,7 +260,7 @@ export const FACULTIES: FacultySeed[] = [
   },
   {
     slug: 'management-art-social-sciences',
-    accent: 'blue',
+    accent: 'dark_green',
     name: 'Faculty of Management, Art and Social Sciences',
     ur: 'فیکلٹی آف مینجمنٹ، آرٹ و سوشل سائنسز',
     shortName: 'Management & Social Sciences',
@@ -551,7 +551,7 @@ export const FACULTIES: FacultySeed[] = [
     // Source: https://uswat.edu.pk/faculty/ (the faculty has no separate department pages). The faculty page
     // lists its programs for the whole faculty; each is linked here to the department its name belongs to.
     slug: 'allied-health-sciences',
-    accent: 'coral',
+    accent: 'muted_maroon',
     name: 'Faculty of Allied Health Sciences',
     ur: 'فیکلٹی آف الائیڈ ہیلتھ سائنسز',
     shortName: 'Allied Health Sciences',
@@ -609,7 +609,7 @@ export const FACULTIES: FacultySeed[] = [
   },
   {
     slug: 'hunerkada',
-    accent: 'gold',
+    accent: 'grey',
     name: 'Hunerkada — Center of Excellence for Art & Culture',
     ur: 'ہنرکدہ — مرکزِ فضیلت برائے فن و ثقافت',
     shortName: 'Hunerkada',

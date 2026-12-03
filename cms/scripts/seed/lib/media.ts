@@ -92,9 +92,9 @@ const THEMES = {
   maroon: { from: '#6d1a1c', to: '#3d0e0f', line: '#e2e5e5', ridge: '#250808' },
   grey: { from: '#6c7473', to: '#2a2e2e', line: '#f6f7f7', ridge: '#111313' },
   slate: { from: '#2f4650', to: '#162126', line: '#e2e5e5', ridge: '#0c1417' },
-  teal: { from: '#0f6e6e', to: '#073b3d', line: '#e2e5e5', ridge: '#032224' },
-  blue: { from: '#1f4e8c', to: '#0c2547', line: '#e2e5e5', ridge: '#06152b' },
-  coral: { from: '#b2453a', to: '#5a1d17', line: '#f7f3e8', ridge: '#33100d' },
+  light_green: { from: '#3d6b42', to: '#1b301d', line: '#e2e5e5', ridge: '#0d190e' },
+  dark_green: { from: '#132314', to: '#060c07', line: '#e2e5e5', ridge: '#030603' },
+  muted_maroon: { from: '#8a4a4e', to: '#3a1a1c', line: '#e2e5e5', ridge: '#250808' },
 } as const;
 
 export type Theme = keyof typeof THEMES;
