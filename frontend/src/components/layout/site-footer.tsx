@@ -2,6 +2,7 @@ import {
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
+  Bell,
   GraduationCap,
   KeyRound,
   Landmark,
@@ -28,6 +29,7 @@ import {
 } from "@/components/brand/social-icons";
 import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { alertsHref } from "@/lib/alerts-model";
 import { cn } from "@/lib/cn";
 import { ADMIN_PATH } from "@/lib/cms-admin";
 import { SmartLink } from "./smart-link";
@@ -340,6 +342,13 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
           >
             <p className="text-body-sm text-forest-100">{chrome?.copyright}</p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <Link
+                href={alertsHref}
+                className="inline-flex items-center gap-2 rounded-sm py-1 text-body-sm text-forest-100 transition-colors hover:text-white"
+              >
+                <Bell aria-hidden className="size-4 text-white" />
+                {t("getAlerts")}
+              </Link>
               {/* The CMS admin panel, served from this same address (Next.js rewrite in development,
                   Nginx in production), in a new tab. A plain link: it is not a localised page of the website. */}
               <a

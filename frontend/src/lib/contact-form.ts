@@ -48,9 +48,9 @@ export function checkToken(token: string, now = Date.now()): TokenCheck {
 const hits = new Map<string, number[]>();
 
 /** True when `key` (the visitor's IP) may send another message; records the attempt. */
-export function allowSubmission(key: string, now = Date.now()): boolean {
+export function allowSubmission(key: string, now = Date.now(), max = MAX_PER_WINDOW): boolean {
   const recent = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (recent.length >= MAX_PER_WINDOW) {
+  if (recent.length >= max) {
     hits.set(key, recent);
     return false;
   }

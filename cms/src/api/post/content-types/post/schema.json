@@ -163,6 +163,24 @@
         }
       }
     },
+    "alertCategory": {
+      "type": "enumeration",
+      "enum": [
+        "none",
+        "admissions",
+        "merit_lists",
+        "exams",
+        "closures",
+        "department"
+      ],
+      "default": "none",
+      "private": true,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
     "department": {
       "type": "relation",
       "relation": "manyToOne",

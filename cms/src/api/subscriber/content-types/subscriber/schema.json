@@ -1,0 +1,36 @@
+{
+  "kind": "collectionType",
+  "collectionName": "subscribers",
+  "info": {
+    "singularName": "subscriber",
+    "pluralName": "subscribers",
+    "displayName": "Subscriber",
+    "description": "People who asked for alerts. Private: filled in by the website form, seen only by Super Admins."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "indexes": [
+    { "name": "subscribers_email_unique", "columns": ["email"], "type": "unique" },
+    { "name": "subscribers_token_unique", "columns": ["token"], "type": "unique" }
+  ],
+  "attributes": {
+    "email": { "type": "email", "required": true, "private": true },
+    "name": { "type": "string", "required": true, "maxLength": 120, "private": true },
+    "phone": { "type": "string", "maxLength": 30, "private": true },
+    "subscription": { "type": "enumeration", "enum": ["pending", "confirmed"], "default": "pending", "required": true, "private": true },
+    "department": { "type": "string", "private": true },
+    "departmentId": { "type": "string", "private": true, "visible": false },
+    "admissions": { "type": "boolean", "default": false, "required": true, "private": true },
+    "meritLists": { "type": "boolean", "default": false, "required": true, "private": true },
+    "exams": { "type": "boolean", "default": false, "required": true, "private": true },
+    "closures": { "type": "boolean", "default": false, "required": true, "private": true },
+    "departmentNews": { "type": "boolean", "default": false, "required": true, "private": true },
+    "language": { "type": "enumeration", "enum": ["en", "ur"], "default": "en", "required": true, "private": true },
+    "consentAt": { "type": "datetime", "required": true, "private": true },
+    "confirmedAt": { "type": "datetime", "private": true },
+    "lastEmailAt": { "type": "datetime", "private": true, "visible": false },
+    "token": { "type": "password", "required": true, "private": true, "visible": false }
+  }
+}

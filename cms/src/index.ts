@@ -1,4 +1,5 @@
 import type { Core } from '@strapi/strapi';
+import { registerAlertGuard, registerAlertRoutes, startAlerts } from './bootstrap/alerts';
 import { ensureLocales } from './bootstrap/locales';
 import { registerDashboardRoutes } from './bootstrap/dashboard';
 import { registerDepartmentGuard } from './bootstrap/department-guard';
@@ -18,6 +19,8 @@ export default {
    */
   register({ strapi }: { strapi: Core.Strapi }) {
     registerDepartmentGuard(strapi);
+    registerAlertGuard(strapi);
+    registerAlertRoutes(strapi);
     registerDashboardRoutes(strapi);
     registerFacultyLoginRoutes(strapi);
     registerReportRoutes(strapi);
@@ -30,6 +33,7 @@ export default {
    * - RBAC conditions: my department, belongs to my department, my profile, my publications
    * - Media Cell Editor, Department Editor and Faculty Member admin roles
    * - Old faculty accent names (teal, blue, coral, gold) become the green, maroon and grey shades
+   * - Alerts: read-only Alert log; subscribers get an email when a notice with a category is published
    * - Webhook that refreshes the website when content changes (on-demand ISR)
    */
   async bootstrap({ strapi }: { strapi: Core.Strapi }) {
@@ -39,5 +43,6 @@ export default {
     await ensureAdminRoles(strapi);
     await renameFacultyAccents(strapi);
     await ensureRevalidateWebhook(strapi);
+    await startAlerts(strapi);
   },
 };

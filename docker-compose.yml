@@ -40,6 +40,18 @@ x-cms-env: &cms-env
   FRONTEND_REVALIDATE_URL: http://frontend:3000/api/revalidate
   REVALIDATE_SECRET: ${REVALIDATE_SECRET:?Set REVALIDATE_SECRET in .env}
   CONTACT_FORM_SECRET: ${CONTACT_FORM_SECRET:-}
+  # Alerts: links in emails, SMTP (empty = preview only) and SMS (empty = off).
+  SITE_URL: ${SITE_URL:?Set SITE_URL in .env}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-}
+  SMTP_SECURE: ${SMTP_SECURE:-}
+  SMTP_USERNAME: ${SMTP_USERNAME:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_FROM: ${SMTP_FROM:-}
+  SMS_PROVIDER: ${SMS_PROVIDER:-}
+  SMS_API_URL: ${SMS_API_URL:-}
+  SMS_API_KEY: ${SMS_API_KEY:-}
+  SMS_FROM: ${SMS_FROM:-}
   SYNC_ADMIN_ROLES: ${SYNC_ADMIN_ROLES:-false}
   FLAG_NPS: "false"
   FLAG_PROMOTE_EE: "false"

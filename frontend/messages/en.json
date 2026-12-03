@@ -126,7 +126,8 @@
     "getDirections": "Get directions",
     "backToTop": "Back to top",
     "footerNavigation": "Footer",
-    "adminLogin": "Admin login"
+    "adminLogin": "Admin login",
+    "getAlerts": "Get alerts"
   },
   "notFound": {
     "eyebrow": "Error 404",
@@ -646,7 +647,8 @@
     "noResultsHint": "Try other words or another category.",
     "clearFilters": "Clear search",
     "relatedTitle": "Related news",
-    "searchSubmit": "Search"
+    "searchSubmit": "Search",
+    "getAlerts": "Get alerts"
   },
   "organisation": {
     "eyebrow": "University of Swat",
@@ -1068,6 +1070,81 @@
       "departments": "Departments",
       "contactAdmissions": "Admissions contact",
       "downloads": "Downloads"
+    }
+  },
+  "alerts": {
+    "eyebrow": "Stay informed",
+    "title": "Get alerts",
+    "intro": "Admission dates, merit lists, exam results and closures, sent to your email when the university publishes them.",
+    "howTitle": "How it works",
+    "steps": {
+      "choose": "Choose the alerts you want.",
+      "confirm": "Open the email we send you and confirm.",
+      "receive": "Get an email when a matching notice is published. Stop at any time."
+    },
+    "privacy": "Your details are used only for these alerts. Unsubscribing deletes them.",
+    "formTitle": "Sign up",
+    "name": "Full name",
+    "email": "Email",
+    "phone": "Mobile number",
+    "optional": "optional",
+    "smsSoon": "SMS alerts: coming soon",
+    "department": "Department",
+    "noDepartment": "No department",
+    "chooseAlerts": "Which alerts do you want?",
+    "categories": {
+      "admissions": "Admissions & dates",
+      "merit_lists": "Merit lists",
+      "exams": "Exams & results",
+      "closures": "University closures / emergencies",
+      "department": "My department’s news"
+    },
+    "consent": "I agree to receive alerts from the University of Swat.",
+    "subscribe": "Get alerts",
+    "save": "Save changes",
+    "working": "Please wait…",
+    "requiredNote": "Fields marked * are required.",
+    "checkEmailTitle": "Please check your email",
+    "checkEmailText": "We sent you a link to confirm your subscription. Alerts start only after you confirm. If nothing arrives, check your spam folder.",
+    "savedTitle": "Saved",
+    "savedText": "Your alert choices are updated.",
+    "fixFields": "Please correct the marked fields.",
+    "tryAgain": "Please try again in a moment.",
+    "unknownLinkText": "It may be incomplete, expired or already unsubscribed. You can sign up again on the Get alerts page.",
+    "errors": {
+      "required": "Please fill in this field.",
+      "invalid": "Please check this value.",
+      "chooseOne": "Choose at least one alert.",
+      "chooseDepartment": "Choose your department to get its news.",
+      "consent": "Please tick this box to agree."
+    },
+    "status": {
+      "invalid": "Some fields need attention",
+      "tooFast": "That was very quick",
+      "expired": "The form has expired",
+      "rateLimited": "Too many attempts",
+      "unavailable": "Alerts are not available right now",
+      "unknownLink": "This link does not work",
+      "error": "Something went wrong"
+    },
+    "confirm": {
+      "title": "Confirm your alerts",
+      "intro": "One last step: press the button to start your alerts.",
+      "button": "Confirm my subscription",
+      "doneTitle": "You are subscribed",
+      "doneText": "You will get an email when a matching notice is published."
+    },
+    "manage": {
+      "title": "Manage my alerts",
+      "intro": "Change what you get, or stop all alerts.",
+      "for": "Alerts for"
+    },
+    "unsubscribe": {
+      "title": "Stop all alerts",
+      "intro": "This stops every alert and deletes your details.",
+      "button": "Unsubscribe",
+      "doneTitle": "You are unsubscribed",
+      "doneText": "Your details are deleted. You will get no more alerts."
     }
   }
 }

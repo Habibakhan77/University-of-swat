@@ -144,6 +144,29 @@ publications, pending drafts); for a Department Editor their department's counts
 still lacks; for a Faculty Member their profile completeness (as a percentage, with the missing items) and
 their publications.
 
+## How do alerts work?
+
+Students and parents sign up at `/alerts` (English and Urdu) and choose what they want: admissions, merit lists,
+exams, closures or their department's news. Alerts start only after they confirm from an email. When an editor
+publishes a post (notice) with an **alert category**, Strapi emails every confirmed subscriber of that category,
+once per notice. The default category is "none", so nothing goes out by accident.
+
+**3-step demo** (no email server needed; sign in to Strapi as Super Admin):
+
+1. **Sign up:** fill in the form at `/alerts` with your own email. In Strapi open **Alerts** in the left menu, open
+   the newest message and click its confirm link, then press the button.
+2. **Publish:** in Content Manager → Post, create a notice, set **alertCategory** to the one you chose, and press
+   **Publish**.
+3. **Show the result:** refresh **Alerts**. The message is there, marked "preview (not sent)". The dashboard widget
+   shows the counts. Open the message's unsubscribe link and press the button: the record is deleted.
+
+Good to know:
+
+- **Privacy:** only a Super Admin can see subscribers. Department Editors see their department's numbers, never
+  emails or phone numbers, and can only send "My department's news". The Alert log is read-only for everyone.
+- **Email:** set the `SMTP_*` values in `cms/.env` and real emails go out. Without them nothing is sent.
+- **SMS:** coming soon. An adapter exists but stays off until a provider is set up.
+
 ## 7. Docker, Nginx and Cloudflare
 
 - **Docker** packs each part (website, CMS, Nginx) into an *image* with exactly the right Node.js version

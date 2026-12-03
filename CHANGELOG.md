@@ -1882,3 +1882,9 @@ consistency). Content, data and colours unchanged.
 - **Faculty colours:** green, maroon and grey shades only. Physical/Numerical/Computational is light green,
   Management/Art/Social dark green, Allied Health muted maroon, Hunerkada grey (Strapi value `gold` is now `grey`).
   Strapi renames the old values (teal, blue, coral, gold) when it starts; the seed uses the new ones
+- **Alerts:** sign-up at `/alerts` (en + ur) with double opt-in, private "manage" and "unsubscribe" links, honeypot,
+  signed token and rate limit. Posts have an alert category (default "none"); publishing one emails its confirmed
+  subscribers once, in the background. New private Subscriber and read-only Alert log collections, an Alerts page
+  (Super Admin) and a dashboard widget. Without SMTP, messages are kept as "preview (not sent)"; SMS is off.
+  Department Editors can only send their department's alerts. The admin roles are reset to their defaults once
+  (roles version 4) so editors get the new field

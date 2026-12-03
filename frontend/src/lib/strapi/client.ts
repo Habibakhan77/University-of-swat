@@ -99,10 +99,10 @@ export function strapiMediaUrl(url: string): string {
 }
 
 /**
- * POST JSON to a Strapi REST endpoint (only the contact form writes to Strapi). Returns the status
- * so the caller can tell validation errors (400) from an outage. Never cached.
+ * POST JSON to a Strapi REST endpoint (the contact and alerts forms write to Strapi). Returns the status,
+ * so the caller can tell validation errors (400) from an outage, and the answer. Never cached.
  */
-export async function strapiPost(path: string, body: unknown, headers: Record<string, string> = {}): Promise<number> {
+export async function strapiPostJson(path: string, body: unknown, headers: Record<string, string> = {}): Promise<{ status: number; data: unknown }> {
   const response = await fetch(`${STRAPI_URL}/api${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json", ...headers },
@@ -110,5 +110,11 @@ export async function strapiPost(path: string, body: unknown, headers: Record<st
     cache: "no-store",
     signal: AbortSignal.timeout(10_000),
   });
-  return response.status;
+  const data: unknown = await response.json().catch(() => null);
+  return { status: response.status, data };
+}
+
+/** Like `strapiPostJson`, for callers that only need the status. */
+export async function strapiPost(path: string, body: unknown, headers: Record<string, string> = {}): Promise<number> {
+  return (await strapiPostJson(path, body, headers)).status;
 }

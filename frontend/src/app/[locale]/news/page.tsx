@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Newspaper } from "lucide-react";
+import { Bell, Newspaper } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@/i18n/locale";
 import type { Locale } from "@/i18n/routing";
+import { Link } from "@/i18n/navigation";
+import { alertsHref } from "@/lib/alerts-model";
 import { pageMetadata } from "@/lib/seo";
 import { POST_CATEGORIES, getPosts, newsHref, type Post, type PostCategory, postsLoaded } from "@/lib/strapi/notices";
 import { HeroChip } from "@/components/academics/academic-hero";
@@ -160,7 +162,13 @@ async function NewsList({
     <div className="flex flex-col gap-8">
       {featured && current === 1 ? <FeaturedPostCard post={featured} labels={{ featured: t("featuredLabel"), read: t("readStory") }} /> : null}
       <div className="flex flex-col gap-4">
-        <FilterLinks label={t("filterBy")} options={options} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <FilterLinks label={t("filterBy")} options={options} />
+          <Link href={alertsHref} className="inline-flex items-center gap-2 rounded-sm py-1 text-body-sm font-semibold text-primary-text hover:underline">
+            <Bell aria-hidden className="size-4" />
+            {t("getAlerts")}
+          </Link>
+        </div>
         <NewsToolbar category={category} query={query} sort={sort} />
       </div>
       {shown.length ? (

@@ -1,0 +1,29 @@
+{
+  "kind": "collectionType",
+  "collectionName": "alert_logs",
+  "info": {
+    "singularName": "alert-log",
+    "pluralName": "alert-logs",
+    "displayName": "Alert log",
+    "description": "Every alert the website sent. Written by the server; read-only."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "indexes": [
+    { "name": "alert_logs_notice_unique", "columns": ["notice_id"], "type": "unique" }
+  ],
+  "attributes": {
+    "notice": { "type": "string", "required": true, "private": true },
+    "kind": { "type": "enumeration", "enum": ["alert", "subscription"], "default": "alert", "required": true, "private": true },
+    "category": { "type": "string", "required": true, "private": true },
+    "department": { "type": "string", "private": true },
+    "recipients": { "type": "integer", "default": 0, "required": true, "private": true },
+    "deliveryStatus": { "type": "string", "required": true, "private": true },
+    "sentAt": { "type": "datetime", "required": true, "private": true },
+    "messages": { "type": "json", "private": true },
+    "departmentId": { "type": "string", "private": true, "visible": false },
+    "noticeId": { "type": "string", "private": true, "visible": false }
+  }
+}

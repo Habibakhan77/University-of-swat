@@ -1,5 +1,5 @@
 import type { StrapiApp } from '@strapi/strapi/admin';
-import { ChartPie, File, User } from '@strapi/icons';
+import { Bell, ChartPie, File, User } from '@strapi/icons';
 import crest from './extensions/uswat-logo.png';
 
 /** Shown in the browser tab; Strapi's own pages set "<page> | Strapi", rewritten in bootstrap(). */
@@ -183,6 +183,14 @@ export default {
       Component: () => import('./pages/Reports'),
       permissions: [{ action: 'plugin::content-manager.explorer.update', subject: 'api::department.department' }],
     });
+    app.addMenuLink({
+      to: 'uswat-alerts',
+      icon: Bell,
+      intlLabel: { id: 'uswat.menu.alerts', defaultMessage: 'Alerts' },
+      Component: () => import('./pages/Alerts'),
+      // Only Super Admins can read the Alert log; GET /uswat/alerts/messages checks the role again.
+      permissions: [{ action: 'plugin::content-manager.explorer.read', subject: 'api::alert-log.alert-log' }],
+    });
     // A reducer, so the university widgets come before Strapi's own (last edited entries, statistics…).
     app.widgets.register((builtIn) => [
       {
@@ -198,6 +206,14 @@ export default {
         component: async () => (await import('./widgets/AccountAssignments')).AccountAssignments,
         // Super Admins and Department Editors (their faculty logins); not Media Cell or Faculty Members.
         permissions: [{ action: 'plugin::content-manager.explorer.update', subject: 'api::department.department' }],
+      },
+      {
+        id: 'uswat-alerts',
+        icon: Bell,
+        title: { id: 'uswat.widget.alerts', defaultMessage: 'Alerts' },
+        component: async () => (await import('./widgets/Alerts')).Alerts,
+        // Everyone who can publish posts; GET /uswat/alerts limits Department Editors to their department.
+        permissions: [{ action: 'plugin::content-manager.explorer.publish', subject: 'api::post.post' }],
       },
       // Strapi Cloud's "Deploy Now" advert (only present when the Cloud plugin is installed).
       ...builtIn.filter((widget) => widget.id !== 'deploy-now'),
