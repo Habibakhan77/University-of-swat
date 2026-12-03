@@ -5,17 +5,16 @@ import type { FacultyAccent } from "@/lib/strapi/academics-model";
 import type { SiteImage } from "@/lib/strapi/site";
 
 /**
- * Accent colours for faculty cards. `base` carries white text and icons, so every base is at least
+ * Accent colours for faculty cards: shades of the brand green, maroon and grey only. `base` carries white text and icons, so every base is at least
  * 4.5:1 against white (WCAG AA for text, well above the 3:1 needed for icons).
  */
 export const FACULTY_ACCENTS: Record<FacultyAccent, { base: string; deep: string; tint: string }> = {
   green: { base: "#28492c", deep: "#0d190e", tint: "#b5d3b8" },
   maroon: { base: "#822425", deep: "#250808", tint: "#efbdbe" },
-  teal: { base: "#0f6e6e", deep: "#04292a", tint: "#a7dcd9" },
-  blue: { base: "#1f4e8c", deep: "#0a1d3a", tint: "#b9cdea" },
-  coral: { base: "#a8402f", deep: "#3d140d", tint: "#f3c3b8" },
-  // "gold" is a stored Strapi value; it now renders as the neutral flag grey (the site has no gold or yellow).
-  gold: { base: "#4d5756", deep: "#161a1a", tint: "#cfd5d4" },
+  light_green: { base: "#3d6b42", deep: "#1b301d", tint: "#86b68b" },
+  dark_green: { base: "#132314", deep: "#060c07", tint: "#d9e9da" },
+  muted_maroon: { base: "#8a4a4e", deep: "#3a1a1c", tint: "#d9a9ab" },
+  grey: { base: "#4d5756", deep: "#161a1a", tint: "#cfd5d4" },
 };
 
 /**

@@ -24,7 +24,7 @@ export const CATEGORY_STYLE: Record<
   }
 > = {
   news: { accent: "green", icon: Newspaper, tone: "primary" },
-  announcement: { accent: "gold", icon: Megaphone, tone: "accent" },
+  announcement: { accent: "grey", icon: Megaphone, tone: "accent" },
   event: { accent: "maroon", icon: CalendarDays, tone: "secondary" },
 };
 

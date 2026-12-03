@@ -1879,3 +1879,6 @@ consistency). Content, data and colours unchanged.
   apply card is grey instead of cream. The header keeps its colours
 - **"I am a…" cards:** all four now share one size, padding, icon tile, one-line title, two-line summary, photo crop
   and button position, with matching daylight campus photos (seed `HOME_PHOTOS`, applied with `npm run home-photos`)
+- **Faculty colours:** green, maroon and grey shades only. Physical/Numerical/Computational is light green,
+  Management/Art/Social dark green, Allied Health muted maroon, Hunerkada grey (Strapi value `gold` is now `grey`).
+  Strapi renames the old values (teal, blue, coral, gold) when it starts; the seed uses the new ones

@@ -12,7 +12,7 @@ import {
   type DepartmentDetail,
   type DepartmentSummary,
   type Designation,
-  type FacultyAccent,
+  toFacultyAccent,
   type FacultyDetail,
   type FacultyMember,
   type FacultySummary,
@@ -54,7 +54,7 @@ interface StrapiFaculty extends Doc {
   type: FacultyType;
   summary: string | null;
   icon: string | null;
-  accent: FacultyAccent | null;
+  accent: string | null;
   order: number | null;
   image: StrapiMedia | null;
 }
@@ -260,7 +260,7 @@ async function loadIndex(locale: Locale): Promise<Loaded<AcademicIndex>> {
       summary: pick(p, "summary", locale),
       type: p.en.type,
       icon: p.en.icon,
-      accent: p.en.accent ?? "green",
+      accent: toFacultyAccent(p.en.accent),
       image: toRealImage(p.en.image),
       departments: departmentList.filter((d) => d.facultySlug === p.en.slug),
     }));

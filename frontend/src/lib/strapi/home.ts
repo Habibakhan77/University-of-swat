@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { Locale } from "@/i18n/routing";
 import type { FacultyAccent } from "./academics";
+import { toFacultyAccent } from "./academics-model";
 import { guarded, loads, localizedList, localizedSingle, populateImage, safely, toImage, toRealImage, type Doc, type Loaded } from "./query";
 import { normalizeHref, isExternalHref, toNavLink, type NavLink, type SiteImage } from "./site";
 import type { StrapiLink, StrapiMedia } from "./types";
@@ -232,7 +233,7 @@ interface StrapiFaculty extends Doc {
   type: "faculty" | "center" | "institute";
   summary: string | null;
   icon: string | null;
-  accent: FacultyAccent | null;
+  accent: string | null;
   image: StrapiMedia | null;
   departments: Array<{ slug: string }> | null;
 }
@@ -588,7 +589,7 @@ async function loadFaculties(locale: Locale): Promise<Loaded<FacultyCard[]>> {
       summary: f.summary,
       // Placeholder images are replaced by a drawn card in the faculty accent (see FacultyArt).
       image: f.image?.name.toLowerCase().startsWith("placeholder") ? null : toImage(f.image),
-      accent: f.accent ?? "green",
+      accent: toFacultyAccent(f.accent),
       icon: f.icon,
       departments: f.departments?.length ?? 0,
       isCenter: f.type !== "faculty",

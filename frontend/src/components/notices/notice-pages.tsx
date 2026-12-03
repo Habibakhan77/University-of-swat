@@ -44,7 +44,7 @@ const copy = (kind: NoticeKind) =>
         title: "jobsTitle",
         intro: "jobsIntro",
         eyebrow: "jobsEyebrow",
-        accent: "gold",
+        accent: "grey",
         icon: Briefcase,
       } as const);
 

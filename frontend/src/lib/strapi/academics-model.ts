@@ -39,7 +39,16 @@ export function scriptLang(text: string, locale: Locale): "en" | undefined {
 /* ---------- Enumerations (mirror the Strapi schema) ---------- */
 
 /** Colour per faculty (Strapi: Faculty → accent). */
-export type FacultyAccent = "green" | "maroon" | "teal" | "blue" | "coral" | "gold";
+export const FACULTY_ACCENT_NAMES = ["green", "light_green", "dark_green", "maroon", "muted_maroon", "grey"] as const;
+export type FacultyAccent = (typeof FACULTY_ACCENT_NAMES)[number];
+
+/** Names Strapi stored before every faculty colour became a green, maroon or grey (Strapi renames them when it starts). */
+const OLD_ACCENTS: Record<string, FacultyAccent> = { teal: "light_green", blue: "dark_green", coral: "muted_maroon", gold: "grey" };
+
+/** The accent stored in Strapi; old names are translated and anything unknown becomes green. */
+export function toFacultyAccent(value: string | null): FacultyAccent {
+  return FACULTY_ACCENT_NAMES.find((name) => name === value) ?? OLD_ACCENTS[value ?? ""] ?? "green";
+}
 export type FacultyType = "faculty" | "center" | "institute";
 
 /** In the order a prospective student reads them. */

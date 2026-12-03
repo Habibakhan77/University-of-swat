@@ -140,7 +140,7 @@ The same admin screens on a phone: [dashboard](docs/screenshots/strapi-dashboard
 | 1 | **Next.js 16** (App Router) | [`frontend/src/app`](frontend/src/app): every page, prerendering with Cache Components, `next/image`, the search index (`api/search`), the revalidation webhook (`api/revalidate`), social cards (`api/og`), `sitemap.xml`, `robots.txt` |
 | 2 | **React 19** | Server Components for all pages; small client components only for interactive parts (search dialog, menus, hero slider, filters, theme switch) in [`frontend/src/components`](frontend/src/components) |
 | 3 | **TypeScript** (strict, no `any`) | Both apps: [`frontend/tsconfig.json`](frontend/tsconfig.json), [`cms/tsconfig.json`](cms/tsconfig.json); typed Strapi client in [`frontend/src/lib/strapi`](frontend/src/lib/strapi); `npm run typecheck` in CI |
-| 4 | **Tailwind CSS 4** | Design tokens (green, maroon, gold, dark mode, type scale) in [`frontend/src/app/globals.css`](frontend/src/app/globals.css); every component |
+| 4 | **Tailwind CSS 4** | Design tokens (green, maroon, grey, dark mode, type scale) in [`frontend/src/app/globals.css`](frontend/src/app/globals.css); every component |
 | 5 | **Strapi 5** (headless CMS) | [`cms/`](cms): content types in `cms/src/api`, editor roles and department guard in `cms/src/bootstrap`, seed script in `cms/scripts/seed` |
 | 6 | **PostgreSQL 17** | Strapi's database ([`cms/config/database.ts`](cms/config/database.ts)); the `postgres` service in [`docker-compose.yml`](docker-compose.yml), on an internal network only Strapi can reach |
 | 7 | **Node.js 22 LTS** | Runtime for both apps ([`.nvmrc`](.nvmrc), `engines` in each `package.json`); Docker images on `node:22-alpine` |

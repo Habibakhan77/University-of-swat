@@ -99,7 +99,7 @@ hai. Yahan taaruf, tamaam programs, asatiza aur raabte ki maloomat aik hi safhay
 
 ## 5. Admissions hub (1:05–1:20)
 
-**Show:** Click the gold **درخواست** (Apply) button in the header. On the admissions page click the **بی ایس** (BS) chip in
+**Show:** Click the green **درخواست** (Apply) button in the header. On the admissions page click the **بی ایس** (BS) chip in
 the program finder, then scroll past eligibility, important dates and merit lists.
 
 **Urdu:**
