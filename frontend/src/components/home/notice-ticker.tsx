@@ -1,4 +1,4 @@
-import { ArrowRight, Bell, Megaphone } from "lucide-react";
+import { ArrowRight, Bell } from "lucide-react";
 import type { CSSProperties } from "react";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -53,14 +53,18 @@ export function NoticeTicker({ notices, locale, labels }: NoticeTickerProps) {
       className="group/tick relative z-30 bg-maroon-800 text-maroon-50 [--ring:var(--color-forest-200)] dark:bg-maroon-900"
     >
       <div className="mx-auto flex h-10 w-full max-w-[calc(var(--container-wide)+2*var(--spacing-gutter))] items-center gap-2 px-gutter sm:gap-3">
-        <h2
-          id={titleId}
-          className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 text-[0.6875rem] font-bold tracking-wide text-maroon-800 uppercase"
-        >
-          <Megaphone aria-hidden className="size-3.5" strokeWidth={2} />
-          {/* Icon only on phones, which leaves room for the notices beside "Get alerts". */}
-          <span className="max-sm:sr-only">{labels.title}</span>
+        <h2 id={titleId} className="sr-only">
+          {labels.title}
         </h2>
+        {/* Bell only on the narrowest phones (under 360px), which leaves room for the notices. */}
+        <Link
+          href={alertsHref}
+          aria-label={labels.alerts}
+          className="relative z-10 inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 text-[0.6875rem] font-bold tracking-wide whitespace-nowrap text-maroon-800 uppercase transition-colors hover:bg-maroon-50"
+        >
+          <Bell aria-hidden className="size-3.5" strokeWidth={2} />
+          <span className="max-[22.4375rem]:hidden">{labels.alerts}</span>
+        </Link>
 
         {/* Soft fades at both edges; each half of the track starts with the same gap, so the first notice
             begins clear of the fade and the loop stays seamless. */}
@@ -88,13 +92,6 @@ export function NoticeTicker({ notices, locale, labels }: NoticeTickerProps) {
         >
           {labels.all}
           <ArrowRight aria-hidden className="size-3.5 rtl:-scale-x-100" />
-        </Link>
-        <Link
-          href={alertsHref}
-          className="relative z-10 inline-flex min-h-7 shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 text-caption font-semibold whitespace-nowrap text-maroon-800 transition-colors hover:bg-maroon-50 sm:px-3"
-        >
-          <Bell aria-hidden className="size-3.5" />
-          {labels.alerts}
         </Link>
       </div>
     </section>
