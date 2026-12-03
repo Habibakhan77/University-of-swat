@@ -5,6 +5,7 @@ import { registerDashboardRoutes } from './bootstrap/dashboard';
 import { registerDepartmentGuard } from './bootstrap/department-guard';
 import { renameFacultyAccents } from './bootstrap/faculty-accents';
 import { registerFacultyLoginRoutes } from './bootstrap/faculty-logins';
+import { registerLoginStatsRoute } from './bootstrap/login-stats';
 import { registerReportRoutes } from './bootstrap/reports';
 import { ensurePublicPermissions } from './bootstrap/public-permissions';
 import { ensureAdminRoles, registerConditions } from './bootstrap/roles';
@@ -24,6 +25,7 @@ export default {
     registerDashboardRoutes(strapi);
     registerFacultyLoginRoutes(strapi);
     registerReportRoutes(strapi);
+    registerLoginStatsRoute(strapi);
   },
 
   /**

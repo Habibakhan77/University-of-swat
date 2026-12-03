@@ -5,7 +5,8 @@ import { loginCss } from './styles';
 /*
  * Split-screen sign-in page (/admin/auth/login). Strapi has no setting for this, so its own login form stays
  * as it is (sign-in, "remember me", redirects) and this only adds a photo panel and a footer beside Strapi's
- * root element, and a class on <html> that styles.ts uses. Every other page is untouched.
+ * root element, a badge and a security note inside the form card, and a class on <html> that styles.ts uses.
+ * Every other page is untouched.
  */
 
 const LOGIN = 'uswat-login';
@@ -24,6 +25,64 @@ function websiteUrl(): string {
   if (port === '1337') return `${protocol}//${hostname}:3000/`;
   if (hostname.startsWith('cms.')) return `${protocol}//${hostname.slice(4)}${port ? `:${port}` : ''}/`;
   return '/';
+}
+
+interface LoginStats {
+  departments: number;
+  programs: number;
+  facultyMembers: number;
+}
+
+const isStats = (data: unknown): data is LoginStats =>
+  typeof data === 'object' &&
+  data !== null &&
+  ['departments', 'programs', 'facultyMembers'].every((key) => {
+    const value = (data as Record<string, unknown>)[key];
+    return typeof value === 'number' && value > 0;
+  });
+
+/** Live totals from cms/src/bootstrap/login-stats.ts. If they can't be loaded, there are simply no chips. */
+async function addStats(): Promise<void> {
+  try {
+    const res = await fetch('/uswat/login-stats');
+    const data: unknown = res.ok ? await res.json() : null;
+    const text = document.querySelector('.uswat-login-text');
+    if (!isStats(data) || !text) return;
+    const list = element('dl', 'uswat-login-stats');
+    const chips: Array<[string, number]> = [
+      ['Departments', data.departments],
+      ['Programs', data.programs],
+      ['Faculty members', data.facultyMembers],
+    ];
+    for (const [label, value] of chips) {
+      const chip = element('div', 'uswat-login-stat');
+      chip.append(element('dt', '', label), element('dd', '', value.toLocaleString('en')));
+      list.append(chip);
+    }
+    text.append(list);
+  } catch {
+    // Offline or an older server: no chips.
+  }
+}
+
+/**
+ * Additions inside Strapi's form card. They only ever sit next to React's own elements (never replace them),
+ * and are added again if React redraws the card.
+ */
+function decorateCard(root: HTMLElement): void {
+  const logo = root.querySelector('main img');
+  if (logo && !logo.parentElement?.querySelector('.uswat-login-badge')) {
+    logo.after(element('span', 'uswat-login-badge', 'Website Admin'));
+  }
+  const form = root.querySelector('main form');
+  if (form && !form.querySelector('.uswat-login-secure')) {
+    form.append(element('p', 'uswat-login-secure', 'Secure sign-in for Super Admin, Department Editors, Media Cell and Faculty'));
+  }
+  // Strapi's value ("password") is not a valid one, so password managers may miss the field.
+  const password = root.querySelector('main input[name="password"]');
+  if (password && password.getAttribute('autocomplete') !== 'current-password') {
+    password.setAttribute('autocomplete', 'current-password');
+  }
 }
 
 function photoPanel(): HTMLElement {
@@ -67,15 +126,22 @@ export function brandLoginPage(): void {
   const style = document.createElement('style');
   style.textContent = loginCss;
   document.head.append(style);
+  document.documentElement.style.setProperty('--uswat-crest', `url("${crest}")`);
   root.before(photoPanel());
   root.after(footer());
 
+  let statsAsked = false;
   const sync = () => {
     const onLogin = /\/auth\/login\/?$/.test(window.location.pathname);
     const { classList } = document.documentElement;
     classList.toggle(LOGIN, onLogin);
     classList.toggle(DARK, onLogin && isDark());
     if (!onLogin) return;
+    if (!statsAsked) {
+      statsAsked = true;
+      void addStats();
+    }
+    decorateCard(root);
     // Strapi uses one title for sign-in and registration, so it can't be changed for sign-in alone in app.tsx.
     const heading = root.querySelector('main h1');
     if (heading && heading.textContent !== 'Staff sign-in') heading.textContent = 'Staff sign-in';
