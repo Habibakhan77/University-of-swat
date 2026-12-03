@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight, Landmark, MapPin, GraduationCap, Users } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, Landmark, MapPin, GraduationCap } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { SiteImage } from "@/lib/strapi/site";
@@ -23,7 +23,7 @@ export interface Pathway {
 
 const ICONS: Record<Pathway["id"], LucideIcon> = {
   prospective: GraduationCap,
-  current: Users,
+  current: BookOpen,
   staff: Landmark,
   visitor: MapPin,
 };
@@ -31,12 +31,12 @@ const ICONS: Record<Pathway["id"], LucideIcon> = {
 interface AudiencePathwaysProps {
   pathways: Pathway[];
   labels: { eyebrow: string; title: string };
-  /** One real photo per card (Homepage → Pathway photos); a card without one is text only. */
+  /** One real photo per card (Homepage → Pathway photos); a card without one shows the brand green in its place. */
   photos: Partial<Record<Pathway["id"], SiteImage>>;
 }
 
 /**
- * "I am a…": four audience cards under the hero (icon, title, one line, a green pill arrow and a real
+ * "I am a…": four identical audience cards under the hero (icon tile, one-line title, two-line summary, a green pill arrow and a real
  * campus photo cut with a diagonal edge), each opening a short list of the most useful links for that
  * visitor. Native <details> elements sharing one name, so only one is open at a time, they work
  * with the keyboard and without JavaScript, and nothing is hidden from search engines. The links are
@@ -47,7 +47,7 @@ export function AudiencePathways({ pathways, labels, photos }: AudiencePathwaysP
   if (!shown.length) return null;
 
   return (
-    <section aria-labelledby="home-pathways" className="pt-section">
+    <section aria-labelledby="home-pathways" className="mt-section bg-canvas-subtle py-section">
       <Container size="wide" className="flex flex-col gap-6">
         <div className="relative flex items-end justify-between gap-6">
           <div className="flex flex-col gap-2">
@@ -79,18 +79,22 @@ export function AudiencePathways({ pathways, labels, photos }: AudiencePathwaysP
                       "relative flex min-h-[9.5rem] cursor-pointer list-none flex-col items-start gap-1.5 rounded-2xl py-4 ps-4 sm:py-5 sm:ps-5 [&::-webkit-details-marker]:hidden",
                       "focus-visible:outline-offset-[-3px] group-open/path:rounded-b-none",
                       // The text never runs under the photo.
-                      photo ? "pe-[41%]" : "pe-4 sm:pe-5",
+                      "pe-[41%]",
                     )}
                   >
-                    {photo ? (
-                      // A real photo on the end side, cut with a diagonal edge (mirrored in Urdu).
-                      <span aria-hidden className="pathway-cut absolute inset-y-0 end-0 w-[38%] overflow-hidden">
-                        <Image src={photo.src} alt="" fill sizes="(min-width: 1024px) 12vw, (min-width: 640px) 20vw, 40vw" className="object-cover" />
-                      </span>
-                    ) : null}
-                    <Icon aria-hidden className="mb-1 size-7 shrink-0 text-primary-text" strokeWidth={1.75} />
-                    <span className="text-heading-sm leading-snug font-bold text-fg">{p.title}</span>
-                    <span className="text-caption text-fg-muted">{p.summary}</span>
+                    {/* A real photo on the end side, cut with a diagonal edge (mirrored in Urdu). Without one the brand
+                        green fills the same shape, so every card keeps the same layout. */}
+                    <span aria-hidden className="pathway-cut absolute inset-y-0 end-0 w-[38%] overflow-hidden bg-forest-800">
+                      {photo ? (
+                        <Image src={photo.src} alt="" fill sizes="(min-width: 1024px) 24vw, (min-width: 640px) 40vw, 80vw" className="object-cover object-center" />
+                      ) : null}
+                    </span>
+                    <span aria-hidden className="mb-1.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-soft-fg">
+                      <Icon className="size-6" strokeWidth={1.75} />
+                    </span>
+                    <span className="text-heading-sm leading-snug font-bold whitespace-nowrap text-fg">{p.title}</span>
+                    {/* Two lines in English at every width, and always two lines of space, so every card is the same. */}
+                    <span className="mb-2 min-h-[2lh] max-w-[10.25rem] text-caption text-balance text-fg-muted">{p.summary}</span>
                     <span
                       aria-hidden
                       className="mt-auto flex h-7 w-11 items-center justify-center rounded-full bg-primary text-primary-fg transition-colors duration-200 group-hover/path:bg-primary-hover"

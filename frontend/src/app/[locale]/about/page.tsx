@@ -136,7 +136,7 @@ export default async function AboutPage() {
                       <div className={historyPhoto ? "grid items-start gap-8 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]" : undefined}>
                         <RichText blocks={lead} lang={lang} className="max-w-prose text-body-lg" />
                         {historyPhoto ? (
-                          <figure className="relative aspect-4/3 overflow-hidden rounded-3xl bg-forest-900 shadow-lg ring-1 ring-line/60 md:order-last">
+                          <figure className="relative aspect-4/3 overflow-hidden rounded-3xl bg-forest-900 shadow-lg ring-1 ring-line md:order-last">
                             <Image
                               src={historyPhoto.src}
                               alt={historyPhoto.alt}
@@ -225,7 +225,7 @@ export default async function AboutPage() {
                 <ul className="grid gap-6 md:grid-cols-2">
                   {campuses.map((c) => (
                     <li key={c.slug}>
-                      <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-line/70 bg-surface shadow-xs">
+                      <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-xs">
                         <div className="relative aspect-video overflow-hidden bg-forest-900">
                           {c.image ? (
                             <Image src={c.image.src} alt={c.image.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
@@ -271,7 +271,7 @@ export default async function AboutPage() {
                 <HomeSectionHeader id="recognition" locale={locale} eyebrow={t("recognitionEyebrow")} title={t("recognition")} />
                 <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                   {about.recognition.map((r) => (
-                    <li key={`${r.body}-${r.rank}`} className="flex flex-col gap-2 rounded-2xl border border-line/70 bg-surface p-5 shadow-xs">
+                    <li key={`${r.body}-${r.rank}`} className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-5 shadow-xs">
                       <div className="flex items-center justify-between gap-3">
                         <span className="inline-flex items-center gap-2 text-overline text-accent-text uppercase" lang={lang}>
                           <Award aria-hidden className="size-4" />

@@ -82,7 +82,7 @@ export function SectionNav({ label, items, className }: SectionNavProps) {
       aria-label={label}
       data-subnav
       className={cn(
-        "sticky top-(--header-h) z-30 border-b border-line/70 bg-canvas/85 backdrop-blur-xl backdrop-saturate-150 transition-[top] duration-300 ease-out-expo",
+        "sticky top-(--header-h) z-30 border-b border-line bg-canvas/85 backdrop-blur-xl backdrop-saturate-150 transition-[top] duration-300 ease-out-expo",
         className,
       )}
     >

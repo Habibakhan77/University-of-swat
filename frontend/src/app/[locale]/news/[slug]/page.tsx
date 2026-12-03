@@ -203,7 +203,7 @@ export default async function PostPage({ params }: Props) {
 
         <Container size="wide" className="flex flex-col items-center gap-8 pt-section-sm">
           {post.image ? (
-            <figure className="relative aspect-video w-full max-w-5xl overflow-hidden rounded-3xl bg-surface-sunken shadow-lg ring-1 ring-line/60">
+            <figure className="relative aspect-video w-full max-w-5xl overflow-hidden rounded-3xl bg-surface-sunken shadow-lg ring-1 ring-line">
               <PostCover id={post.id} category={post.category} image={post.image} priority showCredit sizes="(min-width: 1100px) 1024px, 100vw" />
             </figure>
           ) : null}

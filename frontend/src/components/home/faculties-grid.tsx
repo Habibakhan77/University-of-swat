@@ -78,7 +78,7 @@ function FacultyCardView({ faculty, icon: Icon, locale, labels }: FacultyCardVie
   const chip = faculty.isCenter && faculty.departments === 0 ? labels.centreChip : labels.departments(faculty.departments);
 
   return (
-    <article className="group/card relative flex h-full flex-col rounded-2xl border border-line/70 bg-surface shadow-md transition-[translate,box-shadow] duration-300 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-canvas-subtle hover:shadow-xl motion-safe:hover:-translate-y-1 dark:border-line">
+    <article className="group/card relative flex h-full flex-col rounded-2xl border border-line bg-surface shadow-md transition-[translate,box-shadow] duration-300 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-canvas-subtle hover:shadow-xl motion-safe:hover:-translate-y-1 dark:border-line">
       {/* Photo; the icon tile overlaps its bottom-start corner. */}
       <div className="relative">
         <div className="relative aspect-video overflow-hidden rounded-t-2xl bg-surface-sunken">

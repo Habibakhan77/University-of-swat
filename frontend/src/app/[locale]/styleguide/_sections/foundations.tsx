@@ -21,9 +21,9 @@ const ramps: { name: string; token: string; role: string; anchor: string; hex: R
   {
     name: "Grey",
     token: "grey",
-    role: "Neutral — white and light grey: backgrounds, text, borders",
+    role: "Brand grey — page (50), alternating sections and card borders (200), text",
     anchor: "50",
-    hex: { "50": "#f6f7f7", "100": "#eef0f0", "200": "#e2e5e5", "300": "#c9cecd", "400": "#9aa1a0", "500": "#6c7473", "600": "#525958", "700": "#3e4443", "800": "#2a2e2e", "900": "#1b1e1e", "950": "#111313" },
+    hex: { "50": "#f4f5f4", "100": "#eceeec", "200": "#e6e8e6", "300": "#c9cecd", "400": "#9aa1a0", "500": "#6c7473", "600": "#525958", "700": "#3e4443", "800": "#2a2e2e", "900": "#1b1e1e", "950": "#111313" },
   },
   {
     name: "Ink",
@@ -44,7 +44,7 @@ const swatchClass: Record<string, Record<(typeof steps)[number], string>> = {
 
 const semantic: { token: string; swatch: string; text: string; use: string }[] = [
   { token: "canvas", swatch: "bg-canvas", text: "text-fg", use: "Page background" },
-  { token: "canvas-subtle", swatch: "bg-canvas-subtle", text: "text-fg", use: "Alternate sections" },
+  { token: "canvas-subtle", swatch: "bg-canvas-subtle", text: "text-fg", use: "Alternating sections" },
   { token: "surface", swatch: "bg-surface", text: "text-fg", use: "Cards, inputs" },
   { token: "surface-raised", swatch: "bg-surface-raised", text: "text-fg", use: "Menus, dialogs" },
   { token: "primary", swatch: "bg-primary", text: "text-primary-fg", use: "Main actions" },
@@ -60,13 +60,13 @@ const semantic: { token: string; swatch: string; text: string; use: string }[] =
 const contrast: { pair: string; light: string; dark: string }[] = [
   { pair: "Body text on canvas", light: "16.5", dark: "16.7" },
   { pair: "Muted text on canvas", light: "6.7", dark: "10.1" },
-  { pair: "Subtle text on canvas-subtle", light: "5.3", dark: "7.0" },
+  { pair: "Subtle text on canvas-subtle", light: "4.9", dark: "7.0" },
   { pair: "Primary button label", light: "14.7", dark: "5.4" },
   { pair: "Accent (maroon) button label", light: "11.6", dark: "6.4" },
-  { pair: "Primary link on canvas-subtle", light: "12.8", dark: "8.0" },
-  { pair: "Maroon eyebrow (accent-text)", light: "10.8", dark: "7.6" },
+  { pair: "Primary link on canvas-subtle", light: "11.9", dark: "8.0" },
+  { pair: "Maroon eyebrow (accent-text)", light: "10.6", dark: "7.6" },
   { pair: "Forest-100 on forest-700", light: "11.6", dark: "11.6" },
-  { pair: "Focus ring vs canvas", light: "9.4", dark: "8.3" },
+  { pair: "Focus ring vs canvas", light: "9.2", dark: "8.3" },
 ];
 
 const typeScale: { token: string; spec: string; sample: string; className: string }[] = [

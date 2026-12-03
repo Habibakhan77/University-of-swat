@@ -47,7 +47,7 @@ export function VcMessage({ vc, locale, labels }: VcMessageProps) {
   return (
     <section aria-labelledby="home-vc">
       <Container size="wide">
-        <div className="relative isolate grid items-center gap-10 overflow-hidden rounded-3xl border border-line/70 bg-surface p-6 shadow-lg sm:p-10 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] md:gap-12 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:gap-16 lg:p-14 dark:border-line">
+        <div className="relative isolate grid items-center gap-10 overflow-hidden rounded-3xl border border-line bg-surface p-6 shadow-lg sm:p-10 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] md:gap-12 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:gap-16 lg:p-14 dark:border-line">
 
           {/* Portrait: green mat with a thin maroon frame. */}
           <Reveal className="relative mx-auto w-full max-w-64 sm:max-w-72 md:max-w-none">

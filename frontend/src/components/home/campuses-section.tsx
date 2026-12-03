@@ -27,7 +27,7 @@ export function CampusesSection({ campuses, locale, labels }: CampusesSectionPro
   const serif = locale === "en" ? displaySerif.className : undefined;
 
   return (
-    <section aria-labelledby="home-campuses">
+    <section aria-labelledby="home-campuses" className="bg-canvas-subtle py-section">
       <Container size="wide" className="flex flex-col gap-10 lg:gap-12">
         <HomeSectionHeader
           id="home-campuses"

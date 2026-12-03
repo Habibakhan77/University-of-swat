@@ -47,10 +47,11 @@ export const HOME_PHOTOS = {
   stats: 'mainGate',
   /** The "I am a…" cards. */
   pathways: {
-    prospective: 'mainCampus', // the Main Campus from above: lawns, academic blocks, hills
-    current: 'libraryHall', // students in the Central Library hall
+    // Four daylight views of the campus, so the cards match (no close-ups of people).
+    prospective: 'mainGate', // the main gate and the campus road
+    current: 'mainCampus', // the Main Campus from above: lawns, academic blocks, hills
     staff: 'campusMountains', // an academic block below the snow peaks
-    visitor: 'bookFair', // the Swat Book Fair, open to the public
+    visitor: 'womenCampusGate', // the Women Campus gate below the hills
   },
 } as const satisfies { applyCard: PhotoKey; admissions: PhotoKey; stats: PhotoKey; pathways: Record<'prospective' | 'current' | 'staff' | 'visitor', PhotoKey> };
 

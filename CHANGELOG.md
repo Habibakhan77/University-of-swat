@@ -1875,3 +1875,7 @@ consistency). Content, data and colours unchanged.
   the real main gate photo ("Photo: University of Swat") with its own text in English and Urdu; admissions and
   research follow. On phones and tablets the photo now sits above the text, so the whole gate and its lettering
   show; very wide screens get a taller hero. `npm run hero-photos` also adds slides missing from Strapi
+- **Grey:** page background `#F4F5F4`; alternating homepage sections and all card borders `#E6E8E6`; the footer's
+  apply card is grey instead of cream. The header keeps its colours
+- **"I am a…" cards:** all four now share one size, padding, icon tile, one-line title, two-line summary, photo crop
+  and button position, with matching daylight campus photos (seed `HOME_PHOTOS`, applied with `npm run home-photos`)

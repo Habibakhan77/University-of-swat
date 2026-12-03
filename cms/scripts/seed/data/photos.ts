@@ -72,6 +72,12 @@ export const PHOTOS = {
     'The University of Swat Women Campus: white and pink buildings behind a stone wall, below pine-covered hills',
     FACEBOOK,
   ),
+  /** The right part of the Women Campus panorama (gate and hills), for tall narrow frames. */
+  womenCampusGate: photo(
+    'women-campus-gate.webp',
+    'The gate and white buildings of the University of Swat Women Campus below green hills',
+    FACEBOOK,
+  ),
   vcPortrait: photo(
     'vc-husnul-amin.jpg',
     'Prof. Dr. Husnul Amin, Vice Chancellor of the University of Swat',

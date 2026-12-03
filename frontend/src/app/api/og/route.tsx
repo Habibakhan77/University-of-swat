@@ -55,11 +55,11 @@ async function homeCard(): Promise<Response> {
             padding: "28px 56px",
             background: "rgba(24, 45, 26, 0.94)",
             borderTop: "6px solid #ab3537",
-            color: "#f6f7f7",
+            color: "#f4f5f4",
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders plain <img>. */}
-          <img src={logo} width={104} height={104} alt="" style={{ borderRadius: 999, background: "#f6f7f7" }} />
+          <img src={logo} width={104} height={104} alt="" style={{ borderRadius: 999, background: "#f4f5f4" }} />
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             <div style={{ fontSize: 50, fontWeight: 700, letterSpacing: -0.5 }}>University of Swat</div>
             <div style={{ fontSize: 26, color: "#d9e9da" }}>Charbagh, Swat · Khyber Pakhtunkhwa · uswat.edu.pk</div>
@@ -91,7 +91,7 @@ export async function GET(request: Request): Promise<Response> {
           justifyContent: "space-between",
           padding: "64px 72px",
           background: "linear-gradient(135deg, #132314 0%, #182d1a 55%, #28492c 100%)",
-          color: "#f6f7f7",
+          color: "#f4f5f4",
           position: "relative",
           fontFamily: "sans-serif",
         }}
@@ -108,7 +108,7 @@ export async function GET(request: Request): Promise<Response> {
         </svg>
         <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders plain <img>. */}
-          <img src={logo} width={120} height={120} alt="" style={{ borderRadius: 999, background: "#f6f7f7" }} />
+          <img src={logo} width={120} height={120} alt="" style={{ borderRadius: 999, background: "#f4f5f4" }} />
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             <div style={{ fontSize: 40, fontWeight: 700, letterSpacing: -0.5 }}>University of Swat</div>
             <div style={{ fontSize: 24, color: "#d9e9da" }}>Charbagh, Swat · Khyber Pakhtunkhwa</div>

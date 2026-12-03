@@ -47,7 +47,7 @@ export default async function AcademicsPage() {
   const locale = await resolveLocale();
   const [index, heroPhoto, t, tCommon] = await Promise.all([
     getAcademicIndex(locale),
-    // Students in the Central Library: the homepage's "current students" pathway photo (editable in Strapi).
+    // The homepage's "current students" pathway photo (editable in Strapi).
     getPathwayPhoto(locale, "current"),
     getTranslations({ locale, namespace: "academics" }),
     getTranslations({ locale, namespace: "common" }),
@@ -131,7 +131,7 @@ export default async function AcademicsPage() {
                 <article
                   aria-labelledby={`faculty-${faculty.slug}`}
                   style={accentStyle(faculty.accent)}
-                  className="grid overflow-hidden rounded-3xl border border-line/70 bg-surface shadow-xs xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]"
+                  className="grid overflow-hidden rounded-3xl border border-line bg-surface shadow-xs xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]"
                 >
                   <div className="relative isolate flex flex-col items-start gap-4 p-6 text-white sm:p-8">
                     <div className="absolute inset-0 -z-10">
@@ -184,7 +184,7 @@ export default async function AcademicsPage() {
                             <li key={d.id}>
                               <Link
                                 href={d.href}
-                                className="group flex h-full min-h-16 items-center justify-between gap-4 rounded-2xl border border-line/70 bg-surface px-4 py-3 transition-colors hover:border-fac/50 hover:bg-fac-soft"
+                                className="group flex h-full min-h-16 items-center justify-between gap-4 rounded-2xl border border-line bg-surface px-4 py-3 transition-colors hover:border-fac/50 hover:bg-fac-soft"
                               >
                                 <span className="flex min-w-0 flex-col gap-0.5">
                                   <span lang={langAttr(d.name, locale)} className="text-body font-semibold text-pretty text-fg group-hover:text-fac">
@@ -211,14 +211,14 @@ export default async function AcademicsPage() {
                           )}
                           <Link
                             href={faculty.href}
-                            className="group inline-flex items-center gap-3 rounded-full border border-line/70 bg-surface py-1.5 ps-5 pe-1.5 text-body font-semibold text-fg transition-colors hover:border-fac/50 hover:bg-fac-soft hover:text-fac"
+                            className="group inline-flex items-center gap-3 rounded-full border border-line bg-surface py-1.5 ps-5 pe-1.5 text-body font-semibold text-fg transition-colors hover:border-fac/50 hover:bg-fac-soft hover:text-fac"
                           >
                             <span lang={nameLang}>{t("visitCentre", { name: visitName })}</span>
                             <RowArrow />
                           </Link>
                         </div>
                         {faculty.image ? (
-                          <figure className="relative aspect-4/3 overflow-hidden rounded-2xl bg-fac-soft shadow-sm ring-1 ring-line/60">
+                          <figure className="relative aspect-4/3 overflow-hidden rounded-2xl bg-fac-soft shadow-sm ring-1 ring-line">
                             <Image src={faculty.image.src} alt={faculty.image.alt} fill sizes="(min-width: 768px) 288px, 100vw" className="object-cover" />
                             {faculty.image.credit ? <ImageCredit credit={faculty.image.credit} className="absolute end-2 bottom-2" /> : null}
                           </figure>

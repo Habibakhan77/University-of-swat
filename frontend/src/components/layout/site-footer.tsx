@@ -96,7 +96,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
           <Container size="wide">
             <section
               aria-labelledby="footer-apply"
-              className="relative flex flex-col gap-5 overflow-hidden rounded-2xl bg-[#fbf9f2] p-6 text-ink-700 shadow-xl shadow-black/20 ring-1 ring-black/5 [--ring:var(--color-forest-700)] sm:p-7 md:flex-row md:items-center md:gap-6 lg:px-9"
+              className="relative flex flex-col gap-5 overflow-hidden rounded-2xl bg-grey-50 p-6 text-ink-700 shadow-xl shadow-black/20 ring-1 ring-black/5 [--ring:var(--color-forest-700)] sm:p-7 md:flex-row md:items-center md:gap-6 lg:px-9"
             >
               <div className="flex items-start gap-4 md:items-center md:gap-6">
                 <span

@@ -7,7 +7,7 @@ export const cardVariants = cva("group/card relative isolate flex flex-col overf
   variants: {
     variant: {
       outline: "border border-line bg-surface",
-      elevated: "border border-line/60 bg-surface-raised shadow-md",
+      elevated: "border border-line bg-surface-raised shadow-md",
       sunken: "bg-surface-sunken",
       ghost: "bg-transparent",
       feature: "bg-forest-800 text-grey-50 dark:bg-forest-900 [--card-muted:var(--color-forest-100)] [--card-subtle:var(--color-forest-200)] [--line:rgb(255_255_255/0.12)]",

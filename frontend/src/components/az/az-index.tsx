@@ -78,7 +78,7 @@ export function AzIndex({ entries, letters }: AzIndexProps) {
                       {letter}
                     </a>
                   ) : (
-                    <span aria-disabled="true" className="inline-flex size-9 items-center justify-center rounded-lg border border-line/60 text-body-sm font-semibold text-fg-subtle/60">
+                    <span aria-disabled="true" className="inline-flex size-9 items-center justify-center rounded-lg border border-line text-body-sm font-semibold text-fg-subtle/60">
                       {letter}
                     </span>
                   )}

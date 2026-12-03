@@ -45,9 +45,9 @@
 
   /* Grey — neutral (the grey of the university flag), from off-white canvas to deep ink. */
   --color-grey-0: #ffffff;
-  --color-grey-50: #f6f7f7;
-  --color-grey-100: #eef0f0;
-  --color-grey-200: #e2e5e5;
+  --color-grey-50: #f4f5f4;
+  --color-grey-100: #eceeec;
+  --color-grey-200: #e6e8e6;
   --color-grey-300: #c9cecd;
   --color-grey-400: #9aa1a0;
   --color-grey-500: #6c7473;
@@ -252,11 +252,12 @@
   --shadow-rgb: 20 34 26;
 
   --canvas: var(--color-grey-50);
-  --canvas-subtle: var(--color-grey-100);
+  /* Alternating sections and card borders share one grey, a step darker than the page. */
+  --canvas-subtle: var(--color-grey-200);
   --surface: var(--color-grey-0);
   --surface-raised: var(--color-grey-0);
   --surface-sunken: var(--color-grey-100);
-  --line: #e1e4e4;
+  --line: var(--color-grey-200);
   --line-strong: var(--color-grey-300);
   --fg: #151918;
   --fg-muted: var(--color-grey-600);
@@ -345,6 +346,12 @@
   --danger-soft-fg: #fdb4ad;
   --info-soft: #102231;
   --info-soft-fg: #a9cbe8;
+}
+
+/* The header keeps its own greys (hover fills, hairlines) on its white bar. */
+:root:not(.dark) header[data-scrolled] {
+  --canvas-subtle: #eef0f0;
+  --line: #e1e4e4;
 }
 
 @layer base {

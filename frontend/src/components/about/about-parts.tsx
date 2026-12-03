@@ -63,7 +63,7 @@ const STICKY_MAX_H = "lg:max-h-[min(100%,calc(100dvh-var(--header-h)-var(--subna
 export function MilestoneTimeline({ title, milestones, lang }: { title: string; milestones: Milestone[]; lang?: string }) {
   return (
     <div className="lg:h-0 lg:min-h-full">
-      <div className={cn("flex flex-col rounded-3xl border border-line/70 bg-surface shadow-sm lg:sticky", STICKY_TOP, STICKY_MAX_H)}>
+      <div className={cn("flex flex-col rounded-3xl border border-line bg-surface shadow-sm lg:sticky", STICKY_TOP, STICKY_MAX_H)}>
         <h3 className="inline-flex items-center gap-3 px-6 pt-6 pb-6 text-overline text-forest-900 uppercase sm:px-7 sm:pt-7 dark:text-grey-100">
           <span aria-hidden className="h-0.5 w-8 rounded-full bg-accent" />
           {title}
@@ -201,7 +201,7 @@ export function CoreValues({ title, values, lang }: { title: string; values: { t
         {values.map((v) => {
           const Icon = iconFor(v.icon);
           return (
-            <li key={v.title} className="flex items-center gap-5 rounded-2xl border border-line/70 bg-surface p-5 shadow-xs">
+            <li key={v.title} className="flex items-center gap-5 rounded-2xl border border-line bg-surface p-5 shadow-xs">
               <span aria-hidden className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-forest-50 text-forest-700 dark:bg-forest-900 dark:text-forest-200">
                 <Icon className="size-8" strokeWidth={1.6} />
               </span>
@@ -236,7 +236,7 @@ export function OfficerCard({ office }: { office: Office }) {
   const locale = useLocale();
   const t = useTranslations("organisation");
   return (
-    <article className="group/officer relative flex h-full flex-col items-center gap-3 rounded-3xl border border-line/70 bg-surface p-6 text-center shadow-xs transition-[border-color,box-shadow] hover:border-accent/70 hover:shadow-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
+    <article className="group/officer relative flex h-full flex-col items-center gap-3 rounded-3xl border border-line bg-surface p-6 text-center shadow-xs transition-[border-color,box-shadow] hover:border-accent/70 hover:shadow-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
       <div className="relative size-24 shrink-0 overflow-hidden rounded-full bg-forest-50 ring-2 ring-accent ring-offset-4 ring-offset-surface dark:bg-forest-900">
         {office.headPhoto ? (
           <Image src={office.headPhoto.src} alt={office.headPhoto.alt || (office.headName?.value ?? "")} fill sizes="96px" className="object-cover object-top" />

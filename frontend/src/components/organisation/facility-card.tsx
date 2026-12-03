@@ -15,7 +15,7 @@ export function FacilityCard({ facility, priority = false }: { facility: Facilit
   const locale = useLocale();
   const t = useTranslations("organisation");
   return (
-    <article className="group/facility relative flex h-full flex-col overflow-hidden rounded-3xl border border-line/70 bg-surface shadow-xs transition-[border-color,box-shadow] hover:border-accent/70 hover:shadow-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
+    <article className="group/facility relative flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-xs transition-[border-color,box-shadow] hover:border-accent/70 hover:shadow-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
       <div className="relative isolate aspect-video overflow-hidden bg-forest-800">
         {facility.image ? (
           <>

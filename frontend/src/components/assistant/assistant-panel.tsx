@@ -629,7 +629,7 @@ function Bubble({ children, className }: { children: ReactNode; className?: stri
   return (
     <div
       className={cn(
-        "max-w-[calc(100%-2.25rem)] min-w-0 rounded-2xl rounded-ss-md [overflow-wrap:anywhere] bg-surface-raised px-3.5 py-2.5 text-body-sm text-fg shadow-sm shadow-forest-950/10 ring-1 ring-line/70",
+        "max-w-[calc(100%-2.25rem)] min-w-0 rounded-2xl rounded-ss-md [overflow-wrap:anywhere] bg-surface-raised px-3.5 py-2.5 text-body-sm text-fg shadow-sm shadow-forest-950/10 ring-1 ring-line",
         className,
       )}
     >

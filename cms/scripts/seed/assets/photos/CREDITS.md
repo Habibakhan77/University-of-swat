@@ -17,6 +17,7 @@ Those posts, and HEC DLSEI 3.0 Cohort 4 (only a flow-chart graphic), get a text-
 | `hero-gate-grey-illustration.webp` | Hero (first slide). A drawn illustration supplied by the team (1756×895, full size), credited **"Illustration"** (never "Photo") with no link | Supplied by the team |
 | `hero-gate-illustration.jpg` | Homepage Admissions banner. A drawn illustration supplied by the team, credited **"Illustration"** (never "Photo") with no link | Supplied by the team |
 | `women-campus.webp` | Women Campus card, About page hero (panorama, uploaded at its own size) | Facebook page |
+| `women-campus-gate.webp` | Homepage "I am a…" visitor card (the right part of `women-campus.webp`) | Facebook page |
 | `faculty-pncs-geology-field-work.webp` | Physical, Numerical and Computational Sciences card and header | `/2022/09/5-days-geological-field-excursion-in-north-pakistan/` |
 | `faculty-bcs-remote-sensing-training.webp` | Biological and Chemical Sciences card and header | `/2026/07/seven-day-training-program-on-climate-resilient-agriculture/` |
 | `faculty-rlhls-law-supreme-court.webp` | Religious, Languages, Humanities and Legal Studies card and header | `/2025/05/8th-semester-department-of-law-and-sharia-…/` |

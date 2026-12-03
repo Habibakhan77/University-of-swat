@@ -83,7 +83,7 @@ export function PartnersSection({ partners, locale, labels }: PartnersSectionPro
               </>
             );
             const card =
-              "flex h-full w-full items-center gap-4 rounded-2xl border border-line/70 bg-surface p-5 shadow-md dark:border-line";
+              "flex h-full w-full items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-md dark:border-line";
             return (
               <li key={partner.name} className={cn("flex", tabletSpan(partners.length, i))}>
                 {partner.href ? (

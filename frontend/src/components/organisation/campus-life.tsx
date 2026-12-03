@@ -26,7 +26,7 @@ export function HeadProfile({ office, title, showOfficeLink = true }: { office: 
   const t = useTranslations("organisation");
   const phone = office.contact?.phone;
   return (
-    <section aria-labelledby="office-head" className="flex flex-col items-center gap-3 rounded-3xl border border-line/70 bg-surface p-6 text-center shadow-xs">
+    <section aria-labelledby="office-head" className="flex flex-col items-center gap-3 rounded-3xl border border-line bg-surface p-6 text-center shadow-xs">
       <h2 id="office-head" className="inline-flex items-center gap-2 text-overline text-maroon-700 uppercase dark:text-forest-100">
         <span aria-hidden className="h-0.5 w-6 rounded-full bg-accent" />
         {title}

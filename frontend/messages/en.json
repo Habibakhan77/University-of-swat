@@ -212,7 +212,7 @@
       "eyebrow": "Find your way",
       "title": "I am a…",
       "prospective": {
-        "title": "Prospective student",
+        "title": "Future student",
         "summary": "Programs, admissions and fees"
       },
       "current": {
@@ -221,11 +221,11 @@
       },
       "staff": {
         "title": "Faculty & staff",
-        "summary": "Office systems, research and forms"
+        "summary": "Research, forms and e‑Office"
       },
       "visitor": {
-        "title": "Visitor",
-        "summary": "About, news and how to reach us"
+        "title": "Campus visitor",
+        "summary": "Campuses, news and contact"
       },
       "links": {
         "admissions": "Admissions hub",
