@@ -223,7 +223,7 @@ export function DesktopNav({ groups, label, overviewLabel, features, promo }: De
       }}
       onFocus={arm}
     >
-      <ul className="flex h-full items-stretch gap-0.5 2xl:gap-1">
+      <ul className="flex h-full items-stretch gap-0 min-[84rem]:gap-0.5 2xl:gap-1">
         {groups.map((group, index) => {
           const isOpen = open === index;
           const isActive = active === index;
@@ -236,7 +236,7 @@ export function DesktopNav({ groups, label, overviewLabel, features, promo }: De
           // The <li> keeps the full bar height, so the hover area for opening a panel is unchanged.
           // Labels never wrap ("News & Events" stays on one line).
           const triggerClass = cn(
-            "inline-flex h-9 items-center gap-1 rounded-full px-2.5 text-body-sm font-semibold whitespace-nowrap text-fg-muted 2xl:px-3",
+            "inline-flex h-9 items-center gap-1 rounded-full px-2 text-body-sm font-semibold whitespace-nowrap text-fg-muted min-[84rem]:px-2.5 2xl:px-3",
             "transition-[background-color,color] duration-150 ease-out hover:bg-primary hover:text-primary-fg",
             "focus-visible:bg-primary focus-visible:text-primary-fg focus-visible:outline-2 focus-visible:outline-offset-2",
             (isOpen || isActive) && "bg-primary text-primary-fg",

@@ -13,14 +13,14 @@ import { PostCover } from "@/components/notices/shared";
 interface NewsSectionProps {
   news: NewsItem[];
   locale: Locale;
-  labels: { eyebrow: string; title: string; all: string; featured: string; readMore: string };
+  labels: { eyebrow: string; title: string; all: string; notices: string; featured: string; readMore: string };
 }
 
 const langOf = (item: NewsItem, locale: Locale) => (item.lang !== locale ? item.lang : undefined);
 
 /** Lift and shadow on hover; the photo zooms a little. Both off for reduced motion. */
 const cardShell =
-  "group/news relative isolate flex overflow-hidden bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(24_45_26/0.18)] ring-1 ring-line transition-[translate,box-shadow] duration-300 ease-out-expo hover:-translate-y-1 hover:shadow-[0_2px_4px_rgb(0_0_0/0.05),0_18px_40px_-16px_rgb(24_45_26/0.3)] focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:shadow-black/40";
+  "group/news relative isolate flex overflow-hidden bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_66_37/0.18)] ring-1 ring-line transition-[translate,box-shadow] duration-300 ease-out-expo hover:-translate-y-1 hover:shadow-[0_2px_4px_rgb(0_0_0/0.05),0_18px_40px_-16px_rgb(0_66_37/0.3)] focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:shadow-black/40";
 const zoom =
   "[&_img]:transition-transform [&_img]:duration-700 [&_img]:ease-out-expo group-hover/news:[&_img]:scale-[1.04] motion-reduce:[&_img]:transition-none motion-reduce:group-hover/news:[&_img]:scale-100";
 /** The title link's hit area covers the whole card (one link per card for keyboard and screen readers). */
@@ -131,7 +131,7 @@ export function NewsSection({ news, locale, labels }: NewsSectionProps) {
   const serif = locale === "en" ? displaySerif.className : undefined;
 
   return (
-    <section aria-labelledby="home-news" className="bg-canvas-subtle py-section">
+    <section aria-labelledby="home-news" className="bg-silver border-y border-line py-section">
       <Container size="wide" className="flex flex-col gap-10 lg:gap-12">
         <div className="relative isolate flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-3">
@@ -146,13 +146,22 @@ export function NewsSection({ news, locale, labels }: NewsSectionProps) {
               {labels.title}
             </h2>
           </div>
-          <Link
-            href="/news"
-            className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border-2 border-accent bg-surface/70 px-6 py-2.5 text-body-sm font-semibold text-forest-800 transition-colors hover:bg-maroon-50 dark:text-forest-100 dark:hover:bg-maroon-950/40"
-          >
-            {labels.all}
-            <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/news?category=announcement"
+              className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border-2 border-accent bg-surface/70 px-6 py-2.5 text-body-sm font-semibold text-forest-800 transition-colors hover:bg-maroon-50 dark:text-forest-100 dark:hover:bg-maroon-950/40"
+            >
+              {labels.notices}
+              <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+            </Link>
+            <Link
+              href="/news"
+              className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border-2 border-accent bg-surface/70 px-6 py-2.5 text-body-sm font-semibold text-forest-800 transition-colors hover:bg-maroon-50 dark:text-forest-100 dark:hover:bg-maroon-950/40"
+            >
+              {labels.all}
+              <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+            </Link>
+          </div>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">

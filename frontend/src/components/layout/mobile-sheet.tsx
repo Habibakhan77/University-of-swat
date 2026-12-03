@@ -1,8 +1,9 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, ChevronDown, KeyRound, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bell, ChevronDown, KeyRound, X } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 import { usePathname } from "@/i18n/navigation";
+import { alertsHref } from "@/lib/alerts-model";
 import { ADMIN_PATH } from "@/lib/cms-admin";
 import { cn } from "@/lib/cn";
 import { iconFor } from "@/lib/icons";
@@ -22,6 +23,7 @@ export interface MobileMenuLabels {
   apply: string;
   quickLinks: string;
   preferences: string;
+  getAlerts: string;
   adminLogin: string;
   /** Screen-reader note for links that open a new tab, e.g. "(opens in a new tab)". */
   newTab: string;
@@ -195,6 +197,16 @@ export default function MobileSheet({ groups, services, apply, brand, labels, op
               )}
             </ul>
           </nav>
+
+          <SmartLink
+            href={alertsHref}
+            external={false}
+            onNavigate={hide}
+            className="mt-4 flex min-h-12 items-center gap-3 rounded-xl border border-line bg-accent-soft px-3 py-2.5 text-body font-semibold text-accent-soft-fg"
+          >
+            <Bell aria-hidden className="size-5 shrink-0" />
+            {labels.getAlerts}
+          </SmartLink>
 
           {services.length ? (
             <section aria-labelledby={`${titleId}-services`} className="mt-8">

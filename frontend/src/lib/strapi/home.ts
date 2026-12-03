@@ -471,22 +471,6 @@ async function loadNews(locale: Locale): Promise<Loaded<NewsItem[]>> {
   });
 }
 
-async function loadTicker(locale: Locale): Promise<Loaded<Notice[]>> {
-  "use cache";
-  cacheTag("posts", `posts:${locale}`);
-  cacheLife("max");
-
-  return guarded(`notices ticker (${locale})`, async () => {
-    const query = { "sort[0]": "date:desc", ...postFields };
-    let posts = await localizedList<StrapiPost>("/posts", { ...query, "filters[showInTicker][$eq]": true }, locale, 8);
-    // Nothing flagged for the ticker: show the latest announcements instead of an empty bar.
-    if (!posts.length) {
-      posts = await localizedList<StrapiPost>("/posts", { ...query, "filters[category][$eq]": "announcement" }, locale, 5);
-    }
-    return posts.map((p) => toNotice(p, locale));
-  });
-}
-
 /**
  * Upcoming events (soonest first), topped up with the most recent past ones so the section is never
  * empty. "Now" is read inside the cache, so it is the time the section was last rendered (at most an
@@ -498,7 +482,7 @@ async function loadEventsAndNotices(locale: Locale): Promise<Loaded<EventsAndNot
   cacheLife("hours");
 
   return guarded(`events (${locale})`, async () => {
-    const [events, announcements] = await Promise.all([
+    const [events, flagged, latest] = await Promise.all([
       localizedList<StrapiPost>(
         "/posts",
         {
@@ -511,13 +495,22 @@ async function loadEventsAndNotices(locale: Locale): Promise<Loaded<EventsAndNot
         locale,
         12,
       ),
+      // Notices an editor highlighted ("Show in ticker" in Strapi) come first, then the latest announcements.
+      localizedList<StrapiPost>(
+        "/posts",
+        { "filters[category][$eq]": "announcement", "filters[showInTicker][$eq]": true, "sort[0]": "date:desc", ...postFields },
+        locale,
+        2,
+      ),
       localizedList<StrapiPost>(
         "/posts",
         { "filters[category][$eq]": "announcement", "sort[0]": "date:desc", ...postFields },
         locale,
-        4,
+        5,
       ),
     ]);
+    const highlighted = new Set(flagged.map((p) => p.documentId));
+    const announcements = [...flagged, ...latest.filter((p) => !highlighted.has(p.documentId))].slice(0, 5);
 
     const now = Date.now();
     const fmt = formatters(locale);
@@ -633,18 +626,17 @@ async function loadCampuses(locale: Locale): Promise<Loaded<CampusCard[]>> {
 /* ---------- Public API ---------- */
 
 export async function getHomepageData(locale: Locale) {
-  const [home, slides, stats, news, ticker, eventsAndNotices, vc, faculties, campuses] = await Promise.all([
+  const [home, slides, stats, news, eventsAndNotices, vc, faculties, campuses] = await Promise.all([
     safely("homepage", null, () => loadHome(locale)),
     safely("hero slides", [], () => loadHeroSlides(locale)),
     safely("stats", [], () => loadStats(locale)),
     safely("news", [], () => loadNews(locale)),
-    safely("notices ticker", [], () => loadTicker(locale)),
     safely("events", { events: [], announcements: [] }, () => loadEventsAndNotices(locale)),
     getVcMessage(locale),
     safely("faculties", [], () => loadFaculties(locale)),
     safely("campuses", [], () => loadCampuses(locale)),
   ]);
-  return { home, slides, stats, news, ticker, ...eventsAndNotices, vc, faculties, campuses };
+  return { home, slides, stats, news, ...eventsAndNotices, vc, faculties, campuses };
 }
 
 export type HomepageData = Awaited<ReturnType<typeof getHomepageData>>;

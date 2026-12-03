@@ -19,7 +19,7 @@ import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import type { SiteChrome } from "@/lib/strapi/site";
+import type { NavLink, SiteChrome } from "@/lib/strapi/site";
 import { displaySerif } from "@/lib/hero-font";
 import { ValleySilhouette } from "@/components/brand/motifs";
 import {
@@ -29,6 +29,7 @@ import {
 } from "@/components/brand/social-icons";
 import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { azHref, sitemapHref } from "@/lib/sitemap-model";
 import { alertsHref } from "@/lib/alerts-model";
 import { cn } from "@/lib/cn";
 import { ADMIN_PATH } from "@/lib/cms-admin";
@@ -51,6 +52,13 @@ const FALLBACK_LOGO = {
  * services column always gets the monitor. A column added in Strapi beyond these reuses the last one.
  */
 const COLUMN_ICONS: LucideIcon[] = [GraduationCap, Landmark, Layers];
+
+/** Adds the Sitemap link right after the A–Z index, unless an editor already lists it in Strapi. */
+function withSitemap(links: NavLink[], label: string): NavLink[] {
+  const at = links.findIndex((link) => link.href === azHref);
+  if (at === -1 || links.some((link) => link.href === sitemapHref)) return links;
+  return links.toSpliced(at + 1, 0, { label, href: sitemapHref, description: null, icon: null, external: false });
+}
 
 /** Round, brand-coloured social buttons; every glyph is white on its brand colour (≥ 4:1). */
 const SOCIAL_BG: Record<SocialPlatform, string> = {
@@ -94,7 +102,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
     <footer className="relative isolate mt-auto text-forest-50">
       {/* The apply card sits half on the page, half on the footer (no negative margins, so nothing shifts). */}
       {cta ? (
-        <div className="bg-linear-to-b from-transparent from-50% to-forest-900 to-50% pt-10 sm:pt-14">
+        <div className="bg-[linear-gradient(to_bottom,transparent_calc(50%-2px),var(--color-grey-300)_calc(50%-2px)_50%,var(--color-forest-800)_50%)] pt-10 sm:pt-14">
           <Container size="wide">
             <section
               aria-labelledby="footer-apply"
@@ -150,7 +158,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
         </div>
       ) : null}
 
-      <div className="bg-forest-900 [--ring:var(--color-forest-200)]">
+      <div className={cn("bg-forest-800 [--ring:var(--color-forest-200)]", !cta && "border-t-2 border-grey-300")}>
         <div className="relative isolate overflow-hidden">
           <ValleySilhouette className="absolute inset-x-0 bottom-0 -z-10 h-24 text-forest-200 opacity-80 sm:h-28 lg:h-32" />
 
@@ -297,7 +305,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
                   title={column.title}
                   icon={COLUMN_ICONS[Math.min(i, COLUMN_ICONS.length - 1)]}
                 >
-                  {column.links.map((link) => (
+                  {withSitemap(column.links, t("sitemap")).map((link) => (
                     <li key={`${link.label}-${link.href}`}>
                       <SmartLink
                         href={link.href}

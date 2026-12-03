@@ -42,7 +42,8 @@
     "promoEyebrow": "Admissions",
     "promoTitle": "Begin your journey in the valley",
     "promoText": "Programs, eligibility, fees and merit lists — all in one place.",
-    "latestNews": "Latest news"
+    "latestNews": "Latest news",
+    "getAlerts": "Get alerts"
   },
   "language": {
     "label": "Language",
@@ -127,7 +128,8 @@
     "backToTop": "Back to top",
     "footerNavigation": "Footer",
     "adminLogin": "Admin login",
-    "getAlerts": "Get alerts"
+    "getAlerts": "Get alerts",
+    "sitemap": "Sitemap"
   },
   "notFound": {
     "eyebrow": "Error 404",
@@ -173,8 +175,6 @@
     "play": "Play slideshow",
     "goToSlide": "Show slide {number}",
     "notices": "Notices",
-    "pauseTicker": "Pause notices",
-    "playTicker": "Play notices",
     "allNotices": "All notices",
     "loadingNews": "Loading news…",
     "loadingEvents": "Loading events…",
@@ -1150,5 +1150,15 @@
       "doneTitle": "You are unsubscribed",
       "doneText": "Your details are deleted. You will get no more alerts."
     }
+  },
+  "sitemap": {
+    "title": "Sitemap",
+    "eyebrow": "All pages",
+    "intro": "Every main page of the website, grouped as in the menu.",
+    "more": "More pages",
+    "services": "Online services",
+    "offices": "Offices and directorates",
+    "facilities": "Campus facilities",
+    "loadFailed": "The sitemap could not be loaded. Please try again in a minute."
   }
 }

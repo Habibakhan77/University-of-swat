@@ -1891,3 +1891,13 @@ consistency). Content, data and colours unchanged.
 - **Alerts on the homepage:** a "Get alerts" pill at the start of the notices bar (in place of the "Notices" label) and a short strip under the latest news
 - **Strapi sign-in page:** split screen with the real main gate photo and the staff form (`cms/src/admin/login/`, no patch to
   Strapi); form only under 900px; light and dark
+
+### HOD feedback
+
+- **Colours:** silver page, panels and borders, shaded British Racing Green and Antique Ruby tokens (`globals.css`
+  `@theme`); "I am a…" on a deep green gradient, statistics on a white card, alerts strip on a maroon tint; deep green
+  footer with a silver top line
+- **No moving text:** the scrolling notices bar is gone; "Get alerts" is a bell in the header and in the mobile menu;
+  notices highlighted in Strapi ("Show in ticker") lead the Announcements card, and the news section links to all notices
+- **Sitemap:** `/sitemap` and `/ur/sitemap`, built from the Strapi menu, faculties, departments, offices and facilities;
+  linked in the footer beside the A–Z index and listed in `/sitemap.xml`

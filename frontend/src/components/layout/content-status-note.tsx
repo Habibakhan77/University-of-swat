@@ -9,7 +9,7 @@ interface Props {
   locale: Locale;
   /**
    * Whether the page's main data loads (e.g. `() => officesLoaded(locale)`). Optional sections (the
-   * ticker, a "latest post" teaser, a sidebar list) never decide this: when they fail they just hide.
+   * notices card, a "latest post" teaser, a sidebar list) never decide this: when they fail they just hide.
    */
   loaded: () => Promise<boolean>;
 }

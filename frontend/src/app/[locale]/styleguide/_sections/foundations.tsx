@@ -7,23 +7,23 @@ const ramps: { name: string; token: string; role: string; anchor: string; hex: R
   {
     name: "Forest",
     token: "forest",
-    role: "Primary — the logo green (700, #182d1a): actions, links, headers",
+    role: "Primary — British Racing Green (700, #004225): actions, links, headers",
     anchor: "700",
-    hex: { "50": "#eef6ee", "100": "#d9e9da", "200": "#b5d3b8", "300": "#86b68b", "400": "#5a9660", "500": "#447549", "600": "#28492c", "700": "#182d1a", "800": "#132314", "900": "#0d190e", "950": "#091109" },
+    hex: { "50": "#e6efea", "100": "#cfe1d7", "200": "#a9cbb8", "300": "#78ad90", "400": "#478a67", "500": "#247a51", "600": "#0b5a35", "700": "#004225", "800": "#003820", "900": "#002d19", "950": "#001f11" },
   },
   {
     name: "Maroon",
     token: "maroon",
-    role: "Accent — logo maroon (700, #6d1a1c): eyebrows, highlights, the strongest call-to-action",
+    role: "Accent — Antique Ruby (700, #841b2d): eyebrows, highlights, the strongest call-to-action",
     anchor: "700",
-    hex: { "50": "#fcf1f2", "100": "#f8e0e1", "200": "#efbdbe", "300": "#df8c8d", "400": "#c85a5c", "500": "#ab3537", "600": "#822425", "700": "#6d1a1c", "800": "#511314", "900": "#3d0e0f", "950": "#250808" },
+    hex: { "50": "#f4e8ea", "100": "#ecd3d7", "200": "#e3b8bf", "300": "#df929d", "400": "#c86575", "500": "#ae3a4e", "600": "#9a2439", "700": "#841b2d", "800": "#681423", "900": "#4c0f1a", "950": "#2e0910" },
   },
   {
     name: "Grey",
     token: "grey",
-    role: "Brand grey — page (50), alternating sections and card borders (200), text",
+    role: "Silver — page (50), section panels (200), borders (300), text",
     anchor: "50",
-    hex: { "50": "#f4f5f4", "100": "#eceeec", "200": "#e6e8e6", "300": "#c9cecd", "400": "#9aa1a0", "500": "#6c7473", "600": "#525958", "700": "#3e4443", "800": "#2a2e2e", "900": "#1b1e1e", "950": "#111313" },
+    hex: { "50": "#eef0ef", "100": "#e8ebea", "200": "#e3e6e5", "300": "#c9cdcc", "400": "#9aa1a0", "500": "#6c7473", "600": "#525958", "700": "#3e4443", "800": "#2a2e2e", "900": "#1b1e1e", "950": "#111313" },
   },
   {
     name: "Ink",
@@ -113,7 +113,7 @@ export function ColourSection() {
       id="colour"
       index="01"
       title="Colour"
-      description="Four ramps: forest green (primary) and maroon (accent) from the university logo, the neutral grey of the university flag, and a green-tinted ink for dark mode. There is no gold or yellow. Components never use raw ramps; they use semantic tokens that switch in dark mode."
+      description="Four ramps: shaded green (primary), shaded maroon (accent), silver and a green-tinted ink for dark mode. There is no gold or yellow. Components never use raw ramps; they use semantic tokens that switch in dark mode."
     >
       <Specimen title="Brand ramps" note="Ringed swatch = the crest colour" surface="none">
         <div className="flex flex-col gap-6">

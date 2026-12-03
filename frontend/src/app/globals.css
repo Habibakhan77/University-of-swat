@@ -3,8 +3,8 @@
 /*
  * University of Swat design tokens.
  *
- * Layer 1 — brand ramps (@theme): forest green (primary) and maroon (accent) from the university crest, and a
- *           neutral grey from the university flag. There is deliberately no gold or yellow.
+ * Layer 1 — brand ramps (@theme): shades of British Racing Green (primary) and Antique Ruby maroon (accent),
+ *           and a silver neutral. There is deliberately no gold or yellow.
  *           The default Tailwind palette is removed so only brand colours can be used.
  * Layer 2 — semantic tokens (:root / .dark): what components actually use (canvas, surface, fg, primary…).
  *           Dark mode only swaps layer 2.
@@ -17,38 +17,38 @@
   --color-white: #ffffff;
   --color-black: #000000;
 
-  /* Forest green — primary. 700 is the crest's own green, sampled from the logo file (its most common pixel). */
-  --color-forest-50: #eef6ee;
-  --color-forest-100: #d9e9da;
-  --color-forest-200: #b5d3b8;
-  --color-forest-300: #86b68b;
-  --color-forest-400: #5a9660;
-  --color-forest-500: #447549;
-  --color-forest-600: #28492c;
-  --color-forest-700: #182d1a;
-  --color-forest-800: #132314;
-  --color-forest-900: #0d190e;
-  --color-forest-950: #091109;
+  /* Shaded green — primary. 700 is British Racing Green; 600 is its lighter shade, 50 its soft tint. */
+  --color-forest-50: #e6efea;
+  --color-forest-100: #cfe1d7;
+  --color-forest-200: #a9cbb8;
+  --color-forest-300: #78ad90;
+  --color-forest-400: #478a67;
+  --color-forest-500: #247a51;
+  --color-forest-600: #0b5a35;
+  --color-forest-700: #004225;
+  --color-forest-800: #003820;
+  --color-forest-900: #002d19;
+  --color-forest-950: #001f11;
 
-  /* Maroon — accent (and secondary). 700 is the crest's own maroon, sampled from the logo file. */
-  --color-maroon-50: #fcf1f2;
-  --color-maroon-100: #f8e0e1;
-  --color-maroon-200: #efbdbe;
-  --color-maroon-300: #df8c8d;
-  --color-maroon-400: #c85a5c;
-  --color-maroon-500: #ab3537;
-  --color-maroon-600: #822425;
-  --color-maroon-700: #6d1a1c;
-  --color-maroon-800: #511314;
-  --color-maroon-900: #3d0e0f;
-  --color-maroon-950: #250808;
+  /* Shaded maroon — accent (and secondary). 700 is Antique Ruby, 50 its soft tint. */
+  --color-maroon-50: #f4e8ea;
+  --color-maroon-100: #ecd3d7;
+  --color-maroon-200: #e3b8bf;
+  --color-maroon-300: #df929d;
+  --color-maroon-400: #c86575;
+  --color-maroon-500: #ae3a4e;
+  --color-maroon-600: #9a2439;
+  --color-maroon-700: #841b2d;
+  --color-maroon-800: #681423;
+  --color-maroon-900: #4c0f1a;
+  --color-maroon-950: #2e0910;
 
-  /* Grey — neutral (the grey of the university flag), from off-white canvas to deep ink. */
+  /* Silver — neutral: page (50), section panels (200), borders and dividers (300), text (500 and up). */
   --color-grey-0: #ffffff;
-  --color-grey-50: #f4f5f4;
-  --color-grey-100: #eceeec;
-  --color-grey-200: #e6e8e6;
-  --color-grey-300: #c9cecd;
+  --color-grey-50: #eef0ef;
+  --color-grey-100: #e8ebea;
+  --color-grey-200: #e3e6e5;
+  --color-grey-300: #c9cdcc;
   --color-grey-400: #9aa1a0;
   --color-grey-500: #6c7473;
   --color-grey-600: #525958;
@@ -172,15 +172,6 @@
     from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: none; }
   }
-  /* Notices ticker: the track holds two identical halves, so moving it by half loops seamlessly. */
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
-  @keyframes marquee-rtl {
-    from { transform: translateX(0); }
-    to { transform: translateX(50%); }
-  }
   /* Hero: a very slow settle on the active slide image. */
   /* Transform rather than width, so the progress bar never triggers layout. */
   @keyframes hero-progress {
@@ -249,16 +240,21 @@
 
 :root {
   color-scheme: light;
-  --shadow-rgb: 20 34 26;
+  --shadow-rgb: 0 38 22;
+
+  --silver-from: #f3f4f4;
+  --silver-to: #e6e8e7;
+  --green-from: var(--color-forest-700);
+  --green-to: var(--color-forest-600);
 
   --canvas: var(--color-grey-50);
-  /* Alternating sections and card borders share one grey, a step darker than the page. */
+  /* Section panels are a step darker than the silver page; borders a step darker again. */
   --canvas-subtle: var(--color-grey-200);
   --surface: var(--color-grey-0);
   --surface-raised: var(--color-grey-0);
   --surface-sunken: var(--color-grey-100);
-  --line: var(--color-grey-200);
-  --line-strong: var(--color-grey-300);
+  --line: var(--color-grey-300);
+  --line-strong: #adb3b1;
   --fg: #151918;
   --fg-muted: var(--color-grey-600);
   --fg-subtle: #5c6463;
@@ -301,6 +297,10 @@
   color-scheme: dark;
   --shadow-rgb: 0 0 0;
 
+  --silver-from: #131a17;
+  --silver-to: #0d120f;
+  --green-from: var(--color-forest-900);
+  --green-to: #07482a;
   --canvas: var(--color-ink-950);
   --canvas-subtle: #0f1512;
   --surface: var(--color-ink-900);
@@ -316,10 +316,10 @@
 
   /* A lighter step of the logo green, so filled buttons stand out on dark surfaces (3.3:1); white label 5.4:1. */
   --primary: var(--color-forest-500);
-  --primary-hover: #3a653f;
+  --primary-hover: var(--color-forest-600);
   --primary-fg: #ffffff;
   --primary-text: var(--color-forest-300);
-  --primary-soft: #11291d;
+  --primary-soft: #0c2b1c;
   --primary-soft-fg: var(--color-forest-200);
 
   --secondary: var(--color-maroon-300);
@@ -337,7 +337,7 @@
   --accent-soft: #2e1218;
   --accent-soft-fg: var(--color-maroon-200);
 
-  --success-soft: #11291d;
+  --success-soft: #0c2b1c;
   --success-soft-fg: var(--color-forest-200);
   --warning-soft: #1d2221;
   --warning-soft-fg: var(--color-ink-100);
@@ -350,8 +350,8 @@
 
 /* The header keeps its own greys (hover fills, hairlines) on its white bar. */
 :root:not(.dark) header[data-scrolled] {
-  --canvas-subtle: #eef0f0;
-  --line: #e1e4e4;
+  --canvas-subtle: var(--color-grey-50);
+  --line: var(--color-grey-300);
 }
 
 @layer base {
@@ -480,7 +480,7 @@
 
   dialog.sheet::backdrop,
   dialog.command::backdrop {
-    background: rgb(9 17 9 / 0.45);
+    background: rgb(0 31 17 / 0.45);
     backdrop-filter: blur(4px);
     opacity: 0;
     transition:
@@ -594,13 +594,13 @@
    * (scripted check of the brightest pixels behind each line); the rest of the photo stays bright.
    */
   .hero-scrim {
-    background: linear-gradient(to top, var(--color-forest-950) 0%, rgb(9 17 9 / 0) 14%);
+    background: linear-gradient(to top, var(--color-forest-950) 0%, rgb(0 31 17 / 0) 14%);
   }
   @media (width >= 80rem) {
     .hero-scrim {
       --hero-scrim-dir: to right;
       /* A light wash on the far reading edge only: 0.45, gone by 45%. */
-      background: linear-gradient(var(--hero-scrim-dir), rgb(13 26 14 / 0.45) 0%, rgb(13 26 14 / 0.22) 25%, rgb(13 26 14 / 0) 45%);
+      background: linear-gradient(var(--hero-scrim-dir), rgb(0 45 25 / 0.45) 0%, rgb(0 45 25 / 0.22) 25%, rgb(0 45 25 / 0) 45%);
     }
     [dir="rtl"] .hero-scrim {
       --hero-scrim-dir: to left;
@@ -615,7 +615,7 @@
       inset: -2.5rem -3.5rem;
       z-index: -1;
       border-radius: 4rem;
-      background: rgb(13 26 14 / var(--hero-shade, 0.6));
+      background: rgb(0 45 25 / var(--hero-shade, 0.6));
       filter: blur(40px);
       pointer-events: none;
     }
@@ -728,6 +728,14 @@
 @counter-style stat-pad3 {
   system: extends decimal;
   pad: 3 "0";
+}
+
+/* Large sections: a quiet silver gradient, and the deep green one (white text on it: at least 8:1). */
+@utility bg-silver {
+  background: linear-gradient(180deg, var(--silver-from), var(--silver-to));
+}
+@utility bg-green-deep {
+  background: linear-gradient(135deg, var(--green-from), var(--green-to));
 }
 
 @utility tabular {

@@ -3,7 +3,7 @@ import type { Locale } from "@/i18n/routing";
 import { getSearchIndex } from "@/lib/search/index";
 import type { SearchType } from "@/lib/search/model";
 
-export const azHref = "/a-z";
+export { azHref } from "@/lib/sitemap-model";
 
 /** What the A–Z lists: the site's pages and services, faculties, departments, programs and offices. */
 const AZ_TYPES = ["page", "faculty", "department", "program", "office"] as const satisfies readonly SearchType[];

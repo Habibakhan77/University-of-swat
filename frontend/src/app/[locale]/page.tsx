@@ -18,7 +18,6 @@ import { EventsSection } from "@/components/home/events-section";
 import { FacultiesGrid } from "@/components/home/faculties-grid";
 import { HeroSlider } from "@/components/home/hero-slider";
 import { NewsSection } from "@/components/home/news-section";
-import { NoticeTicker } from "@/components/home/notice-ticker";
 import { PartnersSection } from "@/components/home/partners-section";
 import { ProgramQuickFinder, type QuickFinderFaculty, type QuickFinderProgram } from "@/components/home/program-quick-finder";
 import { QuickActions } from "@/components/home/quick-actions";
@@ -102,7 +101,7 @@ export default async function HomePage() {
     getTranslations({ locale, namespace: "home.pathways" }),
     getTranslations({ locale, namespace: "academics" }),
   ]);
-  const { home, slides, stats, news, ticker, events, announcements, vc, faculties, campuses } = data;
+  const { home, slides, stats, news, events, announcements, vc, faculties, campuses } = data;
   // "Find your program": every program and faculty from Strapi, names in the page language where written.
   const finderFaculties: QuickFinderFaculty[] = academics.faculties
     .filter((f) => academics.programs.some((p) => p.facultySlug === f.slug))
@@ -135,12 +134,6 @@ export default async function HomePage() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
       ) : null}
-
-      <NoticeTicker
-        notices={ticker}
-        locale={locale}
-        labels={{ title: t("notices"), pause: t("pauseTicker"), play: t("playTicker"), all: t("allNotices"), alerts: t("alerts.button") }}
-      />
 
       {slides.length ? (
         <HeroSlider
@@ -230,22 +223,13 @@ export default async function HomePage() {
             eyebrow: t("newsEyebrow"),
             title: home?.headings.news ?? t("newsEyebrow"),
             all: t("allNews"),
+            notices: t("allNotices"),
             featured: t("featured"),
             readMore: t("readMore"),
           }}
         />
 
         <AlertsStrip labels={{ text: t("alerts.text"), button: t("alerts.button") }} />
-
-        {home?.banner ? (
-          <AdmissionsBand
-            banner={home.banner}
-            links={home.admissionsLinks}
-            image={home.admissionsImage}
-            locale={locale}
-            labels={{ eyebrow: t("admissionsEyebrow"), applyBy: t.raw("applyBy") as string }}
-          />
-        ) : null}
 
         <EventsSection
           events={events}
@@ -261,6 +245,16 @@ export default async function HomePage() {
             allAnnouncements: t("allAnnouncements"),
           }}
         />
+
+        {home?.banner ? (
+          <AdmissionsBand
+            banner={home.banner}
+            links={home.admissionsLinks}
+            image={home.admissionsImage}
+            locale={locale}
+            labels={{ eyebrow: t("admissionsEyebrow"), applyBy: t.raw("applyBy") as string }}
+          />
+        ) : null}
 
         <FacultiesGrid
           faculties={faculties}

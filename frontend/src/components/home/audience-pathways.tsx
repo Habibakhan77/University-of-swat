@@ -47,15 +47,15 @@ export function AudiencePathways({ pathways, labels, photos }: AudiencePathwaysP
   if (!shown.length) return null;
 
   return (
-    <section aria-labelledby="home-pathways" className="mt-section bg-canvas-subtle py-section">
+    <section aria-labelledby="home-pathways" className="mt-section bg-green-deep py-section [--ring:var(--color-forest-100)]">
       <Container size="wide" className="flex flex-col gap-6">
         <div className="relative flex items-end justify-between gap-6">
           <div className="flex flex-col gap-2">
-            <p className="inline-flex items-center gap-3 text-overline tracking-[0.18em] text-accent-text uppercase">
-              <span aria-hidden className="h-0.5 w-9 rounded-full bg-accent" />
+            <p className="inline-flex items-center gap-3 text-overline tracking-[0.18em] text-forest-100 uppercase">
+              <span aria-hidden className="h-0.5 w-9 rounded-full bg-current" />
               {labels.eyebrow}
             </p>
-            <h2 id="home-pathways" className="text-display-lg text-fg">
+            <h2 id="home-pathways" className="text-display-lg text-white">
               {labels.title}
             </h2>
           </div>
@@ -69,7 +69,7 @@ export function AudiencePathways({ pathways, labels, photos }: AudiencePathwaysP
                 <details
                   name="home-pathways"
                   className={cn(
-                    "group/path overflow-hidden rounded-2xl border border-line bg-surface shadow-md shadow-ink-950/5 transition-[border-color,box-shadow,translate] duration-300 ease-out-expo",
+                    "group/path overflow-hidden rounded-2xl border border-line bg-surface [--ring:var(--color-forest-600)] shadow-md dark:[--ring:var(--color-forest-300)] shadow-ink-950/5 transition-[border-color,box-shadow,translate] duration-300 ease-out-expo",
                     "hover:-translate-y-1 hover:border-line-strong hover:shadow-lg motion-reduce:hover:translate-y-0",
                     "open:translate-y-0 open:border-primary-text/35 open:shadow-lg",
                   )}

@@ -1,6 +1,8 @@
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Bell } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { localeNames, routing, type Locale } from "@/i18n/routing";
+import { alertsHref } from "@/lib/alerts-model";
 import { cn } from "@/lib/cn";
 import { iconFor } from "@/lib/icons";
 import { getLatestPost } from "@/lib/strapi/posts";
@@ -108,13 +110,13 @@ export async function SiteHeader({ locale, chrome }: SiteHeaderProps) {
             "absolute inset-0 -z-10 border-b border-line bg-surface",
             "transition-[border-color,box-shadow] duration-300 ease-out",
             "group-data-[scrolled=true]/header:border-transparent",
-            "group-data-[scrolled=true]/header:shadow-[0_6px_24px_-12px_rgb(20_30_25/0.35)] dark:group-data-[scrolled=true]/header:shadow-[0_6px_24px_-10px_rgb(0_0_0/0.8)]",
+            "group-data-[scrolled=true]/header:shadow-[0_6px_24px_-12px_rgb(0_38_22/0.35)] dark:group-data-[scrolled=true]/header:shadow-[0_6px_24px_-10px_rgb(0_0_0/0.8)]",
           )}
         />
         {/* Shrinks once stuck (height follows --header-h, see globals.css). */}
         <Container
           size="wide"
-          className="flex h-(--header-h) items-center gap-3 transition-[height] duration-300 ease-out-expo xl:gap-5"
+          className="flex h-(--header-h) items-center gap-3 transition-[height] duration-300 ease-out-expo xl:gap-3 2xl:gap-5"
         >
           <Brand siteName={siteName} logo={chrome?.logo ?? null} homeLabel={homeLabel} compact className="me-auto xl:me-0 xl:shrink-0" />
 
@@ -139,9 +141,18 @@ export async function SiteHeader({ locale, chrome }: SiteHeaderProps) {
             />
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 xl:gap-1.5 2xl:gap-2">
             <div className="contents xl:group-data-[scrolled=true]/header:hidden">
               <SearchCommand groups={groups} labels={searchLabels} />
+              {/* Very narrow phones have no room for it; the menu has the same link. */}
+              <Link
+                href={alertsHref}
+                aria-label={t("getAlerts")}
+                title={t("getAlerts")}
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-transparent text-fg transition-[border-color,background-color,color] duration-150 ease-out hover:bg-canvas-subtle max-[22.4375rem]:hidden max-sm:w-9 xl:size-10 xl:rounded-full xl:border-line xl:hover:border-primary/40 xl:hover:bg-primary/8 xl:hover:text-primary-text"
+              >
+                <Bell aria-hidden className="size-5" />
+              </Link>
             </div>
             {apply ? (
               <SmartLink
@@ -150,9 +161,9 @@ export async function SiteHeader({ locale, chrome }: SiteHeaderProps) {
                 className={cn(
                   buttonVariants({ variant: "primary", size: "md" }),
                   // Visible at every width, compact on phones: the admissions path is never hidden in a menu.
-                  "group/button inset-ring-0 h-9 gap-1.5 px-3 max-sm:rounded-md sm:h-10 sm:gap-2 sm:px-4.5 group-data-[scrolled=true]/header:h-9",
+                  "group/button inset-ring-0 h-9 gap-1.5 px-3 max-sm:rounded-md sm:h-10 sm:gap-2 sm:px-4.5 xl:px-4 2xl:px-4.5 group-data-[scrolled=true]/header:h-9",
                   // A soft green shadow that deepens as the button lifts a pixel on hover (no lift with reduced motion).
-                  "shadow-[0_2px_8px_-2px_rgb(24_45_26/0.35)] duration-150 hover:-translate-y-px hover:shadow-[0_6px_16px_-4px_rgb(24_45_26/0.45)] motion-reduce:hover:translate-y-0",
+                  "shadow-[0_2px_8px_-2px_rgb(0_66_37/0.35)] duration-150 hover:-translate-y-px hover:shadow-[0_6px_16px_-4px_rgb(0_66_37/0.45)] motion-reduce:hover:translate-y-0",
                 )}
               >
                 {t("apply")}
@@ -175,6 +186,7 @@ export async function SiteHeader({ locale, chrome }: SiteHeaderProps) {
                 apply: t("applyNow"),
                 quickLinks: t("quickLinks"),
                 preferences: t("preferences"),
+                getAlerts: t("getAlerts"),
                 adminLogin: t("adminLogin"),
                 newTab: tCommon("opensInNewTab"),
                 homeLink: homeLabel,
