@@ -1889,3 +1889,5 @@ consistency). Content, data and colours unchanged.
   Department Editors can only send their department's alerts. The admin roles are reset to their defaults once
   (roles version 4) so editors get the new field
 - **Alerts on the homepage:** a "Get alerts" pill at the start of the notices bar (in place of the "Notices" label) and a short strip under the latest news
+- **Strapi sign-in page:** split screen with the real main gate photo and the staff form (`cms/src/admin/login/`, no patch to
+  Strapi); form only under 900px; light and dark

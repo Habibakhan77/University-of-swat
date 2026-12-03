@@ -1,6 +1,7 @@
 import type { StrapiApp } from '@strapi/strapi/admin';
 import { Bell, ChartPie, File, User } from '@strapi/icons';
 import crest from './extensions/uswat-logo.png';
+import { brandLoginPage } from './login/login';
 
 /** Shown in the browser tab; Strapi's own pages set "<page> | Strapi", rewritten in bootstrap(). */
 const ADMIN_TITLE = 'University of Swat — Admin';
@@ -75,7 +76,7 @@ const theme = {
 /** English wording that names the university instead of Strapi (login page, menu, homepage). */
 const en = {
   'Auth.form.welcome.title': 'Welcome to the University of Swat',
-  'Auth.form.welcome.subtitle': 'Staff sign-in to manage the university website',
+  'Auth.form.welcome.subtitle': 'Manage the University of Swat website',
   'Auth.form.register.subtitle':
     'Your details are only used to sign in to the University of Swat website admin.',
   'app.components.LeftMenu.navbrand.title': 'University of Swat',
@@ -222,6 +223,7 @@ export default {
   bootstrap() {
     brandDocumentTitle();
     brandFavicon();
+    brandLoginPage();
   },
 };
 
