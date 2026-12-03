@@ -255,6 +255,10 @@
       "program": "Program",
       "anyProgram": "All programs",
       "go": "Go"
+    },
+    "alerts": {
+      "text": "Never miss a merit list or exam date. Get alerts by email.",
+      "button": "Get alerts"
     }
   },
   "academics": {

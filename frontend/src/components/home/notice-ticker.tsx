@@ -1,14 +1,15 @@
-import { ArrowRight, Megaphone } from "lucide-react";
+import { ArrowRight, Bell, Megaphone } from "lucide-react";
 import type { CSSProperties } from "react";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { alertsHref } from "@/lib/alerts-model";
 import type { Notice } from "@/lib/strapi/home";
 import { TickerPause } from "./ticker-pause";
 
 interface NoticeTickerProps {
   notices: Notice[];
   locale: Locale;
-  labels: { title: string; pause: string; play: string; all: string };
+  labels: { title: string; pause: string; play: string; all: string; alerts: string };
 }
 
 /**
@@ -57,12 +58,13 @@ export function NoticeTicker({ notices, locale, labels }: NoticeTickerProps) {
           className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 text-[0.6875rem] font-bold tracking-wide text-maroon-800 uppercase"
         >
           <Megaphone aria-hidden className="size-3.5" strokeWidth={2} />
-          {labels.title}
+          {/* Icon only on phones, which leaves room for the notices beside "Get alerts". */}
+          <span className="max-sm:sr-only">{labels.title}</span>
         </h2>
 
         {/* Soft fades at both edges; each half of the track starts with the same gap, so the first notice
             begins clear of the fade and the loop stays seamless. */}
-        <div className="group/ticker relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_3.5rem,black_calc(100%-3.5rem),transparent)] motion-reduce:overflow-x-auto">
+        <div className="group/ticker relative min-w-0 flex-1 overflow-hidden [--fade:1rem] [mask-image:linear-gradient(to_right,transparent,black_var(--fade),black_calc(100%-var(--fade)),transparent)] sm:[--fade:3.5rem] motion-reduce:overflow-x-auto">
           <div
             className={[
               "flex w-max",
@@ -86,6 +88,13 @@ export function NoticeTicker({ notices, locale, labels }: NoticeTickerProps) {
         >
           {labels.all}
           <ArrowRight aria-hidden className="size-3.5 rtl:-scale-x-100" />
+        </Link>
+        <Link
+          href={alertsHref}
+          className="relative z-10 inline-flex min-h-7 shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 text-caption font-semibold whitespace-nowrap text-maroon-800 transition-colors hover:bg-maroon-50 sm:px-3"
+        >
+          <Bell aria-hidden className="size-3.5" />
+          {labels.alerts}
         </Link>
       </div>
     </section>

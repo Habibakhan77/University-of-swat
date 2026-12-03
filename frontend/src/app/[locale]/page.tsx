@@ -11,6 +11,7 @@ import { getHomepageData, getHomepageSeo, homepageLoaded } from "@/lib/strapi/ho
 import { getDownloads } from "@/lib/strapi/notices";
 import { getSiteChrome, type SiteChrome } from "@/lib/strapi/site";
 import { AdmissionsBand } from "@/components/home/admissions-band";
+import { AlertsStrip } from "@/components/home/alerts-strip";
 import { AudiencePathways } from "@/components/home/audience-pathways";
 import { CampusesSection } from "@/components/home/campuses-section";
 import { EventsSection } from "@/components/home/events-section";
@@ -138,7 +139,7 @@ export default async function HomePage() {
       <NoticeTicker
         notices={ticker}
         locale={locale}
-        labels={{ title: t("notices"), pause: t("pauseTicker"), play: t("playTicker"), all: t("allNotices") }}
+        labels={{ title: t("notices"), pause: t("pauseTicker"), play: t("playTicker"), all: t("allNotices"), alerts: t("alerts.button") }}
       />
 
       {slides.length ? (
@@ -233,6 +234,8 @@ export default async function HomePage() {
             readMore: t("readMore"),
           }}
         />
+
+        <AlertsStrip labels={{ text: t("alerts.text"), button: t("alerts.button") }} />
 
         {home?.banner ? (
           <AdmissionsBand

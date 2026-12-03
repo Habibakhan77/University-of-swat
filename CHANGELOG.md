@@ -1888,3 +1888,4 @@ consistency). Content, data and colours unchanged.
   (Super Admin) and a dashboard widget. Without SMTP, messages are kept as "preview (not sent)"; SMS is off.
   Department Editors can only send their department's alerts. The admin roles are reset to their defaults once
   (roles version 4) so editors get the new field
+- **Alerts on the homepage:** a "Get alerts" button in the notices bar and a short strip under the latest news
