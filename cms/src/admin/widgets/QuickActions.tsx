@@ -1,6 +1,6 @@
-import type { ComponentType, ReactNode, SVGProps } from 'react';
+import type { ComponentType, CSSProperties, ReactNode, SVGProps } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import { styled } from 'styled-components';
+import { createGlobalStyle, styled } from 'styled-components';
 import { useAuth } from '@strapi/strapi/admin';
 import { Typography } from '@strapi/design-system';
 import { Bell, Book, Calendar, ExternalLink, FilePdf, Feather, House, Images, Pencil, User } from '@strapi/icons';
@@ -76,15 +76,45 @@ export function QuickActions() {
   actions.push({ key: 'site', label: 'View website', icon: ExternalLink, to: websiteUrl(), external: true });
 
   return (
-    <Grid>
-      {actions.map((a) => (
-        <li key={a.key}>
-          <Tile action={a} />
-        </li>
-      ))}
-    </Grid>
+    <Fit>
+      <FullWidthWidget />
+      <Grid style={{ '--count': actions.length } as CSSProperties}>
+        {actions.map((a) => (
+          <li key={a.key}>
+            <Tile action={a} />
+          </li>
+        ))}
+      </Grid>
+    </Fit>
   );
 }
+
+/** Strapi's id for this widget: `global::` + the id registered in app.tsx. */
+const WIDGET_UID = 'global::uswat-quick-actions';
+const widget = `[data-strapi-widget-id="${WIDGET_UID}"]`;
+/** The widget's cell in the dashboard grid (a direct child of the grid). */
+const cell = `[data-strapi-grid-container] > div > div:has(${widget})`;
+
+/**
+ * Strapi gives every widget a fixed-height (261px) scrolling body and a half-width cell by default. This
+ * one is always full width and only as tall as its buttons, whatever layout the user saved. Strapi's
+ * drag-to-resize handle beside it is hidden: the handle is the next sibling in the grid that is not a
+ * widget. Loaded only while the widget is on the page.
+ */
+const FullWidthWidget = createGlobalStyle`
+  ${cell} {
+    grid-column: 1 / -1 !important;
+  }
+
+  ${cell} + div:not(:has([data-strapi-widget-id])) {
+    display: none !important;
+  }
+
+  ${widget} main {
+    height: auto !important;
+    overflow: visible !important;
+  }
+`;
 
 function Tile({ action }: { action: Action }) {
   const { icon: Glyph, label, primary = false } = action;
@@ -114,13 +144,27 @@ function Tile({ action }: { action: Action }) {
   );
 }
 
+/** Measures the space the buttons have, for the container query below. */
+const Fit = styled.div`
+  width: 100%;
+  container: quick-actions / inline-size;
+`;
+
+/**
+ * Compact tiles (icon above the label). Desktop: every button in one row. Narrower: as many as fit
+ * per row (three on a phone), wrapping evenly.
+ */
 const Grid = styled.ul`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
-  gap: ${({ theme }) => theme.spaces[3]};
+  grid-template-columns: repeat(auto-fill, minmax(9.6rem, 1fr));
+  gap: ${({ theme }) => theme.spaces[2]};
   margin: 0;
   padding: 0;
   list-style: none;
+
+  @container quick-actions (min-width: 72rem) {
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  }
 `;
 
 /**
@@ -129,11 +173,15 @@ const Grid = styled.ul`
  */
 const TileLink = styled.a<{ $primary: boolean }>`
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: ${({ theme }) => theme.spaces[3]};
-  min-height: 5.6rem;
+  justify-content: center;
+  gap: ${({ theme }) => theme.spaces[2]};
+  min-height: 8.8rem;
   height: 100%;
-  padding: ${({ theme }) => `${theme.spaces[3]} ${theme.spaces[4]}`};
+  padding: ${({ theme }) => `${theme.spaces[3]} ${theme.spaces[2]}`};
+  text-align: center;
+  overflow-wrap: anywhere;
   border: 1px solid ${({ theme, $primary }) => ($primary ? theme.colors.primary600 : theme.colors.neutral200)};
   border-radius: 0.8rem;
   background: ${({ theme, $primary }) => ($primary ? theme.colors.primary600 : theme.colors.neutral100)};
