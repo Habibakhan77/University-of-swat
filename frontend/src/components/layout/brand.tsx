@@ -46,8 +46,9 @@ export function Brand({ siteName, tagline, logo, homeLabel, tone = "surface", co
           compact
             ? "size-9 transition-[width,height] duration-300 ease-out-expo xl:size-10 group-data-[scrolled=true]/header:size-8"
             : "size-11 xl:size-12",
-          // On the dark footer a faint ring keeps the round edge visible.
-          tone === "inverted" && "rounded-full ring-1 ring-white/25",
+          // A thin logo-gold ring (falls back to: none in the header, a faint white ring on the dark footer).
+          "rounded-full ring-1",
+          tone === "inverted" ? "ring-[var(--logo-gold,rgb(255_255_255/0.25))]" : "ring-[var(--logo-gold,transparent)]",
         )}
         priority
       />

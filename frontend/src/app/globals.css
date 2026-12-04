@@ -4,7 +4,7 @@
  * University of Swat design tokens.
  *
  * Layer 1 — brand ramps (@theme): shades of British Racing Green (primary) and Antique Ruby maroon (accent),
- *           and a silver neutral. There is deliberately no gold or yellow.
+ *           and a silver neutral. No yellow; the only gold is the muted "logo-gold" below, for thin details.
  *           The default Tailwind palette is removed so only brand colours can be used.
  * Layer 2 — semantic tokens (:root / .dark): what components actually use (canvas, surface, fg, primary…).
  *           Dark mode only swaps layer 2.
@@ -225,6 +225,7 @@
   --color-secondary-soft: var(--secondary-soft);
   --color-secondary-soft-fg: var(--secondary-soft-fg);
 
+  --color-logo-gold: var(--logo-gold);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-fg: var(--accent-fg);
@@ -362,6 +363,23 @@
 }
 
 /* Hover fills in the header are a step darker than its light grey bar. */
+/*
+ * Logo gold: the antique brass of the crest's outer ring (sampled from /brand/uswat-logo.png: #A38E64).
+ * Thin decorative details ONLY: the line beside section labels, the ring around the crest, footer dividers,
+ * the stats icons and the hero slider's active dot. Never text, buttons, backgrounds, cards or links.
+ *
+ * Every use is written var(--logo-gold, <its previous colour>). To switch the gold off, delete the
+ * --logo-gold line below: each detail then goes back to exactly how it looked before.
+ */
+:root {
+  --logo-gold: #a38e64;
+}
+
+/* Footer dividers: the gold at 55%. Invalid (so the fallback applies) when --logo-gold is removed. */
+:root {
+  --logo-gold-soft: color-mix(in srgb, var(--logo-gold) 55%, transparent);
+}
+
 :root:not(.dark) header[data-scrolled] {
   --canvas-subtle: #dfe3e1;
   --line: var(--color-grey-300);

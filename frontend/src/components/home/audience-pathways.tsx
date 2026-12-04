@@ -52,7 +52,7 @@ export function AudiencePathways({ pathways, labels, photos }: AudiencePathwaysP
         <div className="relative flex items-end justify-between gap-6">
           <div className="flex flex-col gap-2">
             <p className="inline-flex items-center gap-3 text-overline tracking-[0.18em] text-forest-100 uppercase">
-              <span aria-hidden className="h-0.5 w-9 rounded-full bg-current" />
+              <span aria-hidden className="h-0.5 w-9 rounded-full bg-[var(--logo-gold,currentColor)]" />
               {labels.eyebrow}
             </p>
             <h2 id="home-pathways" className="text-display-lg text-white">

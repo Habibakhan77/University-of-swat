@@ -57,7 +57,7 @@ export default async function StyleguidePage() {
           />
           <Container size="wide" className="pt-16 pb-28 sm:pt-24 sm:pb-36">
             <p className="inline-flex items-center gap-3 text-overline text-forest-200 uppercase">
-              <span aria-hidden className="h-px w-8 bg-current" />
+              <span aria-hidden className="h-px w-8 bg-[var(--logo-gold,currentColor)]" />
               Design system
             </p>
             <h1 className="mt-6 max-w-4xl text-display-2xl">

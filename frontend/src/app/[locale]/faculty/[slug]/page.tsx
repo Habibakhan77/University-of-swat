@@ -210,7 +210,7 @@ export default async function FacultyProfilePage({ params }: Props) {
             />
             {department ? (
               <p className="flex items-center justify-center gap-2 px-5 pt-5 text-overline text-forest-100 uppercase sm:justify-start sm:px-8 sm:pt-6">
-                <span aria-hidden className="h-0.5 w-10 shrink-0 rounded-full bg-white/50" />
+                <span aria-hidden className="h-0.5 w-10 shrink-0 rounded-full bg-[var(--logo-gold,rgb(255_255_255/0.5))]" />
                 <Link href={department.href} lang={deptLang} className="line-clamp-2 text-center hover:text-white hover:underline sm:truncate sm:text-start">
                   {department.name.value}
                 </Link>

@@ -1,5 +1,6 @@
 import type { StrapiApp } from '@strapi/strapi/admin';
 import { Bell, ChartPie, File, Lightning, User } from '@strapi/icons';
+import { addLogoGold } from './brand/logo-gold';
 import crest from './extensions/uswat-logo.png';
 import { darkenFieldOutlines } from './fields/field-outlines';
 import { PostCategoryPrefill } from './fields/post-category-prefill';
@@ -295,6 +296,7 @@ export default {
     brandFavicon();
     brandLoginPage();
     darkenFieldOutlines();
+    addLogoGold();
   },
 };
 

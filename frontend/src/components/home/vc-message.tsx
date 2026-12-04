@@ -66,7 +66,7 @@ export function VcMessage({ vc, locale, labels }: VcMessageProps) {
 
           <Reveal delay={0.1} className="flex min-w-0 flex-col items-start gap-6 lg:self-stretch">
             <p className="inline-flex items-center gap-3 text-overline text-forest-900 uppercase dark:text-grey-100">
-              <span aria-hidden className="h-0.5 w-10 rounded-full bg-accent" />
+              <span aria-hidden className="h-0.5 w-10 rounded-full bg-[var(--logo-gold,var(--color-accent))]" />
               {labels.eyebrow}
             </p>
 

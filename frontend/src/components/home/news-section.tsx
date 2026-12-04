@@ -137,7 +137,7 @@ export function NewsSection({ news, locale, labels }: NewsSectionProps) {
           <div className="flex flex-col gap-3">
             <p className="inline-flex items-center gap-3 text-overline text-primary-text uppercase">
               <span aria-hidden className="flex items-center">
-                <span className="h-0.5 w-10 rounded-full bg-accent" />
+                <span className="h-0.5 w-10 rounded-full bg-[var(--logo-gold,var(--color-accent))]" />
                 <span className="size-1.5 rounded-full bg-accent" />
               </span>
               {labels.eyebrow}

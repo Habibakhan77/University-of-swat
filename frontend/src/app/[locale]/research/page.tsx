@@ -127,7 +127,7 @@ export default async function ResearchPage() {
                     <div className="flex flex-col gap-3 lg:max-w-3xl">
                       {j.shortName ? (
                         <p className="inline-flex items-center gap-3 text-overline text-forest-100 uppercase">
-                          <span aria-hidden className="h-0.5 w-8 rounded-full bg-white/50" />
+                          <span aria-hidden className="h-0.5 w-8 rounded-full bg-[var(--logo-gold,rgb(255_255_255/0.5))]" />
                           {j.shortName}
                         </p>
                       ) : null}

@@ -51,7 +51,7 @@ export function EventsSection({ events, announcements, locale, labels }: EventsS
             <div className="relative isolate flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <div className="flex flex-col gap-3">
                 <p className="inline-flex items-center gap-3 text-overline text-primary-text uppercase">
-                  <span aria-hidden className="h-0.5 w-9 rounded-full bg-accent" />
+                  <span aria-hidden className="h-0.5 w-9 rounded-full bg-[var(--logo-gold,var(--color-accent))]" />
                   {labels.eyebrow}
                 </p>
                 <h2 id="home-events" className={cn("text-display-lg text-forest-900 dark:text-grey-50", serif)}>
