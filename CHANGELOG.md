@@ -2012,3 +2012,12 @@ consistency). Content, data and colours unchanged.
   and each detail returns to exactly its previous colour (checked in the browser).
 - Strapi admin: a short gold line under the dashboard title and under the university's name on the sign-in page
   (`cms/src/admin/brand/logo-gold.ts`; delete its `--uswat-logo-gold` line to remove both).
+
+## Logo gold kept; maroon "Apply" in the header
+
+- Merged the `logo-gold` branch (see above): the muted logo gold stays for thin details.
+- Header "Apply" (desktop, phones, the mobile menu's "Apply now", English and Urdu) is now maroon, sampled from
+  the crest's maroon panels: `#6A191B`, white text and arrow (11.9:1), darker on hover (`#521315`, 14.4:1), a maroon
+  focus ring (10.3:1 on the header) and a soft maroon shadow. Dark mode uses the lighter `maroon-500` (white text
+  6.0:1, hover 7.8:1) with a `maroon-300` focus ring. New tokens `--apply`, `--apply-hover`, `--apply-ring` and
+  button variant `apply`. The "Home" pill and all other green buttons are unchanged.

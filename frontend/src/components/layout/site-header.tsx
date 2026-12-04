@@ -159,11 +159,11 @@ export async function SiteHeader({ locale, chrome }: SiteHeaderProps) {
                 href={apply.href}
                 external={apply.external}
                 className={cn(
-                  buttonVariants({ variant: "primary", size: "md" }),
+                  buttonVariants({ variant: "apply", size: "md" }),
                   // Visible at every width, compact on phones: the admissions path is never hidden in a menu.
                   "group/button inset-ring-0 h-9 gap-1.5 px-3 max-sm:rounded-md sm:h-10 sm:gap-2 sm:px-4.5 xl:px-4 2xl:px-4.5 group-data-[scrolled=true]/header:h-9",
-                  // A soft green shadow that deepens as the button lifts a pixel on hover (no lift with reduced motion).
-                  "shadow-[0_2px_8px_-2px_rgb(0_66_37/0.35)] duration-150 hover:-translate-y-px hover:shadow-[0_6px_16px_-4px_rgb(0_66_37/0.45)] motion-reduce:hover:translate-y-0",
+                  // A soft maroon shadow that deepens as the button lifts a pixel on hover (no lift with reduced motion).
+                  "shadow-[0_2px_8px_-2px_rgb(106_25_27/0.35)] duration-150 hover:-translate-y-px hover:shadow-[0_6px_16px_-4px_rgb(106_25_27/0.45)] motion-reduce:hover:translate-y-0",
                 )}
               >
                 {t("apply")}

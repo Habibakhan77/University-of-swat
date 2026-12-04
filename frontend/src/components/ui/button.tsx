@@ -18,6 +18,8 @@ export const buttonVariants = cva(
         secondary:
           "bg-secondary text-secondary-fg shadow-sm inset-ring inset-ring-white/10 hover:bg-secondary-hover hover:shadow-md",
         accent: "bg-accent text-accent-fg shadow-sm hover:bg-accent-hover hover:shadow-md",
+        /** The header's "Apply": logo maroon with white text and a maroon focus ring. */
+        apply: "bg-apply text-white shadow-sm hover:bg-apply-hover hover:shadow-md [--ring:var(--apply-ring)]",
         outline:
           "border border-line-strong bg-surface text-fg shadow-xs hover:border-primary-text/40 hover:bg-primary-soft hover:text-primary-soft-fg",
         ghost: "text-fg hover:bg-canvas-subtle",

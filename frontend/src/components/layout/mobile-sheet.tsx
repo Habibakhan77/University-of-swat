@@ -261,7 +261,7 @@ export default function MobileSheet({ groups, services, apply, brand, labels, op
               href={apply.href}
               external={apply.external}
               onNavigate={hide}
-              className={buttonVariants({ variant: "primary", size: "lg", fullWidth: true })}
+              className={buttonVariants({ variant: "apply", size: "lg", fullWidth: true })}
             >
               {labels.apply}
               <ArrowRight aria-hidden className="rtl:-scale-x-100" />

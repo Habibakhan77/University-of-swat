@@ -226,6 +226,8 @@
   --color-secondary-soft-fg: var(--secondary-soft-fg);
 
   --color-logo-gold: var(--logo-gold);
+  --color-apply: var(--apply);
+  --color-apply-hover: var(--apply-hover);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-fg: var(--accent-fg);
@@ -289,6 +291,10 @@
   --accent: var(--color-maroon-700);
   --accent-hover: var(--color-maroon-800);
   --accent-fg: #ffffff;
+  /* Header "Apply": the logo's own maroon (sampled from the crest's panels, #6A191B), white text 11.9:1. */
+  --apply: #6a191b;
+  --apply-hover: #521315;
+  --apply-ring: #6a191b;
   --accent-text: var(--color-maroon-700);
   --accent-soft: var(--color-maroon-50);
   --accent-soft-fg: var(--color-maroon-800);
@@ -347,6 +353,10 @@
   --accent: var(--color-maroon-500);
   --accent-hover: var(--color-maroon-600);
   --accent-fg: #ffffff;
+  /* Lighter maroon so the button stands out on the dark header; white text 6.0:1 (hover 7.8:1). */
+  --apply: var(--color-maroon-500);
+  --apply-hover: var(--color-maroon-600);
+  --apply-ring: var(--color-maroon-300);
   --accent-text: var(--color-maroon-300);
   --accent-soft: #2e1218;
   --accent-soft-fg: var(--color-maroon-200);
