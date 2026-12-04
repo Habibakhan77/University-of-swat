@@ -3,6 +3,7 @@ import { registerAlertGuard, registerAlertRoutes, startAlerts } from './bootstra
 import { ensureLocales } from './bootstrap/locales';
 import { registerDashboardRoutes } from './bootstrap/dashboard';
 import { registerDepartmentGuard } from './bootstrap/department-guard';
+import { applyEditorLayouts } from './bootstrap/editor-layouts';
 import { renameFacultyAccents } from './bootstrap/faculty-accents';
 import { registerFacultyLoginRoutes } from './bootstrap/faculty-logins';
 import { registerReportRoutes } from './bootstrap/reports';
@@ -44,5 +45,6 @@ export default {
     await renameFacultyAccents(strapi);
     await ensureRevalidateWebhook(strapi);
     await startAlerts(strapi);
+    await applyEditorLayouts(strapi);
   },
 };

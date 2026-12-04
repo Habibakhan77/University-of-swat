@@ -29,7 +29,6 @@ export interface PostSeed {
   /** Department name (must match academics.ts) */
   department?: string;
   isFeatured?: boolean;
-  showInTicker?: boolean;
   eventStart?: string;
   eventEnd?: string;
   eventLocation?: string;
@@ -100,7 +99,6 @@ export const POSTS: PostSeed[] = [
       pLink('Register and apply on the KP-EF website before 31 December 2026: ', 'www.ef.kp.gov.pk', 'https://www.ef.kp.gov.pk'),
       'Applications are processed only through the online portal; direct applications to KP-EF or the university are not accepted. Shortlisted students are interviewed on campus by the scholarship committee.',
     ),
-    showInTicker: true,
     ur: {
       title: 'کے پی ای ایف میرٹ کم ان افورڈیبلٹی اسکالرشپ اسکیم ۲۰۲۵-۲۶',
       excerpt: 'خیبر پختونخوا کے بی ایس اور ایم ایس کے سالِ اوّل کے طلبہ ۳۱ دسمبر ۲۰۲۶ تک کے پی ایجوکیشن فاؤنڈیشن کی ویب سائٹ پر آن لائن درخواست دے سکتے ہیں۔',
@@ -142,7 +140,6 @@ export const POSTS: PostSeed[] = [
       pLink('Apply online on the HEC e-services portal: ', 'eservices.hec.gov.pk', 'https://eservices.hec.gov.pk/'),
       pLink('Registration steps: ', 'dlsei.hec.gov.pk', 'https://dlsei.hec.gov.pk/site/registrationinfo'),
     ),
-    showInTicker: true,
   },
   {
     slug: 'awareness-drive-cervical-cancer-prevention',
@@ -340,7 +337,6 @@ export const POSTS: PostSeed[] = [
       pLink('Apply on the CMS admission portal: ', 'cms1.uswat.edu.pk', 'https://cms1.uswat.edu.pk/'),
       'Admission information desk: +92-946-920809, admissions@uswat.edu.pk.',
     ),
-    showInTicker: true,
     ur: {
       title: 'انڈرگریجویٹ داخلے خزاں ۲۰۲۶ (دوسرا مرحلہ)',
       excerpt: 'مرکزی کیمپس اور ویمن کیمپس میں بی ایس پروگراموں کے لیے آن لائن درخواستیں ۲۱ اکتوبر ۲۰۲۶ سے شروع ہوئیں؛ آخری تاریخ ۳۰ اکتوبر ۲۰۲۶ تھی۔',

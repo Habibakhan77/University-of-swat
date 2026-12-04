@@ -190,8 +190,8 @@ const DEPARTMENT_CONTENT: Array<{ uid: string; excludeFields?: string[] }> = [
   { uid: 'api::faculty-member.faculty-member', excludeFields: ['accountEmail', 'publications'] },
   { uid: 'api::download.download', excludeFields: ['office'] },
   { uid: 'api::research-project.research-project', excludeFields: ['office'] },
-  // Department news and events; the homepage flags stay with the Media Cell.
-  { uid: 'api::post.post', excludeFields: ['isFeatured', 'showInTicker'] },
+  // Department news and events; the homepage "Featured" flag stays with the Media Cell.
+  { uid: 'api::post.post', excludeFields: ['isFeatured'] },
   { uid: 'api::publication.publication' },
   { uid: 'api::lab.lab' },
   { uid: 'api::alumni-story.alumni-story' },

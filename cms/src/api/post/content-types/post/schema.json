@@ -127,6 +127,16 @@
         "i18n": {
           "localized": false
         }
+      },
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "category"
+            },
+            "event"
+          ]
+        }
       }
     },
     "eventEnd": {
@@ -134,6 +144,16 @@
       "pluginOptions": {
         "i18n": {
           "localized": false
+        }
+      },
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "category"
+            },
+            "event"
+          ]
         }
       }
     },
@@ -143,18 +163,19 @@
         "i18n": {
           "localized": true
         }
-      }
-    },
-    "isFeatured": {
-      "type": "boolean",
-      "default": false,
-      "pluginOptions": {
-        "i18n": {
-          "localized": false
+      },
+      "conditions": {
+        "visible": {
+          "==": [
+            {
+              "var": "category"
+            },
+            "event"
+          ]
         }
       }
     },
-    "showInTicker": {
+    "isFeatured": {
       "type": "boolean",
       "default": false,
       "pluginOptions": {
