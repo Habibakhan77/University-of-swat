@@ -72,7 +72,7 @@ export function QuickActions({ actions, label, applyImage }: QuickActionsProps) 
               </span>
               <span
                 aria-hidden
-                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-forest-950 shadow-md transition-transform duration-200 group-hover/qa:translate-x-0.5 rtl:group-hover/qa:-translate-x-0.5"
+                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-grey-25 text-forest-800 shadow-md transition-transform duration-200 group-hover/qa:translate-x-0.5 rtl:group-hover/qa:-translate-x-0.5"
               >
                 {primary.external ? <ArrowUpRight className="size-5 rtl:-scale-x-100" /> : <ArrowRight className="size-5 rtl:-scale-x-100" />}
               </span>

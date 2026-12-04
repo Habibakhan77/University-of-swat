@@ -109,7 +109,7 @@ function EventRow({ event, locale, labels }: { event: EventItem; locale: Locale;
         <span
           className={cn(
             "inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-caption leading-5 font-bold tracking-wide uppercase [&:lang(ur)]:leading-7",
-            event.upcoming ? "bg-white text-forest-950" : "bg-forest-100 text-forest-800 dark:bg-primary-soft dark:text-primary-soft-fg",
+            event.upcoming ? "bg-grey-25 text-forest-800" : "bg-forest-100 text-forest-800 dark:bg-primary-soft dark:text-primary-soft-fg",
           )}
         >
           {event.upcoming ? labels.upcoming : labels.past}

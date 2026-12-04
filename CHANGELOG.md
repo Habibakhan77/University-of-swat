@@ -1922,3 +1922,11 @@ consistency). Content, data and colours unchanged.
   borders `#C9CDCC`. Cards, forms and the header stay white. Green sections, footer and dark mode unchanged
 - Small grey text darkened slightly (`#535A59`) so it keeps WCAG AA contrast on the darker sections
 - The 404 page now follows dark mode (it is drawn in the browser, so the theme script now also runs there)
+
+## HOD feedback — no white anywhere
+
+- Layered greys replace every white surface (design tokens in `globals.css`): page `#DFE3E1`, alternate sections
+  `#D5DAD8`, cards `#EEF0EF`, header, menus, mobile menu, chatbot, dialogs and Ctrl+K `#ECEFEE`, form fields and the
+  "Find your program" bar `#F2F4F3` (new `bg-field`), borders `#C9CDCC`
+- Former white buttons, pills and logo discs use `grey-25` (`#ECEFEE`) with dark green text
+- Error and info boxes use slightly deeper tints. Green sections, footer text and dark mode unchanged

@@ -143,7 +143,7 @@ export default async function AcademicsPage() {
                     </div>
                     {panelPhoto?.credit ? <ImageCredit credit={panelPhoto.credit} className="absolute end-3 top-3" /> : null}
                     <span
-                      className="flex size-12 items-center justify-center rounded-xl bg-white shadow-md"
+                      className="flex size-12 items-center justify-center rounded-xl bg-grey-25 shadow-md"
                       style={{ color: FACULTY_ACCENTS[faculty.accent].base }}
                     >
                       <Icon aria-hidden className="size-6" strokeWidth={1.75} />

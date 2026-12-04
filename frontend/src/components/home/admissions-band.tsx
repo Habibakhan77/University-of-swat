@@ -60,7 +60,7 @@ export function AdmissionsBand({ banner, links, image, locale, labels }: Admissi
                 <SmartLink
                   href={banner.cta.href}
                   external={banner.cta.external}
-                  className="group/cta inline-flex items-center gap-2.5 rounded-full bg-white px-7 py-3.5 text-body font-bold text-forest-950 shadow-lg shadow-black/20 transition-colors hover:bg-forest-50"
+                  className="group/cta inline-flex items-center gap-2.5 rounded-full bg-grey-25 px-7 py-3.5 text-body font-bold text-forest-800 shadow-lg shadow-black/20 transition-colors hover:bg-forest-50"
                 >
                   {banner.cta.label}
                   <ArrowRight aria-hidden className="size-5 transition-transform duration-200 group-hover/cta:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover/cta:-translate-x-0.5" />
@@ -142,15 +142,15 @@ function AdmissionsLink({ link, highlighted }: { link: NavLink; highlighted: boo
       className={cn(
         "group/al flex items-center gap-4 rounded-2xl p-3.5 pe-5 shadow-md shadow-black/15 transition-[translate,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:transition-colors motion-reduce:hover:translate-y-0",
         highlighted
-          ? "bg-white text-forest-950 hover:bg-forest-50"
-          : "bg-white text-forest-950 hover:bg-forest-50 dark:bg-forest-800 dark:text-white dark:ring-1 dark:ring-white/10 dark:hover:bg-forest-700",
+          ? "bg-grey-25 text-forest-800 hover:bg-forest-50"
+          : "bg-grey-25 text-forest-800 hover:bg-forest-50 dark:bg-forest-800 dark:text-white dark:ring-1 dark:ring-white/10 dark:hover:bg-forest-700",
       )}
     >
       <span
         aria-hidden
         className={cn(
           "flex size-12 shrink-0 items-center justify-center rounded-full",
-          highlighted ? "bg-forest-800 text-white" : "bg-white text-forest-950",
+          highlighted ? "bg-forest-800 text-white" : "bg-grey-25 text-forest-800",
         )}
       >
         {createElement(iconFor(link.icon), { className: "size-5.5", strokeWidth: 1.75 })}

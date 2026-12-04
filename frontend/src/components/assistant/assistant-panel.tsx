@@ -536,7 +536,7 @@ export default function AssistantPanel({
           }}
           className="flex items-end gap-2 px-3 pt-2 pb-3"
         >
-          <div className="flex min-w-0 flex-1 items-end rounded-3xl border border-line-strong bg-surface transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/30">
+          <div className="flex min-w-0 flex-1 items-end rounded-3xl border border-line bg-field transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/30">
             <label htmlFor={`${uid}-q`} className="sr-only">
               {t ? t("inputLabel") : labels.title}
             </label>
@@ -608,7 +608,7 @@ const iconButton =
 
 function Avatar({ size }: { size: number }) {
   return (
-    <span aria-hidden className="inline-flex shrink-0 overflow-hidden rounded-full bg-white p-px ring-1 ring-accent/60" style={{ width: size, height: size }}>
+    <span aria-hidden className="inline-flex shrink-0 overflow-hidden rounded-full bg-grey-25 p-px ring-1 ring-accent/60" style={{ width: size, height: size }}>
       <Image src="/brand/uswat-logo.png" alt="" width={size} height={size} className="size-full rounded-full object-contain" />
     </span>
   );

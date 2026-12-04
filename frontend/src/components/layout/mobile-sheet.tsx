@@ -99,7 +99,7 @@ export default function MobileSheet({ groups, services, apply, brand, labels, op
         // A click on the dialog element itself (not its content) is a click on the backdrop.
         if (event.target === event.currentTarget) hide();
       }}
-      className="sheet bg-canvas text-fg xl:hidden"
+      className="sheet bg-header text-fg dark:bg-canvas xl:hidden"
     >
       <div className="flex h-full flex-col">
         <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line px-5">
@@ -256,7 +256,7 @@ export default function MobileSheet({ groups, services, apply, brand, labels, op
         </div>
 
         {apply ? (
-          <div className="shrink-0 border-t border-line bg-surface px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="shrink-0 border-t border-line bg-header px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <SmartLink
               href={apply.href}
               external={apply.external}

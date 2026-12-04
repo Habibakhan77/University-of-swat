@@ -135,7 +135,7 @@ export default function DesktopNavPanel({ group, overviewLabel, feature, promo, 
             href={promo.href}
             external={promo.external}
             onNavigate={onNavigate}
-            className={cn(buttonVariants({ variant: "primary", size: "sm" }), "mt-2 bg-white text-forest-900 hover:bg-forest-50")}
+            className={cn(buttonVariants({ variant: "primary", size: "sm" }), "mt-2 bg-grey-25 text-forest-800 hover:bg-forest-50")}
           >
             {promo.cta}
             <ArrowRight aria-hidden className="rtl:-scale-x-100" />

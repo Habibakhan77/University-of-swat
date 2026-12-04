@@ -47,7 +47,7 @@ export function AzIndex({ entries, letters }: AzIndexProps) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("placeholder")}
               autoComplete="off"
-              className="h-11 w-full rounded-lg border border-line-strong bg-surface ps-10 pe-10 text-body-sm text-fg shadow-xs placeholder:text-fg-subtle focus-visible:border-ring [&::-webkit-search-cancel-button]:hidden"
+              className="h-11 w-full rounded-lg border border-line bg-field ps-10 pe-10 text-body-sm text-fg shadow-xs placeholder:text-fg-subtle focus-visible:border-ring [&::-webkit-search-cancel-button]:hidden"
             />
             {query ? (
               <button

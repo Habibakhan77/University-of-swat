@@ -111,7 +111,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
               <div className="flex items-start gap-4 md:items-center md:gap-6">
                 <span
                   aria-hidden
-                  className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white text-forest-900 sm:size-16"
+                  className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-grey-25 text-forest-800 sm:size-16"
                 >
                   <GraduationCap
                     className="size-7 sm:size-8"
@@ -144,7 +144,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
                 external={cta.external}
                 className={cn(
                   buttonVariants({ size: "lg" }),
-                  "group/cta shrink-0 justify-center rounded-full bg-white px-7 text-forest-950 shadow-md hover:bg-forest-50 md:ms-auto lg:ms-0",
+                  "group/cta shrink-0 justify-center rounded-full bg-grey-25 px-7 text-forest-800 shadow-md hover:bg-forest-50 md:ms-auto lg:ms-0",
                 )}
               >
                 {cta.label}

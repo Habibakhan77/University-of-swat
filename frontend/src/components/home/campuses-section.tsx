@@ -87,7 +87,7 @@ export function CampusesSection({ campuses, locale, labels }: CampusesSectionPro
                       ) : null}
                       <span
                         aria-hidden
-                        className="mt-2 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-body-sm font-semibold text-forest-950 shadow-md transition-colors group-hover/campus:bg-forest-50"
+                        className="mt-2 inline-flex items-center gap-2 rounded-full bg-grey-25 px-5 py-2.5 text-body-sm font-semibold text-forest-800 shadow-md transition-colors group-hover/campus:bg-forest-50"
                       >
                         {labels.about}
                         <ArrowRight className="size-4 rtl:-scale-x-100 motion-safe:transition-transform motion-safe:group-hover/campus:translate-x-1 motion-safe:rtl:group-hover/campus:-translate-x-1" />

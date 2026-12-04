@@ -208,7 +208,7 @@ function FacultyChip({
       )}
     >
       {accent ? (
-        <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", active ? "bg-white" : "bg-fac dark:bg-(--fac-tint)")} />
+        <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", active ? "bg-grey-25" : "bg-fac dark:bg-(--fac-tint)")} />
       ) : null}
       <span lang={lang} className="min-w-0">
         {label}

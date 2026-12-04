@@ -45,6 +45,8 @@
 
   /* Silver — neutral: page (50), section panels (200), borders and dividers (300), text (500 and up). */
   --color-grey-0: #ffffff;
+  /* Used instead of white for light buttons and pills on green or photos (no pure white on the site). */
+  --color-grey-25: #ecefee;
   --color-grey-50: #e6e9e8;
   --color-grey-100: #e2e5e4;
   --color-grey-200: #dde1e0;
@@ -197,6 +199,8 @@
   --color-canvas-subtle: var(--canvas-subtle);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
+  --color-header: var(--header);
+  --color-field: var(--field);
   --color-surface-sunken: var(--surface-sunken);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
@@ -242,17 +246,19 @@
   color-scheme: light;
   --shadow-rgb: 0 38 22;
 
-  --silver-from: var(--color-grey-200);
-  --silver-to: var(--color-grey-200);
+  --silver-from: #d5dad8;
+  --silver-to: #d5dad8;
   --green-from: var(--color-forest-700);
   --green-to: var(--color-forest-600);
 
-  --canvas: var(--color-grey-50);
-  /* Grey page (#e6e9e8), alternate sections a step darker (#dde1e0), borders darker again (#c9cdcc).
-     Cards, forms and the header stay white (--surface) so they stand out. */
-  --canvas-subtle: var(--color-grey-200);
-  --surface: var(--color-grey-0);
-  --surface-raised: var(--color-grey-0);
+  --canvas: #dfe3e1;
+  /* No white anywhere: layered greys. Page, alternate sections (darker), cards, header and menus,
+     form fields (lightest). Borders and dividers #c9cdcc. */
+  --canvas-subtle: #d5dad8;
+  --surface: #eef0ef;
+  --surface-raised: #ecefee;
+  --header: #ecefee;
+  --field: #f2f4f3;
   --surface-sunken: var(--color-grey-100);
   --line: var(--color-grey-300);
   --line-strong: #adb3b1;
@@ -288,9 +294,9 @@
   --warning-soft: var(--color-grey-100);
   --warning-soft-fg: var(--color-grey-800);
   --danger: #b42318;
-  --danger-soft: #fdf0ee;
+  --danger-soft: #f6e3e0;
   --danger-soft-fg: #912018;
-  --info-soft: #edf3f8;
+  --info-soft: #e2ebf3;
   --info-soft-fg: #1f4a6e;
 }
 
@@ -306,6 +312,8 @@
   --canvas-subtle: #0f1512;
   --surface: var(--color-ink-900);
   --surface-raised: var(--color-ink-800);
+  --header: var(--color-ink-900);
+  --field: var(--color-ink-900);
   --surface-sunken: #090d0b;
   --line: #222b27;
   --line-strong: var(--color-ink-600);
@@ -349,9 +357,9 @@
   --info-soft-fg: #a9cbe8;
 }
 
-/* The header keeps its own lighter greys (hover fills, hairlines) on its white bar. */
+/* Hover fills in the header are a step darker than its light grey bar. */
 :root:not(.dark) header[data-scrolled] {
-  --canvas-subtle: #eef0ef;
+  --canvas-subtle: #dfe3e1;
   --line: var(--color-grey-300);
 }
 

@@ -83,7 +83,7 @@ export function ProgramQuickFinder({ programs, faculties, action, labels }: Prog
           action={action}
           method="get"
           onSubmit={onSubmit}
-          className="grid gap-3 rounded-2xl border border-line bg-surface p-4 shadow-md sm:p-5 md:grid-cols-2 lg:grid-cols-[auto_repeat(3,minmax(0,1fr))_auto] lg:items-end lg:gap-4"
+          className="grid gap-3 rounded-2xl border border-line bg-field p-4 shadow-md sm:p-5 md:grid-cols-2 lg:grid-cols-[auto_repeat(3,minmax(0,1fr))_auto] lg:items-end lg:gap-4"
         >
           <h2 id={`${id}-title`} className="flex items-center gap-2.5 text-heading-sm text-forest-900 md:col-span-2 lg:col-span-1 lg:self-center lg:pe-2 dark:text-grey-50">
             <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary-soft-fg">
@@ -161,7 +161,7 @@ function Select({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           className={cn(
-            "h-11 w-full appearance-none truncate rounded-lg border border-line-strong bg-surface ps-3.5 pe-9 text-body-sm text-fg shadow-xs",
+            "h-11 w-full appearance-none truncate rounded-lg border border-line bg-field ps-3.5 pe-9 text-body-sm text-fg shadow-xs",
             "transition-colors hover:border-fg-subtle focus-visible:border-ring",
           )}
         >

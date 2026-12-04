@@ -107,7 +107,7 @@ export async function SiteHeader({ locale, chrome }: SiteHeaderProps) {
           aria-hidden
           className={cn(
             // Always opaque (never see-through), so the bar and the menus under it stay readable on any page.
-            "absolute inset-0 -z-10 border-b border-line bg-surface",
+            "absolute inset-0 -z-10 border-b border-line bg-header",
             "transition-[border-color,box-shadow] duration-300 ease-out",
             "group-data-[scrolled=true]/header:border-transparent",
             "group-data-[scrolled=true]/header:shadow-[0_6px_24px_-12px_rgb(0_38_22/0.35)] dark:group-data-[scrolled=true]/header:shadow-[0_6px_24px_-10px_rgb(0_0_0/0.8)]",

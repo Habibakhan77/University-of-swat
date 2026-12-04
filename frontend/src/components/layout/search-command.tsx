@@ -84,7 +84,7 @@ export function SearchCommand({ groups, labels }: { groups: NavGroup[]; labels: 
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K Meta+K /"
         className={cn(
-          "group/search hidden h-10 w-56 items-center xl:hidden! min-[105rem]:inline-flex! gap-2.5 rounded-full border border-line bg-surface ps-3.5 pe-1.5 text-body-sm text-fg-subtle shadow-xs transition-[border-color,background-color,color,box-shadow] duration-150 ease-out lg:inline-flex",
+          "group/search hidden h-10 w-56 items-center xl:hidden! min-[105rem]:inline-flex! gap-2.5 rounded-full border border-line bg-field ps-3.5 pe-1.5 text-body-sm text-fg-subtle shadow-xs transition-[border-color,background-color,color,box-shadow] duration-150 ease-out lg:inline-flex",
           "hover:border-primary/40 hover:bg-primary/5 hover:text-fg-muted focus-visible:border-primary/40 min-[105rem]:w-52",
         )}
       >
