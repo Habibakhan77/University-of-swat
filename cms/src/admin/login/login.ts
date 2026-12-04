@@ -19,7 +19,7 @@ function element(tag: string, className: string, text?: string): HTMLElement {
 }
 
 /** The website's homepage, also when the admin is opened on Strapi's own address (port 1337, or cms.<site>). */
-function websiteUrl(): string {
+export function websiteUrl(): string {
   const { protocol, hostname, port } = window.location;
   if (port === '1337') return `${protocol}//${hostname}:3000/`;
   if (hostname.startsWith('cms.')) return `${protocol}//${hostname.slice(4)}${port ? `:${port}` : ''}/`;
