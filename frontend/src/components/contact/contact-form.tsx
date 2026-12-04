@@ -20,7 +20,7 @@ import { cn } from "@/lib/cn";
 const INITIAL: ContactFormState = { status: "idle", errors: {}, values: EMPTY_CONTACT };
 
 const control =
-  "w-full rounded-xl border border-line bg-field px-4 text-body-sm text-fg shadow-xs transition-colors outline-none placeholder:text-fg-subtle hover:border-fg-subtle focus-visible:border-primary-text focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-danger aria-invalid:focus-visible:ring-danger/40";
+  "w-full rounded-xl border border-field-line bg-field px-4 text-body-sm text-fg shadow-xs transition-colors outline-none placeholder:text-fg-subtle hover:border-fg-subtle focus-visible:border-primary-text focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-danger aria-invalid:focus-visible:ring-danger/40";
 
 /**
  * Contact form, saved to Strapi by a Server Action. Works without JavaScript (plain form post);

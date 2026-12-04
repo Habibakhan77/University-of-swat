@@ -1930,3 +1930,5 @@ consistency). Content, data and colours unchanged.
   "Find your program" bar `#F2F4F3` (new `bg-field`), borders `#C9CDCC`
 - Former white buttons, pills and logo discs use `grey-25` (`#ECEFEE`) with dark green text
 - Error and info boxes use slightly deeper tints. Green sections, footer text and dark mode unchanged
+- Form field borders use `--field-line` (`#727A78`, at least 3:1 against every grey, WCAG 1.4.11)
+- Ctrl+K search: the results list can be focused with Tab and scrolled with the keyboard

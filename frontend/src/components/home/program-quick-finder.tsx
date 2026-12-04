@@ -161,7 +161,7 @@ function Select({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           className={cn(
-            "h-11 w-full appearance-none truncate rounded-lg border border-line bg-field ps-3.5 pe-9 text-body-sm text-fg shadow-xs",
+            "h-11 w-full appearance-none truncate rounded-lg border border-field-line bg-field ps-3.5 pe-9 text-body-sm text-fg shadow-xs",
             "transition-colors hover:border-fg-subtle focus-visible:border-ring",
           )}
         >

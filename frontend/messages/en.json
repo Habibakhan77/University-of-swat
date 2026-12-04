@@ -64,6 +64,7 @@
     "noMatches": "No results for “{query}”",
     "noMatchesHint": "Check the spelling, try fewer words, or search in English.",
     "seeAll": "See all {count, plural, one {# result} other {# results}}",
+    "resultsLabel": "Search results",
     "resultsCount": "{count, plural, =0 {No results} one {# result} other {# results}}",
     "externalSystem": "External system",
     "campusLife": "Students & Campus Life",

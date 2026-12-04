@@ -126,7 +126,7 @@ async function Results({ locale, query, type, page }: { locale: Locale; query: s
             placeholder={t("placeholder")}
             autoComplete="off"
             enterKeyHint="search"
-            className="h-12 w-full rounded-xl border border-line bg-field ps-12 pe-4 text-body text-fg shadow-xs outline-none placeholder:text-fg-subtle hover:border-fg-subtle focus-visible:border-primary-text focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-12 w-full rounded-xl border border-field-line bg-field ps-12 pe-4 text-body text-fg shadow-xs outline-none placeholder:text-fg-subtle hover:border-fg-subtle focus-visible:border-primary-text focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
         <button

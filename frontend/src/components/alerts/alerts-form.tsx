@@ -21,7 +21,7 @@ import { cn } from "@/lib/cn";
 import { AlertNotice } from "./alert-notice";
 
 const control =
-  "h-12 w-full rounded-xl border border-line bg-field px-4 text-body-sm text-fg shadow-xs transition-colors outline-none placeholder:text-fg-subtle hover:border-fg-subtle focus-visible:border-primary-text focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-danger aria-invalid:focus-visible:ring-danger/40";
+  "h-12 w-full rounded-xl border border-field-line bg-field px-4 text-body-sm text-fg shadow-xs transition-colors outline-none placeholder:text-fg-subtle hover:border-fg-subtle focus-visible:border-primary-text focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-danger aria-invalid:focus-visible:ring-danger/40";
 const checkbox = "mt-0.5 size-5 shrink-0 accent-(--primary) focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Fields in page order: the first wrong one gets the focus. */

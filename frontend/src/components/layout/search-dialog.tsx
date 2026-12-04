@@ -255,7 +255,12 @@ export default function SearchDialog({ groups, openRequest }: { groups: NavGroup
         </button>
       </form>
 
-      <div className="max-h-[min(60dvh,30rem)] overflow-y-auto max-sm:max-h-[calc(100dvh-11rem)] overscroll-contain p-2 sm:p-3">
+      <div
+        role="region"
+        aria-label={t("resultsLabel")}
+        tabIndex={0}
+        className="max-h-[min(60dvh,30rem)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring overflow-y-auto max-sm:max-h-[calc(100dvh-11rem)] overscroll-contain p-2 sm:p-3"
+      >
         {status === "error" && trimmed ? (
           <p className="px-3 pt-2 pb-3 text-caption text-fg-subtle">{t("offline")}</p>
         ) : null}

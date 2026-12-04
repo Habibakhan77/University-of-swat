@@ -201,6 +201,7 @@
   --color-surface-raised: var(--surface-raised);
   --color-header: var(--header);
   --color-field: var(--field);
+  --color-field-line: var(--field-line);
   --color-surface-sunken: var(--surface-sunken);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
@@ -259,6 +260,8 @@
   --surface-raised: #ecefee;
   --header: #ecefee;
   --field: #f2f4f3;
+  /* Form field edges: at least 3:1 against the field and every grey around it (WCAG 1.4.11). */
+  --field-line: #727a78;
   --surface-sunken: var(--color-grey-100);
   --line: var(--color-grey-300);
   --line-strong: #adb3b1;
@@ -314,6 +317,7 @@
   --surface-raised: var(--color-ink-800);
   --header: var(--color-ink-900);
   --field: var(--color-ink-900);
+  --field-line: var(--color-ink-600);
   --surface-sunken: #090d0b;
   --line: #222b27;
   --line-strong: var(--color-ink-600);

@@ -42,7 +42,7 @@ export function matches(query: string, haystack: string): boolean {
 }
 
 const control =
-  "h-12 w-full rounded-xl border border-line bg-field text-body-sm text-fg shadow-xs transition-colors outline-none placeholder:text-fg-subtle hover:border-fg-subtle focus-visible:border-primary-text focus-visible:ring-2 focus-visible:ring-ring";
+  "h-12 w-full rounded-xl border border-field-line bg-field text-body-sm text-fg shadow-xs transition-colors outline-none placeholder:text-fg-subtle hover:border-fg-subtle focus-visible:border-primary-text focus-visible:ring-2 focus-visible:ring-ring";
 
 export function SearchField({
   id,
