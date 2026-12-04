@@ -102,7 +102,7 @@ On the server, the webhook travels on the internal Docker network; Nginx blocks 
 | **Super Admin** | Everything, including users, roles and settings |
 | **Media Cell Editor** | Create, edit and publish news, announcements, events and homepage hero slides; use the Media Library |
 | **Department Editor** (Department Admin) | Edit **only their own department**: its page (overview, vision, mission, head's message, contact) and its programs, faculty members, news and events, publications, labs, alumni stories, achievements, gallery, downloads and research projects. Can create, deactivate and reactivate **faculty logins for their own department's teachers**. Cannot hide a department, change its address, assign editors or create any other kind of account |
-| **Faculty Member** | Edit **only their own profile** (qualification, specialization, biography, photo, contact, Google Scholar / ORCID) and **their own publications**. Name, designation, department and "head" are set by the department |
+| **Faculty Member** | Edit **only their own profile** (qualification, specialization, biography, photo, contact, Google Scholar / ORCID) and **their own publications** (saved as drafts; a Department Editor publishes them). Name, designation, department and "head" are set by the department |
 
 How the rules work:
 

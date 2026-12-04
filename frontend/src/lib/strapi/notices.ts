@@ -9,6 +9,8 @@ import { fetchPairs, guarded, unwrap, loads, safely, pick, populateImage, select
 import type { StrapiMedia } from "./types";
 import {
   DOWNLOAD_CATEGORIES,
+  DOWNLOAD_SECTIONS,
+  SECTION_OF_CATEGORY,
   JOB_TYPES,
   POST_CATEGORIES,
   jobsHref,
@@ -96,6 +98,7 @@ interface StrapiDownload extends Doc {
   title: string;
   slug: string;
   category: DownloadCategory;
+  section: string | null;
   description: string | null;
   publishDate: string | null;
   sourceUrl: string | null;
@@ -212,6 +215,7 @@ async function loadPosts(locale: Locale): Promise<Loaded<Post[]>> {
           eventEnd: p.en.eventEnd,
           eventLocation: pick(p, "eventLocation", locale),
           department: department(p.en.department?.slug),
+          departmentSlug: p.en.department?.slug ?? null,
           attachments: (p.en.attachments ?? []).map(toFile),
           sourceUrl: httpsUrl(p.en.sourceUrl),
           featured: p.en.isFeatured === true,
@@ -306,7 +310,7 @@ async function loadDownloads(locale: Locale): Promise<Loaded<DownloadItem[]>> {
     const pairs = await fetchPairs<StrapiDownload>(
       "/downloads",
       {
-        ...selectFields("fields", ["title", "slug", "category", "description", "publishDate", "sourceUrl", "createdAt"]),
+        ...selectFields("fields", ["title", "slug", "category", "section", "description", "publishDate", "sourceUrl", "createdAt"]),
         ...populateFiles("file"),
         "sort[0]": "publishDate:desc",
         "sort[1]": "createdAt:desc",
@@ -318,6 +322,7 @@ async function loadDownloads(locale: Locale): Promise<Loaded<DownloadItem[]>> {
       title: pick(p, "title", locale) ?? { value: p.en.slug, lang: en },
       description: pick(p, "description", locale),
       category: (DOWNLOAD_CATEGORIES as readonly string[]).includes(p.en.category) ? p.en.category : "other",
+      sections: DOWNLOAD_SECTIONS.filter((s) => s === p.en.section || s === SECTION_OF_CATEGORY[p.en.category]),
       date: p.en.publishDate,
       file: p.en.file ? toFile(p.en.file) : null,
       sourceUrl: httpsUrl(p.en.sourceUrl),

@@ -39,7 +39,7 @@ export function MyProfile({ data }: { data: FacultyData }) {
       <StatGrid>
         <Stat label="Publications" value={publications.total} to={publications.listUrl} />
         <Stat label="Published" value={publications.published} />
-        <Stat label="Unpublished changes" value={publications.pending} />
+        <Stat label="Waiting for approval" value={publications.pending} />
       </StatGrid>
       {publications.latest.length ? (
         <Flex tag="ul" direction="column" alignItems="stretch" gap={1}>
@@ -54,7 +54,7 @@ export function MyProfile({ data }: { data: FacultyData }) {
         </Flex>
       ) : (
         <Typography variant="pi" textColor="neutral600">
-          No publications yet. Add your journal articles, books and conference papers.
+          No publications yet. Add your journal articles, books and conference papers. Your Department Editor approves them before they appear on the website.
         </Typography>
       )}
       <Flex gap={2} wrap="wrap">

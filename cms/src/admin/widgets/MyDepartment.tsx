@@ -43,6 +43,20 @@ export function MyDepartment({ data }: { data: DepartmentEditorData }) {
               ? `${d.pendingDrafts} ${d.pendingDrafts === 1 ? 'entry has' : 'entries have'} unpublished changes.`
               : 'Everything is published.'}
           </Typography>
+          {d.awaitingApproval.length ? (
+            <Flex direction="column" alignItems="stretch" gap={1}>
+              <SectionLabel>Publications waiting for your approval</SectionLabel>
+              {d.awaitingApproval.map((p) => (
+                <Flex key={p.editUrl} justifyContent="space-between" gap={2} wrap="wrap">
+                  <Typography variant="omega">
+                    {p.title}
+                    {p.by ? ` (${p.by})` : ''}
+                  </Typography>
+                  <ActionLink to={p.editUrl}>Review and publish</ActionLink>
+                </Flex>
+              ))}
+            </Flex>
+          ) : null}
           <SectionLabel>Department page</SectionLabel>
           <Checklist items={d.checklist} />
         </Flex>

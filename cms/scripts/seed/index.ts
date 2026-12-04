@@ -10,6 +10,7 @@ import type { Core, UID } from '@strapi/strapi';
 import { blocks, ul, type Block } from './lib/blocks';
 import { Writer } from './lib/docs';
 import { MediaFactory } from './lib/media';
+import { createAlbums, fileDownloadSections } from './gallery-albums';
 import { linkDemoAccounts } from './demo-accounts';
 import { CAMPUS_PHOTOS, FACULTY_PHOTOS, POST_PHOTOS, type PhotoKey } from './data/photos';
 import { LOCAL_DOCUMENTS } from './data/documents';
@@ -73,6 +74,7 @@ export interface SeedOptions {
 
 /** Deleted on --reset, children before parents. */
 const CONTENT_TYPES: UID.ContentType[] = [
+  'api::gallery-album.gallery-album',
   'api::gallery-item.gallery-item',
   'api::achievement.achievement',
   'api::alumni-story.alumni-story',
@@ -528,6 +530,11 @@ export async function runSeed(strapi: Core.Strapi, options: SeedOptions): Promis
         publishDate: uploadMonth(dl.file),
       });
     }
+
+    // ---------- Media Gallery albums, Downloads centre sections ----------
+    log('Gallery albums and download sections…');
+    await createAlbums(strapi, media);
+    await fileDownloadSections(strapi);
 
     // ---------- Research ----------
     log('Research projects (ORIC list), research page and FAQs…');

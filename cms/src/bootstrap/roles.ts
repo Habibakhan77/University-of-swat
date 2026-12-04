@@ -61,7 +61,7 @@ const FULL = [A.create, A.read, A.update, A.delete, A.publish];
  * Bump when the role definitions below change: on the next boot the three roles are reset to
  * these defaults once (Super Admins' later fine-tuning is kept until the next bump).
  */
-const ROLES_VERSION = 4;
+const ROLES_VERSION = 5;
 /** admin_roles.description is varchar(255). */
 const MAX_DESCRIPTION = 255;
 
@@ -217,10 +217,11 @@ export async function ensureAdminRoles(strapi: Core.Strapi): Promise<void> {
     {
       code: ROLE_CODES.mediaCell,
       name: 'Media Cell Editor',
-      description: 'Creates and publishes news, announcements, events and homepage hero slides.',
+      description: 'Creates and publishes news, announcements, events, gallery albums and homepage hero slides.',
       permissions: [
         ...permissionsFor(strapi, all, 'api::post.post', FULL),
         ...permissionsFor(strapi, all, 'api::hero-slide.hero-slide', FULL),
+        ...permissionsFor(strapi, all, 'api::gallery-album.gallery-album', FULL),
         // read-only so posts can be linked to a department
         ...permissionsFor(strapi, all, 'api::department.department', [A.read]),
         ...UPLOAD_PERMISSIONS,
@@ -249,7 +250,7 @@ export async function ensureAdminRoles(strapi: Core.Strapi): Promise<void> {
       code: ROLE_CODES.faculty,
       name: 'Faculty Member',
       description:
-        'A teacher linked to one faculty profile (Faculty Member > Account email). Edits only that profile and their own publications.',
+        'A teacher linked to one faculty profile (Faculty Member > Account email). Edits only that profile and their own publications, which a Department Editor approves.',
       permissions: [
         ...permissionsFor(strapi, all, 'api::faculty-member.faculty-member', [A.read], {
           conditions: [OWN_PROFILE_CONDITION],
@@ -260,9 +261,10 @@ export async function ensureAdminRoles(strapi: Core.Strapi): Promise<void> {
           excludeFields: PROFILE_LOCKED_FIELDS,
         }),
         // Author and department are filled in by the server (see department-guard.ts).
-        ...permissionsFor(strapi, all, 'api::publication.publication', FULL, {
+        // No publish: a Department Editor approves by publishing. Only they choose featured publications.
+        ...permissionsFor(strapi, all, 'api::publication.publication', [A.create, A.read, A.update, A.delete], {
           conditions: [OWN_PUBLICATION_CONDITION],
-          excludeFields: ['facultyMember', 'department'],
+          excludeFields: ['facultyMember', 'department', 'isFeatured'],
         }),
         ...UPLOAD_PERMISSIONS,
       ],

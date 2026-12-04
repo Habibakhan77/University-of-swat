@@ -68,6 +68,10 @@
       "relation": "manyToOne",
       "target": "api::faculty-member.faculty-member",
       "inversedBy": "publications"
+    },
+    "isFeatured": {
+      "type": "boolean",
+      "default": false
     }
   }
 }

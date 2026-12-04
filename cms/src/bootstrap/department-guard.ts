@@ -88,6 +88,10 @@ async function publicationsOf(strapi: Core.Strapi, memberIds: string[]): Promise
   return new Set(rows.map((r) => r.documentId));
 }
 
+async function isPublished(strapi: Core.Strapi, documentId: string): Promise<boolean> {
+  return (await strapi.db.query(PUBLICATION).count({ where: { documentId, publishedAt: { $notNull: true } } })) > 0;
+}
+
 const forbid = (message: string): never => {
   throw new errors.ForbiddenError(message);
 };
@@ -126,7 +130,8 @@ async function guardDepartmentEditor(strapi: Core.Strapi, uid: string, action: s
 }
 
 /**
- * Faculty Members may only edit their own profile and their own publications. RBAC conditions
+ * Faculty Members may only edit their own profile and their own publications, and cannot publish
+ * the publications: their Department Editor approves them. RBAC conditions
  * filter what the admin panel shows; these checks enforce the same rules for any API call, and
  * fill in the author and department of a new publication so a teacher cannot file it elsewhere.
  */
@@ -134,7 +139,7 @@ async function guardFacultyMember(
   strapi: Core.Strapi,
   uid: string,
   action: string,
-  params: { documentId?: string; data?: Data },
+  params: { documentId?: string; status?: string; data?: Data },
   email: string,
 ) {
   if ((uid !== MEMBER && uid !== PUBLICATION) || !WRITE_ACTIONS.has(action)) return;
@@ -149,7 +154,12 @@ async function guardFacultyMember(
     return;
   }
 
-  // Publications
+  // Publications: drafts only. A Department Editor (or Super Admin) publishes, which is the approval.
+  if (action === 'publish' || action === 'unpublish' || params.status === 'published') {
+    forbid('Saved publications are approved and published by your Department Editor.');
+  }
+  // Which publications are featured is the Department Editor's choice.
+  if (params.data) delete params.data.isFeatured;
   if (action === 'create') {
     const data = params.data ?? {};
     const [department] = await departmentsOfMembers(strapi, [profiles[0]]);
@@ -160,6 +170,9 @@ async function guardFacultyMember(
   }
   if (!params.documentId || !(await publicationsOf(strapi, profiles)).has(params.documentId)) {
     forbid('You can only change your own publications.');
+  }
+  if (action === 'delete' && params.documentId && (await isPublished(strapi, params.documentId))) {
+    forbid('This publication is on the website. Ask your Department Editor to remove it.');
   }
   if (params.data && ('facultyMember' in params.data || 'department' in params.data)) {
     forbid('The author and department of a publication are set automatically.');
@@ -173,7 +186,7 @@ export function registerDepartmentGuard(strapi: Core.Strapi): void {
     const codes = new Set((user.roles ?? []).map((r) => r.code));
     if (codes.has(SUPER_ADMIN_CODE)) return next();
 
-    const params = context.params as { documentId?: string; data?: Data };
+    const params = context.params as { documentId?: string; status?: string; data?: Data };
     if (codes.has(ROLE_CODES.department)) {
       await guardDepartmentEditor(strapi, context.uid, context.action, params.data, user.email);
     } else if (codes.has(ROLE_CODES.faculty)) {

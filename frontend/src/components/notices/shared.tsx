@@ -97,6 +97,8 @@ export function FilterLinks({
     href: string;
     active: boolean;
     count?: number;
+    /** Jump to the top after navigating (default: stay in place). */
+    scroll?: boolean;
   }[];
 }) {
   return (
@@ -106,7 +108,7 @@ export function FilterLinks({
           <li key={o.key}>
             <Link
               href={o.href}
-              scroll={false}
+              scroll={o.scroll ?? false}
               aria-current={o.active ? "page" : undefined}
               className={cn(
                 "inline-flex h-10 items-center gap-2 rounded-full border px-4 text-body-sm font-medium whitespace-nowrap transition-colors",

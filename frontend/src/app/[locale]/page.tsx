@@ -9,6 +9,7 @@ import { getAcademicIndex, langAttr, levelGroupOf, programsHref } from "@/lib/st
 import { getAdmissionsPage } from "@/lib/strapi/admissions";
 import { getHomepageData, getHomepageSeo, homepageLoaded } from "@/lib/strapi/home";
 import { getDownloads } from "@/lib/strapi/notices";
+import { getAlbums, stripPhotos } from "@/lib/strapi/gallery";
 import { getSiteChrome, type SiteChrome } from "@/lib/strapi/site";
 import { AdmissionsBand } from "@/components/home/admissions-band";
 import { AlertsStrip } from "@/components/home/alerts-strip";
@@ -16,6 +17,7 @@ import { AudiencePathways } from "@/components/home/audience-pathways";
 import { CampusesSection } from "@/components/home/campuses-section";
 import { EventsSection } from "@/components/home/events-section";
 import { FacultiesGrid } from "@/components/home/faculties-grid";
+import { GalleryStrip } from "@/components/home/gallery-strip";
 import { HeroSlider } from "@/components/home/hero-slider";
 import { NewsSection } from "@/components/home/news-section";
 import { PartnersSection } from "@/components/home/partners-section";
@@ -90,12 +92,13 @@ function structuredData(chrome: SiteChrome | null, locale: Locale) {
 
 export default async function HomePage() {
   const locale = await resolveLocale();
-  const [data, chrome, admissions, downloads, academics, t, tCommon, tPaths, tAcademics] = await Promise.all([
+  const [data, chrome, admissions, downloads, academics, albums, t, tCommon, tPaths, tAcademics] = await Promise.all([
     getHomepageData(locale),
     getSiteChrome(locale),
     getAdmissionsPage(locale),
     getDownloads(locale),
     getAcademicIndex(locale),
+    getAlbums(locale),
     getTranslations({ locale, namespace: "home" }),
     getTranslations({ locale, namespace: "common" }),
     getTranslations({ locale, namespace: "home.pathways" }),
@@ -279,6 +282,12 @@ export default async function HomePage() {
             established: (year) => t("established", { year: String(year) }),
             about: t("aboutCampus"),
           }}
+        />
+
+        <GalleryStrip
+          photos={stripPhotos(albums, 6)}
+          locale={locale}
+          labels={{ eyebrow: t("gallery.eyebrow"), title: t("gallery.title"), all: t("gallery.all") }}
         />
 
         <PartnersSection

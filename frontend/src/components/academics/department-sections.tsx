@@ -4,10 +4,11 @@ import { getTranslations } from "next-intl/server";
 import { Award, BookOpen, ExternalLink, FlaskConical, Images, Inbox, Quote, Users } from "lucide-react";
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
+import { cn } from "@/lib/cn";
 import { langAttr } from "@/lib/strapi/academics-model";
 import type { DepartmentDetail } from "@/lib/strapi/academics-model";
 import type { Achievement, AlumniStory, GalleryPhoto, Lab, Publication } from "@/lib/strapi/department";
-import { formatDay, formatMonth } from "@/lib/strapi/notices-model";
+import { formatDay, formatMonth, type RelatedUnit } from "@/lib/strapi/notices-model";
 import { Badge } from "@/components/ui/badge";
 import { ImageCredit } from "@/components/ui/image-credit";
 import { RichText } from "@/components/ui/rich-text";
@@ -134,11 +135,18 @@ export async function PublicationList({ publications, locale, empty }: { publica
 
 const LAB_TONE = { operational: "success", under_establishment: "warning", planned: "info" } as const;
 
-export async function LabGrid({ labs, locale }: { labs: Lab[]; locale: Locale }) {
+interface LabGridProps {
+  /** With `department` (Research page) each card links to the department the lab belongs to. */
+  labs: (Lab & { department?: RelatedUnit | null })[];
+  locale: Locale;
+  className?: string;
+}
+
+export async function LabGrid({ labs, locale, className = "sm:grid-cols-2" }: LabGridProps) {
   const t = await getTranslations({ locale, namespace: "department" });
   if (!labs.length) return <EmptyState icon={FlaskConical} locale={locale}>{t("empty.labs")}</EmptyState>;
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
+    <ul className={cn("grid gap-4", className)}>
       {labs.map((lab) => (
         <li key={lab.id} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface">
           {lab.image ? (
@@ -160,6 +168,11 @@ export async function LabGrid({ labs, locale }: { labs: Lab[]; locale: Locale })
             <h3 lang={langAttr(lab.name, locale)} className="text-heading-sm text-fg">
               {lab.name.value}
             </h3>
+            {lab.department?.href ? (
+              <Link href={lab.department.href} lang={langAttr(lab.department.name, locale)} className="text-body-sm font-medium text-fac hover:underline">
+                {lab.department.name.value}
+              </Link>
+            ) : null}
             {lab.summary ? (
               <p lang={langAttr(lab.summary, locale)} className="text-body-sm text-fg-muted">
                 {lab.summary.value}

@@ -259,6 +259,11 @@
     "alerts": {
       "text": "Never miss a merit list or exam date. Get alerts by email.",
       "button": "Get alerts"
+    },
+    "gallery": {
+      "eyebrow": "In pictures",
+      "title": "Our campus in photos",
+      "all": "Open the gallery"
     }
   },
   "academics": {
@@ -606,8 +611,8 @@
     "searchLabel": "Search downloads",
     "searchPlaceholder": "e.g. semester regulations, fee, employment form",
     "clearSearch": "Clear search",
-    "categoryLabel": "Category",
-    "allCategories": "All categories",
+    "categoryLabel": "Document type",
+    "allCategories": "All types",
     "downloadCategories": {
       "academic_calendar": "Academic calendar",
       "rules_policies": "Rules & policies",
@@ -652,7 +657,24 @@
     "clearFilters": "Clear search",
     "relatedTitle": "Related news",
     "searchSubmit": "Search",
-    "getAlerts": "Get alerts"
+    "getAlerts": "Get alerts",
+    "view": "View",
+    "sectionLabel": "Section",
+    "sectionAll": "All",
+    "downloadSections": {
+      "syllabus": "Syllabus",
+      "hec": "HEC",
+      "admissions": "Admissions",
+      "regulations": "Regulations",
+      "academics": "Academics",
+      "forms": "Forms"
+    },
+    "sectionEmpty": "No files under {section} yet.",
+    "sectionEmptyHint": "Files appear here once the university publishes them.",
+    "allDepartments": "All departments",
+    "departmentNews": "Department news",
+    "departmentNewsEyebrow": "From our departments",
+    "departmentNewsIntro": "Choose a department to see only its news."
   },
   "organisation": {
     "eyebrow": "University of Swat",
@@ -1160,5 +1182,52 @@
     "offices": "Offices and directorates",
     "facilities": "Campus facilities",
     "loadFailed": "The sitemap could not be loaded. Please try again in a minute."
+  },
+  "gallery": {
+    "title": "Media Gallery",
+    "eyebrow": "In pictures",
+    "intro": "Real photos of the campuses, students and events of the University of Swat, in albums.",
+    "albums": "Albums",
+    "photosCount": "{count, plural, one {# photo} other {# photos}}",
+    "openPhoto": "Open photo",
+    "position": "{current} of {total}",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "close": "Close",
+    "empty": "No albums have been published yet.",
+    "emptyHint": "The Media Cell adds albums here."
+  },
+  "researchOutput": {
+    "eyebrow": "Research output",
+    "title": "Publications",
+    "intro": "Papers, books and reports by University of Swat teachers, approved by their departments.",
+    "search": "Search publications",
+    "searchPlaceholder": "Title, author, journal or year…",
+    "clearSearch": "Clear search",
+    "department": "Department",
+    "allDepartments": "All departments",
+    "type": "Type",
+    "allTypes": "All types",
+    "types": {
+      "journal_article": "Journal article",
+      "conference_paper": "Conference paper",
+      "book": "Book",
+      "book_chapter": "Book chapter",
+      "report": "Report",
+      "thesis": "Thesis",
+      "other": "Publication"
+    },
+    "count": "{count, plural, =0 {No publications} one {# publication} other {# publications}}",
+    "clearFilters": "Clear filters",
+    "featured": "Featured",
+    "view": "View publication",
+    "showMore": "Show more",
+    "empty": "No publications listed yet.",
+    "emptyHint": "Teachers add their publications with their faculty login. They appear here once their department approves them.",
+    "noMatches": "No publication matches your search.",
+    "noMatchesHint": "Try another word, department or type.",
+    "labsEyebrow": "Facilities",
+    "labsTitle": "Labs & facilities",
+    "labsIntro": "Laboratories in our departments, including those being set up or planned."
   }
 }

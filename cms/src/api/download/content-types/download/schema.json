@@ -57,6 +57,22 @@
         }
       }
     },
+    "section": {
+      "type": "enumeration",
+      "enum": [
+        "syllabus",
+        "hec",
+        "admissions",
+        "regulations",
+        "academics",
+        "forms"
+      ],
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
     "description": {
       "type": "text",
       "pluginOptions": {

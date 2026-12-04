@@ -259,6 +259,11 @@
     "alerts": {
       "text": "کوئی میرٹ لسٹ یا امتحان کی تاریخ نہ چھوٹے۔ ای میل پر الرٹس حاصل کریں۔",
       "button": "الرٹس حاصل کریں"
+    },
+    "gallery": {
+      "eyebrow": "تصویروں میں",
+      "title": "ہمارا کیمپس تصویروں میں",
+      "all": "گیلری کھولیں"
     }
   },
   "academics": {
@@ -606,8 +611,8 @@
     "searchLabel": "ڈاؤن لوڈز میں تلاش کریں",
     "searchPlaceholder": "عنوان، زمرہ یا فائل کی قسم",
     "clearSearch": "تلاش صاف کریں",
-    "categoryLabel": "زمرہ",
-    "allCategories": "تمام زمرے",
+    "categoryLabel": "دستاویز کی قسم",
+    "allCategories": "تمام اقسام",
     "downloadCategories": {
       "academic_calendar": "تعلیمی کیلنڈر",
       "rules_policies": "قواعد و پالیسیاں",
@@ -652,7 +657,24 @@
     "clearFilters": "تلاش صاف کریں",
     "relatedTitle": "متعلقہ خبریں",
     "searchSubmit": "تلاش",
-    "getAlerts": "الرٹس حاصل کریں"
+    "getAlerts": "الرٹس حاصل کریں",
+    "view": "دیکھیں",
+    "sectionLabel": "حصہ",
+    "sectionAll": "تمام",
+    "downloadSections": {
+      "syllabus": "نصاب",
+      "hec": "ایچ ای سی",
+      "admissions": "داخلے",
+      "regulations": "ضوابط",
+      "academics": "تعلیمی امور",
+      "forms": "فارم"
+    },
+    "sectionEmpty": "{section} کے حصے میں ابھی کوئی فائل نہیں۔",
+    "sectionEmptyHint": "یونیورسٹی کی جانب سے شائع ہونے پر فائلیں یہاں نظر آئیں گی۔",
+    "allDepartments": "تمام شعبے",
+    "departmentNews": "شعبوں کی خبریں",
+    "departmentNewsEyebrow": "ہمارے شعبوں سے",
+    "departmentNewsIntro": "صرف ایک شعبے کی خبریں دیکھنے کے لیے شعبہ منتخب کریں۔"
   },
   "organisation": {
     "eyebrow": "جامعہ سوات",
@@ -1160,5 +1182,52 @@
     "offices": "دفاتر اور ڈائریکٹوریٹس",
     "facilities": "کیمپس کی سہولیات",
     "loadFailed": "سائٹ میپ لوڈ نہیں ہو سکا۔ براہِ کرم کچھ دیر بعد دوبارہ کوشش کریں۔"
+  },
+  "gallery": {
+    "title": "میڈیا گیلری",
+    "eyebrow": "تصویروں میں",
+    "intro": "جامعہ سوات کے کیمپس، طلبہ اور تقریبات کی اصل تصاویر، البموں میں۔",
+    "albums": "البم",
+    "photosCount": "{count, plural, one {# تصویر} other {# تصاویر}}",
+    "openPhoto": "تصویر کھولیں",
+    "position": "{total} میں سے {current}",
+    "previous": "پچھلی تصویر",
+    "next": "اگلی تصویر",
+    "close": "بند کریں",
+    "empty": "ابھی کوئی البم شائع نہیں ہوا۔",
+    "emptyHint": "میڈیا سیل یہاں البم شامل کرتا ہے۔"
+  },
+  "researchOutput": {
+    "eyebrow": "تحقیقی کام",
+    "title": "تحقیقی اشاعتیں",
+    "intro": "جامعہ سوات کے اساتذہ کے مقالے، کتابیں اور رپورٹیں، جن کی منظوری ان کے شعبوں نے دی ہے۔",
+    "search": "اشاعتیں تلاش کریں",
+    "searchPlaceholder": "عنوان، مصنف، جریدہ یا سال…",
+    "clearSearch": "تلاش صاف کریں",
+    "department": "شعبہ",
+    "allDepartments": "تمام شعبے",
+    "type": "قسم",
+    "allTypes": "تمام اقسام",
+    "types": {
+      "journal_article": "جریدے کا مقالہ",
+      "conference_paper": "کانفرنس مقالہ",
+      "book": "کتاب",
+      "book_chapter": "کتاب کا باب",
+      "report": "رپورٹ",
+      "thesis": "مقالہ (تھیسس)",
+      "other": "اشاعت"
+    },
+    "count": "{count, plural, =0 {کوئی اشاعت نہیں} one {# اشاعت} other {# اشاعتیں}}",
+    "clearFilters": "فلٹر صاف کریں",
+    "featured": "نمایاں",
+    "view": "اشاعت دیکھیں",
+    "showMore": "مزید دکھائیں",
+    "empty": "ابھی کوئی اشاعت درج نہیں۔",
+    "emptyHint": "اساتذہ اپنے فیکلٹی لاگ اِن سے اشاعتیں شامل کرتے ہیں۔ شعبے کی منظوری کے بعد وہ یہاں نظر آتی ہیں۔",
+    "noMatches": "آپ کی تلاش سے کوئی اشاعت نہیں ملی۔",
+    "noMatchesHint": "کوئی اور لفظ، شعبہ یا قسم آزمائیں۔",
+    "labsEyebrow": "سہولیات",
+    "labsTitle": "تجربہ گاہیں اور سہولیات",
+    "labsIntro": "ہمارے شعبوں کی تجربہ گاہیں، بشمول زیرِ تکمیل اور مجوزہ۔"
   }
 }

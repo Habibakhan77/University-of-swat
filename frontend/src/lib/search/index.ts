@@ -1,4 +1,5 @@
 import "server-only";
+import { galleryHref } from "@/lib/strapi/gallery-model";
 import { cacheLife, cacheTag } from "next/cache";
 import { createTranslator } from "next-intl";
 import { routing, type Locale } from "@/i18n/routing";
@@ -86,6 +87,8 @@ async function collect(locale: Locale): Promise<SearchDoc[]> {
     if (group.href) addPage(group.label, group.href, false, null, group.description);
     for (const link of group.links) addPage(link.label, link.href, link.external, group.label, link.description);
   }
+  // The gallery is found by search even when it is not in the menu.
+  addPage(messages.gallery.title, galleryHref, false, null, messages.gallery.intro);
   for (const link of chrome?.externalSystems ?? []) addPage(link.label, link.href, true, null, link.description);
 
   /* News, announcements and events. */

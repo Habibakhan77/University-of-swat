@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { routing, type Locale } from "@/i18n/routing";
 import type { Block } from "./blocks";
 import type { Localized } from "./academics-model";
-import { fetchAll, fetchPairs, guarded, loads, safely, pick, populateImage, selectFields, toRealImage, type Doc, type Loaded } from "./query";
+import { fetchAll, fetchPairs, guarded, loads, safely, pick, populateImage, selectFields, toRealImage, type Doc, type Loaded, type Pair } from "./query";
 import { normalizeHref, type SiteImage } from "./site";
 import type { StrapiMedia } from "./types";
 
@@ -87,7 +87,7 @@ export interface DepartmentSections {
 
 /* ---------- Strapi shapes ---------- */
 
-interface StrapiPublication extends Doc {
+export interface StrapiPublication extends Doc {
   title: string;
   authors: string;
   year: number | null;
@@ -98,7 +98,7 @@ interface StrapiPublication extends Doc {
   url: string | null;
   facultyMember: { slug: string } | null;
 }
-interface StrapiLab extends Doc {
+export interface StrapiLab extends Doc {
   name: string;
   state: LabState;
   summary: string | null;
@@ -137,14 +137,14 @@ const https = (url: string | null | undefined) => (url ? normalizeHref(url) : nu
 const byDepartment = (slug: string) => ({ "filters[department][slug][$eq]": slug });
 
 /** Newest first; shared by the department page and each member's profile. */
-const PUBLICATION_QUERY = {
+export const PUBLICATION_QUERY = {
   "sort[0]": "year:desc",
   "sort[1]": "title:asc",
   ...selectFields("fields", ["title", "authors", "year", "publicationType", "venue", "details", "doi", "url"]),
   "populate[facultyMember][fields][0]": "slug",
 };
 
-const toPublication = (p: StrapiPublication): Publication => ({
+export const toPublication = (p: StrapiPublication): Publication => ({
   id: p.documentId,
   title: p.title,
   authors: p.authors,
@@ -155,6 +155,24 @@ const toPublication = (p: StrapiPublication): Publication => ({
   doi: p.doi,
   href: p.doi ? `https://doi.org/${p.doi}` : https(p.url),
   memberSlug: p.facultyMember?.slug ?? null,
+});
+
+/** Shared by the department page and the Research page. */
+export const LAB_QUERY = {
+  "sort[0]": "order:asc",
+  ...selectFields("fields", ["name", "state", "summary", "description", "inauguratedOn", "sourceUrl"]),
+  ...populateImage("image"),
+};
+
+export const toLab = (p: Pair<StrapiLab>, locale: Locale): Lab => ({
+  id: p.en.documentId,
+  name: pick(p, "name", locale) ?? { value: p.en.name, lang: en },
+  state: p.en.state,
+  summary: pick(p, "summary", locale),
+  description: pick(p, "description", locale),
+  inauguratedOn: p.en.inauguratedOn,
+  image: toRealImage(p.en.image, p.en.name),
+  sourceUrl: https(p.en.sourceUrl),
 });
 
 const EMPTY: DepartmentSections = { publications: [], labs: [], alumni: [], achievements: [], gallery: [] };
@@ -170,12 +188,7 @@ async function loadSections(slug: string, locale: Locale): Promise<Loaded<Depart
       fetchAll<StrapiPublication>("/publications", { ...byDepartment(slug), ...PUBLICATION_QUERY }),
       fetchPairs<StrapiLab>(
         "/labs",
-        {
-          ...byDepartment(slug),
-          "sort[0]": "order:asc",
-          ...selectFields("fields", ["name", "state", "summary", "description", "inauguratedOn", "sourceUrl"]),
-          ...populateImage("image"),
-        },
+        { ...byDepartment(slug), ...LAB_QUERY },
         locale,
       ),
       fetchPairs<StrapiAlumni>(
@@ -213,16 +226,7 @@ async function loadSections(slug: string, locale: Locale): Promise<Loaded<Depart
 
     return {
       publications: publications.map(toPublication),
-      labs: labs.map((p) => ({
-        id: p.en.documentId,
-        name: pick(p, "name", locale) ?? { value: p.en.name, lang: en },
-        state: p.en.state,
-        summary: pick(p, "summary", locale),
-        description: pick(p, "description", locale),
-        inauguratedOn: p.en.inauguratedOn,
-        image: toRealImage(p.en.image, p.en.name),
-        sourceUrl: https(p.en.sourceUrl),
-      })),
+      labs: labs.map((p) => toLab(p, locale)),
       alumni: alumni.map((p) => ({
         id: p.en.documentId,
         name: p.en.name,

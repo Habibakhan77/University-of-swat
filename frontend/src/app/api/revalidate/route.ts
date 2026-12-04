@@ -35,6 +35,7 @@ const TAGS_BY_UID: Record<string, string[]> = {
   "api::alumni-story.alumni-story": ["academics"],
   "api::achievement.achievement": ["academics"],
   "api::gallery-item.gallery-item": ["academics"],
+  "api::gallery-album.gallery-album": ["gallery"],
   // Merit lists and other files attached to programs appear on program pages.
   "api::download.download": ["academics", "downloads"],
   "api::tender.tender": ["tenders"],

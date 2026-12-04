@@ -32,6 +32,7 @@ export const PUBLIC_READ_TYPES = [
   'api::alumni-story.alumni-story',
   'api::achievement.achievement',
   'api::gallery-item.gallery-item',
+  'api::gallery-album.gallery-album',
 ] as const satisfies readonly UID.ContentType[];
 
 export const SINGLE_TYPES: ReadonlySet<string> = new Set([

@@ -2,14 +2,14 @@
 
 import { useDeferredValue, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Download } from "lucide-react";
+import { Download, Eye } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/routing";
 import { langAttr } from "@/lib/strapi/academics-model";
-import { DOWNLOAD_CATEGORIES, formatMonth, formatSize, type DownloadCategory, type DownloadItem } from "@/lib/strapi/notices-model";
+import { DOWNLOAD_CATEGORIES, DOWNLOAD_SECTIONS, formatMonth, formatSize, type DownloadCategory, type DownloadItem, type DownloadSection } from "@/lib/strapi/notices-model";
 import { EmptyState } from "@/components/academics/program-explorer";
-import { ResultCount, SearchField, SelectField, matches, useUrlFilters } from "@/components/academics/filters";
-import { Button } from "@/components/ui/button";
+import { ChipGroup, ResultCount, SearchField, SelectField, matches, useUrlFilters } from "@/components/academics/filters";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { OfficialLanguageNote } from "@/components/ui/language-note";
 import { cn } from "@/lib/cn";
 import { SourceLink } from "@/components/ui/source-link";
@@ -19,21 +19,25 @@ import { FormatIcon } from "./shared";
 const CENTRE_ODD_LAST =
   "lg:[&>li:last-child:nth-child(odd):not(:first-child)]:col-span-2 lg:[&>li:last-child:nth-child(odd):not(:first-child)]:mx-auto lg:[&>li:last-child:nth-child(odd):not(:first-child)]:w-[calc(50%-0.5rem)]";
 
-type Filters = { q: string; category: string };
+type Filters = { q: string; category: string; section: string };
 
 const PAGE = 20;
 const isCategory = (v: string): v is DownloadCategory => (DOWNLOAD_CATEGORIES as readonly string[]).includes(v);
 
-/** Reads ?q= and ?category= from the URL. Rendered inside <Suspense>; the fallback is the full list. */
+const isSection = (v: string): v is DownloadSection => (DOWNLOAD_SECTIONS as readonly string[]).includes(v);
+
+/** Reads ?q=, ?section= and ?category= from the URL. Rendered inside <Suspense>; the fallback is the full list. */
 export function DownloadsExplorerFromUrl({ items }: { items: DownloadItem[] }) {
   const params = useSearchParams();
   const category = params.get("category") ?? "";
+  const section = params.get("section") ?? "";
   return (
     <DownloadsExplorer
       items={items}
       initial={{
         q: params.get("q") ?? "",
         category: isCategory(category) ? category : "",
+        section: isSection(section) ? section : "",
       }}
     />
   );
@@ -46,7 +50,7 @@ export function DownloadsExplorerFromUrl({ items }: { items: DownloadItem[] }) {
 export function DownloadsExplorer({ items, initial }: { items: DownloadItem[]; initial?: Filters }) {
   const t = useTranslations("notices");
   const locale = useLocale() as Locale;
-  const [filters, update] = useUrlFilters<keyof Filters>(initial ?? { q: "", category: "" });
+  const [filters, update] = useUrlFilters<keyof Filters>(initial ?? { q: "", category: "", section: "" });
   const [limit, setLimit] = useState(PAGE);
   const q = useDeferredValue(filters.q);
 
@@ -58,6 +62,7 @@ export function DownloadsExplorer({ items, initial }: { items: DownloadItem[]; i
           item.title.value,
           item.description?.value,
           t(`downloadCategories.${item.category}`),
+          ...item.sections.map((s) => `${s} ${t(`downloadSections.${s}`)}`),
           item.category.replace(/_/g, " "),
           item.file?.format,
         ].join(" "),
@@ -65,21 +70,33 @@ export function DownloadsExplorer({ items, initial }: { items: DownloadItem[]; i
     [items, t],
   );
 
-  const byText = searchable.filter((s) => matches(q, s.text)).map((s) => s.item);
+  const found = searchable.filter((s) => matches(q, s.text)).map((s) => s.item);
+  const section = isSection(filters.section) ? filters.section : "";
+  const byText = section ? found.filter((i) => i.sections.includes(section)) : found;
   const results = filters.category ? byText.filter((i) => i.category === filters.category) : byText;
   const categories = DOWNLOAD_CATEGORIES.map((c) => ({
     value: c,
     count: byText.filter((i) => i.category === c).length,
-  })).filter((c) => items.some((i) => i.category === c.value));
+  })).filter((c) => c.count > 0 || c.value === filters.category);
 
   const set = (patch: Partial<Filters>) => {
     setLimit(PAGE);
     update(patch);
   };
-  const active = Boolean(filters.q || filters.category);
+  const active = Boolean(filters.q || filters.category || filters.section);
 
   return (
     <div className="flex flex-col gap-6">
+      <ChipGroup<DownloadSection>
+        label={t("sectionLabel")}
+        value={section}
+        // Each tab starts with every document type, so an earlier type choice can't leave it empty.
+        onChange={(value) => set({ section: value, category: "" })}
+        options={[
+          { value: "", label: t("sectionAll"), count: items.length },
+          ...DOWNLOAD_SECTIONS.map((s) => ({ value: s, label: t(`downloadSections.${s}`), count: items.filter((i) => i.sections.includes(s)).length })),
+        ]}
+      />
       <div
         role="search"
         aria-label={t("searchLabel")}
@@ -105,7 +122,7 @@ export function DownloadsExplorer({ items, initial }: { items: DownloadItem[]; i
         </SelectField>
       </div>
 
-      <ResultCount onClear={() => set({ q: "", category: "" })} clearLabel={t("resetFilters")} showClear={active}>
+      <ResultCount onClear={() => set({ q: "", category: "", section: "" })} clearLabel={t("resetFilters")} showClear={active}>
         {t("resultsCount", { count: results.length })}
       </ResultCount>
 
@@ -125,6 +142,8 @@ export function DownloadsExplorer({ items, initial }: { items: DownloadItem[]; i
             </div>
           ) : null}
         </>
+      ) : section && !items.some((i) => i.sections.includes(section)) ? (
+        <EmptyState title={t("sectionEmpty", { section: t(`downloadSections.${section}`) })} hint={t("sectionEmptyHint")} />
       ) : (
         <EmptyState title={t("noMatches")} hint={t("downloadsIntro")} />
       )}
@@ -133,62 +152,80 @@ export function DownloadsExplorer({ items, initial }: { items: DownloadItem[]; i
 }
 
 /**
- * A typed document card: an icon for the file format, the title and description, then category, month,
- * format and size. Links to the uploaded file, else to the original on uswat.edu.pk; when both exist the
- * original gets its own small link.
+ * The copy on our own address (the website serves /uploads/… too), because browsers only honour the
+ * `download` attribute for files of the same site.
+ */
+const ownPath = (url: string) => {
+  const at = url.indexOf("/uploads/");
+  return at === -1 ? url : url.slice(at);
+};
+
+/**
+ * A document card: title and description, then category, date, format and size, with a View button (PDFs
+ * and images, which browsers can show) and a Download button. A file only on uswat.edu.pk gets View only.
  */
 function DownloadRow({ item, locale }: { item: DownloadItem; locale: Locale }) {
   const t = useTranslations("notices");
   const tCommon = useTranslations("common");
-  const lang = langAttr(item.title, locale);
-  const href = item.file?.url ?? item.sourceUrl;
-  if (!href) return null;
+  const viewUrl = item.file ? (item.file.format === "PDF" || item.file.image ? item.file.url : null) : item.sourceUrl;
+  if (!item.file && !viewUrl) return null;
   const size = formatSize(item.file?.sizeKb ?? null);
 
   return (
-    <li>
-      <div className="group/file relative flex h-full items-start gap-4 rounded-2xl border border-line bg-surface p-5 shadow-xs transition-[border-color,box-shadow] hover:border-primary-text/40 hover:shadow-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
-        <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-fg">
-          <FormatIcon format={item.file?.format ?? ""} className="size-5" />
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <a
-            href={href}
-            target="_blank"
-            rel="noopener"
-            lang={lang}
-            className="text-body font-semibold text-pretty text-fg outline-none group-hover/file:text-primary-text rtl:text-right after:absolute after:inset-0 after:rounded-2xl after:content-['']"
-          >
-            {item.title.value}
-            <span className="sr-only"> {tCommon("opensInNewTab")}</span>
-          </a>
-          {item.description ? (
-            <p lang={langAttr(item.description, locale)} className="line-clamp-2 text-body-sm text-fg-muted rtl:text-right">
-              {item.description.value}
-            </p>
-          ) : null}
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-fg-subtle">
-            <span className="font-semibold text-fg-muted">{t(`downloadCategories.${item.category}`)}</span>
-            {item.date ? (
-              <>
-                <span aria-hidden>·</span>
-                <time dateTime={item.date.slice(0, 7)}>{formatMonth(item.date, locale)}</time>
-              </>
-            ) : null}
-            {item.file ? (
-              <>
-                <span aria-hidden>·</span>
-                <span lang="en" dir="ltr" className="tabular">
-                  {item.file.format}
-                  {size ? ` · ${size}` : ""}
-                </span>
-              </>
-            ) : null}
+    <li className="flex items-start gap-4 rounded-2xl border border-line bg-surface p-5 shadow-xs">
+      <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-fg">
+        <FormatIcon format={item.file?.format ?? ""} className="size-5" />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-1 self-stretch">
+        <p lang={langAttr(item.title, locale)} className="text-body font-semibold text-pretty text-fg rtl:text-right">
+          {item.title.value}
+        </p>
+        {item.description ? (
+          <p lang={langAttr(item.description, locale)} className="line-clamp-2 text-body-sm text-fg-muted rtl:text-right">
+            {item.description.value}
           </p>
-          {/* Above the card's stretched link, so it stays clickable. */}
-          {item.file && item.sourceUrl ? <SourceLink href={item.sourceUrl} name={item.title.value} className="relative z-10 mt-1" /> : null}
+        ) : null}
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-fg-subtle">
+          <span className="font-semibold text-fg-muted">{t(`downloadCategories.${item.category}`)}</span>
+          {item.date ? (
+            <>
+              <span aria-hidden>·</span>
+              <time dateTime={item.date.slice(0, 7)}>{formatMonth(item.date, locale)}</time>
+            </>
+          ) : null}
+          {item.file ? (
+            <>
+              <span aria-hidden>·</span>
+              <span lang="en" dir="ltr" className="tabular">
+                {item.file.format}
+                {size ? ` · ${size}` : ""}
+              </span>
+            </>
+          ) : null}
+        </p>
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
+          {viewUrl ? (
+            <a href={viewUrl} target="_blank" rel="noopener" className={buttonVariants({ variant: "outline", size: "sm" })}>
+              <Eye aria-hidden />
+              {t("view")}
+              <span className="sr-only">
+                : {item.title.value} {tCommon("opensInNewTab")}
+              </span>
+            </a>
+          ) : null}
+          {item.file ? (
+            <a
+              href={ownPath(item.file.url)}
+              download={`${item.title.value.replace(/[\\/:*?"<>|]+/g, "-")}.${item.file.format.toLowerCase()}`}
+              className={buttonVariants({ variant: "primary", size: "sm" })}
+            >
+              <Download aria-hidden />
+              {t("download")}
+              <span className="sr-only">: {item.title.value}</span>
+            </a>
+          ) : null}
+          {item.file && item.sourceUrl ? <SourceLink href={item.sourceUrl} name={item.title.value} className="self-center" /> : null}
         </div>
-        <Download aria-hidden className="mt-0.5 size-4 shrink-0 text-fg-subtle group-hover/file:text-primary-text" />
       </div>
     </li>
   );

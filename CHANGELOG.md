@@ -1901,3 +1901,17 @@ consistency). Content, data and colours unchanged.
   notices highlighted in Strapi ("Show in ticker") lead the Announcements card, and the news section links to all notices
 - **Sitemap:** `/sitemap` and `/ur/sitemap`, built from the Strapi menu, faculties, departments, offices and facilities;
   linked in the footer beside the A–Z index and listed in `/sitemap.xml`
+
+### Competitor gap check
+
+- **Media Gallery** (`/gallery`, en + ur): "Gallery album" collection (Media Cell), lightbox with keyboard control and
+  photo credits, homepage strip. `npm run gallery-albums` creates five albums from the university's own photos
+  (no illustrations) and never changes an existing album
+- **Publications:** section on the Research page with search, department and type filters and a "featured" switch.
+  Teachers save drafts only; publishing by a Department Editor is the approval (enforced on the server too). The
+  Department Editor's dashboard lists what is waiting. None are invented: the page shows an empty state until one is approved
+- **News:** "Department news" section and a department filter
+- **Downloads centre:** Syllabus, HEC, Admissions, Regulations, Academics and Forms tabs (Download → Section in
+  Strapi), separate View and Download buttons
+- **Labs & facilities** from every department on the Research page
+- Admin roles are reset to their defaults once (roles version 5)

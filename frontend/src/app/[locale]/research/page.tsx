@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { pageMetadata } from "@/lib/seo";
 import { getPosts, newsHref } from "@/lib/strapi/notices";
 import { getResearchPage, getResearchProjects, researchHref, researchPageLoaded } from "@/lib/strapi/organisation";
+import { getResearchOutput } from "@/lib/strapi/research-output";
 import { HeroChip } from "@/components/academics/academic-hero";
 import { accentStyle } from "@/components/academics/faculty-art";
 import { HomeSectionHeader } from "@/components/home/home-section-header";
@@ -13,6 +14,8 @@ import { PostCard } from "@/components/notices/post-card";
 import { SourceNote } from "@/components/notices/shared";
 import { LinkList, OfficeCard } from "@/components/organisation/parts";
 import { ProjectsExplorer } from "@/components/organisation/projects-explorer";
+import { LabGrid } from "@/components/academics/department-sections";
+import { PublicationsExplorer } from "@/components/research/publications-explorer";
 import { PageHero } from "@/components/layout/page-hero";
 import { SmartLink } from "@/components/layout/smart-link";
 import { Container } from "@/components/ui/container";
@@ -48,11 +51,13 @@ const CENTRE_ODD_LAST_MD =
  */
 export default async function ResearchPage() {
   const locale = await resolveLocale();
-  const [page, projects, posts, t, tCommon] = await Promise.all([
+  const [page, projects, posts, output, t, tOutput, tCommon] = await Promise.all([
     getResearchPage(locale),
     getResearchProjects(locale),
     getPosts(locale),
+    getResearchOutput(locale),
     getTranslations({ locale, namespace: "organisation" }),
+    getTranslations({ locale, namespace: "researchOutput" }),
     getTranslations({ locale, namespace: "common" }),
   ]);
   const lang = page && page.lang !== locale ? page.lang : undefined;
@@ -66,13 +71,15 @@ export default async function ResearchPage() {
     { id: "offices", label: t("researchOffices"), show: Boolean(page?.offices.length) },
     { id: "journal", label: t("journal"), show: Boolean(page?.journals.length) },
     { id: "projects", label: t("projects"), show: projects.length > 0 },
+    { id: "publications", label: tOutput("title"), show: true },
+    { id: "labs", label: tOutput("labsTitle"), show: output.labs.length > 0 },
     { id: "conferences", label: t("conferences"), show: conferences.length > 0 || events.length > 0 },
     { id: "resources", label: t("policies"), show: Boolean(page?.resources.length) },
   ].filter((s) => s.show);
   const eyebrow = (id: "offices" | "journal" | "projects" | "conferences" | "resources") => t(`researchEyebrows.${id}`);
 
   return (
-    <ClientMessages namespaces={["organisation"]}>
+    <ClientMessages namespaces={["organisation", "researchOutput"]}>
       <ContentStatusNote locale={locale} loaded={() => researchPageLoaded(locale)} />
       <div style={accentStyle("green")}>
         <PageHero
@@ -173,6 +180,18 @@ export default async function ResearchPage() {
               ) : null}
               <ProjectsExplorer projects={projects} />
               <SourceNote url={page?.projectsSourceUrl ?? null} kind="page" />
+            </Container>
+          ) : null}
+
+          <Container as="section" size="wide" aria-labelledby="publications" className="flex flex-col gap-6">
+            <HomeSectionHeader id="publications" locale={locale} eyebrow={tOutput("eyebrow")} title={tOutput("title")} intro={tOutput("intro")} />
+            <PublicationsExplorer publications={output.publications} />
+          </Container>
+
+          {output.labs.length ? (
+            <Container as="section" size="wide" aria-labelledby="labs" className="flex flex-col gap-6">
+              <HomeSectionHeader id="labs" locale={locale} eyebrow={tOutput("labsEyebrow")} title={tOutput("labsTitle")} intro={tOutput("labsIntro")} />
+              <LabGrid labs={output.labs} locale={locale} className="items-start sm:grid-cols-2 xl:grid-cols-3" />
             </Container>
           ) : null}
 

@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n/routing";
 import { alertsHref } from "@/lib/alerts-model";
 import { azHref } from "@/lib/sitemap-model";
 import { displayName, getAcademicIndex, langAttr } from "@/lib/strapi/academics";
+import { galleryHref } from "@/lib/strapi/gallery-model";
 import { getFacilities, getOffices } from "@/lib/strapi/organisation";
 import { getSiteChrome } from "@/lib/strapi/site";
 
@@ -36,7 +37,7 @@ export interface SitemapSection {
  * a list whose menu section is missing is shown with the other pages at the end.
  */
 export async function getSitemap(locale: Locale): Promise<SitemapSection[]> {
-  const [chrome, academics, offices, facilities, t, tHeader, tAz] = await Promise.all([
+  const [chrome, academics, offices, facilities, t, tHeader, tAz, tGallery] = await Promise.all([
     getSiteChrome(locale),
     getAcademicIndex(locale),
     getOffices(locale),
@@ -44,6 +45,7 @@ export async function getSitemap(locale: Locale): Promise<SitemapSection[]> {
     getTranslations({ locale, namespace: "sitemap" }),
     getTranslations({ locale, namespace: "header" }),
     getTranslations({ locale, namespace: "search.az" }),
+    getTranslations({ locale, namespace: "gallery" }),
   ]);
 
   const extra: Record<string, SitemapBranch[]> = {
@@ -91,6 +93,7 @@ export async function getSitemap(locale: Locale): Promise<SitemapSection[]> {
     more.push(link);
   };
   add({ label: tHeader("getAlerts"), href: alertsHref, external: false });
+  add({ label: tGallery("title"), href: galleryHref, external: false });
   add({ label: tAz("title"), href: azHref, external: false });
   for (const column of chrome?.footerColumns ?? []) {
     for (const link of column.links) add({ label: link.label, href: link.href, external: link.external });

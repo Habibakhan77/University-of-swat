@@ -55,6 +55,7 @@ export interface Post {
   eventEnd: string | null;
   eventLocation: Localized<string> | null;
   department: RelatedUnit | null;
+  departmentSlug: string | null;
   attachments: FileItem[];
   sourceUrl: string | null;
   /** Marked "Featured" in Strapi (Post → isFeatured): leads the News & Events page. */
@@ -109,11 +110,28 @@ export const DOWNLOAD_CATEGORIES = [
 ] as const;
 export type DownloadCategory = (typeof DOWNLOAD_CATEGORIES)[number];
 
+/** The Downloads centre tabs. */
+export const DOWNLOAD_SECTIONS = ["syllabus", "hec", "admissions", "regulations", "academics", "forms"] as const;
+export type DownloadSection = (typeof DOWNLOAD_SECTIONS)[number];
+
+/** The tab a category belongs to by itself; editors can add another one (Download → Section). */
+export const SECTION_OF_CATEGORY: Partial<Record<DownloadCategory, DownloadSection>> = {
+  forms: "forms",
+  rules_policies: "regulations",
+  academic_calendar: "academics",
+  date_sheet: "academics",
+  result: "academics",
+  prospectus: "admissions",
+  merit_list: "admissions",
+};
+
 export interface DownloadItem {
   id: string;
   title: Localized<string>;
   description: Localized<string> | null;
   category: DownloadCategory;
+  /** Downloads centre tabs it is listed under (none: only under All). */
+  sections: DownloadSection[];
   /** Publish date; the page shows month and year only. */
   date: string | null;
   file: FileItem | null;

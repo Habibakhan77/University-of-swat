@@ -27,6 +27,7 @@ const STATIC_PATHS: { path: string; priority: number; changeFrequency: MetadataR
   { path: "/downloads", priority: 0.6, changeFrequency: "weekly" },
   { path: "/administration", priority: 0.6, changeFrequency: "monthly" },
   { path: "/campus-life", priority: 0.5, changeFrequency: "monthly" },
+  { path: "/gallery", priority: 0.5, changeFrequency: "monthly" },
   { path: "/alerts", priority: 0.5, changeFrequency: "yearly" },
   { path: "/a-z", priority: 0.4, changeFrequency: "weekly" },
   { path: "/sitemap", priority: 0.4, changeFrequency: "weekly" },

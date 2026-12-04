@@ -45,6 +45,8 @@ export interface DepartmentCard {
   editors: string[];
   counts: Record<ContentKey, number>;
   pendingDrafts: number;
+  /** Teachers' publications that a Department Editor still has to publish. */
+  awaitingApproval: Array<{ title: string; by: string | null; editUrl: string }>;
   checklist: CheckItem[];
   editUrl: string;
   links: Record<ContentKey, string>;

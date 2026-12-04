@@ -111,6 +111,21 @@ const hasBlocks = (value: unknown) =>
 
 /* ---------- Payloads ---------- */
 
+/** Publications of a department that a teacher saved and nobody has approved (published) yet, newest first. */
+async function publicationsAwaitingApproval(strapi: Core.Strapi, departmentId: string) {
+  const where = { department: { documentId: departmentId }, facultyMember: { documentId: { $notNull: true } } };
+  const rows = (await strapi.db.query(PUBLICATION).findMany({
+    where,
+    select: ['documentId', 'title', 'updatedAt', 'publishedAt'],
+    populate: { facultyMember: { select: ['name'] } },
+    orderBy: { updatedAt: 'desc' },
+  })) as Array<VersionRow & { title: string; facultyMember: { name: string } | null }>;
+  const pending = pendingDocumentIds(rows);
+  return rows
+    .filter((r) => !r.publishedAt && pending.has(r.documentId))
+    .map((r) => ({ title: r.title, by: r.facultyMember?.name ?? null, editUrl: editUrl(PUBLICATION, r.documentId) }));
+}
+
 async function departmentCard(strapi: Core.Strapi, documentId: string) {
   const d = (await strapi.db.query(DEPARTMENT).findOne({
     where: { documentId, locale: 'en', publishedAt: { $null: true } },
@@ -125,6 +140,7 @@ async function departmentCard(strapi: Core.Strapi, documentId: string) {
   }
   // Over everything the editor manages (downloads and research projects too), like the Reports page.
   for (const uid of DEPARTMENT_SCOPED_TYPES) drafts += await pendingDrafts(strapi, uid, where);
+  const awaitingApproval = await publicationsAwaitingApproval(strapi, documentId);
   const contact = d.contact as { email?: string | null; phone?: string | null } | null;
   const checklist = [
     { key: 'overview', label: 'Overview', done: hasBlocks(d.overview) },
@@ -144,6 +160,7 @@ async function departmentCard(strapi: Core.Strapi, documentId: string) {
     editors: parseEmails(d.editorEmails),
     counts,
     pendingDrafts: drafts,
+    awaitingApproval,
     checklist,
     editUrl: editUrl(DEPARTMENT, documentId),
     links: Object.fromEntries(Object.entries(DEPARTMENT_CONTENT).map(([key, uid]) => [key, listUrl(uid)])),
