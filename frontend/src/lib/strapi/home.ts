@@ -482,7 +482,7 @@ async function loadEventsAndNotices(locale: Locale): Promise<Loaded<EventsAndNot
   cacheLife("hours");
 
   return guarded(`events (${locale})`, async () => {
-    const [events, flagged, latest] = await Promise.all([
+    const [events, announcements] = await Promise.all([
       localizedList<StrapiPost>(
         "/posts",
         {
@@ -495,13 +495,7 @@ async function loadEventsAndNotices(locale: Locale): Promise<Loaded<EventsAndNot
         locale,
         12,
       ),
-      // Notices an editor highlighted ("Show in ticker" in Strapi) come first, then the latest announcements.
-      localizedList<StrapiPost>(
-        "/posts",
-        { "filters[category][$eq]": "announcement", "filters[showInTicker][$eq]": true, "sort[0]": "date:desc", ...postFields },
-        locale,
-        2,
-      ),
+      // The latest announcements (the old "Show in ticker" flag is gone with the ticker).
       localizedList<StrapiPost>(
         "/posts",
         { "filters[category][$eq]": "announcement", "sort[0]": "date:desc", ...postFields },
@@ -509,8 +503,6 @@ async function loadEventsAndNotices(locale: Locale): Promise<Loaded<EventsAndNot
         5,
       ),
     ]);
-    const highlighted = new Set(flagged.map((p) => p.documentId));
-    const announcements = [...flagged, ...latest.filter((p) => !highlighted.has(p.documentId))].slice(0, 5);
 
     const now = Date.now();
     const fmt = formatters(locale);

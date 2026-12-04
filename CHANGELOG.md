@@ -1978,3 +1978,17 @@ consistency). Content, data and colours unchanged.
   (`?uswat-category=…`, applied by an invisible edit-view panel, `cms/src/admin/fields/post-category-prefill.tsx`).
 - Users who saved their own dashboard layout add it once with "Add Widget" (Strapi only shows the widgets in a
   saved layout).
+
+## Friendly edit forms (WordPress-style)
+
+- Post (news / notice / event) form: plain-English labels with a short help text under each field, in the order
+  editors fill it in: Title, Category, Summary, Content, Main photo, Publish date, Department, event fields,
+  Attachments, More photos, Featured, Alert, Original link, SEO.
+- "Event starts", "Event ends" and "Event venue" appear only when Category is "event" (Strapi conditional fields,
+  `conditions.visible` in the post schema). Values already stored on other posts are left untouched.
+- The same friendly labels, help texts and order for Gallery album, Download, Faculty Member and Lab / Facility.
+  Applied once from `cms/src/bootstrap/editor-layouts.ts` (bump `LAYOUTS_VERSION` to re-apply); only the
+  Content Manager's form layout changes, never content or permissions.
+- Removed the `showInTicker` field (the ticker is gone): from the post schema, the seed data, the Department
+  Editor's excluded fields and the website's homepage query (the notices list is now simply the latest five).
+  Strapi drops the column on the next start; 12 posts had it switched on, and nothing else reads it.

@@ -410,7 +410,6 @@ export async function runSeed(strapi: Core.Strapi, options: SeedOptions): Promis
           eventEnd: p.eventEnd,
           eventLocation: p.eventLocation,
           isFeatured: p.isFeatured ?? false,
-          showInTicker: p.showInTicker ?? false,
           department,
           seo: seo(p.title, p.excerpt),
         },
