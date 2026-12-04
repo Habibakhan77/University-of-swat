@@ -2000,3 +2000,15 @@ consistency). Content, data and colours unchanged.
   saved). Strapi's resize handle beside it is hidden.
 - Buttons are compact tiles (icon above the label): all in one row on desktop, wrapping evenly on narrower screens
   (three per row on a phone).
+
+## Logo gold (branch `logo-gold`, not merged)
+
+- New design token `logo-gold` (`--logo-gold: #a38e64` in `frontend/src/app/globals.css`), sampled from the
+  crest's outer ring: a muted antique brass, not yellow.
+- Thin decorative details only: the line beside section labels, a thin ring around the crest in the header and
+  footer, the footer dividers (gold at 55%), the stats icons and the hero slider's active dot. Never text,
+  buttons, backgrounds, cards or links; green stays primary, maroon the accent, grey the backgrounds.
+- Every use is `var(--logo-gold, <previous colour>)`: deleting the one `--logo-gold` line switches the gold off
+  and each detail returns to exactly its previous colour (checked in the browser).
+- Strapi admin: a short gold line under the dashboard title and under the university's name on the sign-in page
+  (`cms/src/admin/brand/logo-gold.ts`; delete its `--uswat-logo-gold` line to remove both).

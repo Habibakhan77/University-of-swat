@@ -234,7 +234,7 @@ export async function NoticeDetailPage({ kind, params }: { kind: NoticeKind; par
           <aside className="flex flex-col gap-5 lg:sticky lg:top-28 lg:self-start">
             <section aria-labelledby="notice-details" className="flex flex-col gap-4 rounded-3xl border border-line bg-surface p-6 shadow-xs">
               <h2 id="notice-details" className="inline-flex items-center gap-2 text-overline text-maroon-700 uppercase dark:text-forest-100">
-                <span aria-hidden className="h-0.5 w-6 rounded-full bg-accent" />
+                <span aria-hidden className="h-0.5 w-6 rounded-full bg-[var(--logo-gold,var(--color-accent))]" />
                 {t("details")}
               </h2>
               <dl className="flex flex-col gap-4">

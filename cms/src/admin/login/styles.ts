@@ -157,6 +157,16 @@ export const loginCss = `
     line-height: 1.15;
   }
 
+  /* Thin logo-gold accent line under the name (brand/logo-gold.ts; gone when that token is removed). */
+  .uswat-login-photo .uswat-login-name::after {
+    content: '';
+    display: block;
+    width: 6.4rem;
+    margin-top: 1.6rem;
+    border-top: var(--uswat-logo-gold-rule, none);
+    border-radius: 1px;
+  }
+
   .uswat-login-photo .uswat-login-line {
     max-width: 44rem;
     margin-top: 1.2rem;

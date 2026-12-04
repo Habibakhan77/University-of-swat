@@ -48,7 +48,7 @@ export function AdmissionsBand({ banner, links, image, locale, labels }: Admissi
 
           <div className="flex flex-col items-start gap-4 px-6 pt-8 pb-6 sm:px-10 sm:pt-10 lg:col-start-1 lg:row-start-1 lg:pb-8 xl:py-12 xl:pe-4">
             <p className="inline-flex items-center gap-3 text-overline tracking-[0.18em] text-white uppercase">
-              <span aria-hidden className="h-0.5 w-9 rounded-full bg-current" />
+              <span aria-hidden className="h-0.5 w-9 rounded-full bg-[var(--logo-gold,currentColor)]" />
               {labels.eyebrow}
             </p>
             <h2 id="home-admissions" className={cn("text-display-lg text-balance text-white", serif)}>

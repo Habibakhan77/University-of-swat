@@ -87,7 +87,7 @@ export function AcademicHero({
             )}
           >
             <p className="inline-flex items-center gap-3 text-overline text-forest-100 uppercase">
-              <span aria-hidden className="h-px w-8 bg-current" />
+              <span aria-hidden className="h-px w-8 bg-[var(--logo-gold,currentColor)]" />
               {eyebrow}
             </p>
             <h1

@@ -42,7 +42,7 @@ export function StatsBand({ stats, eyebrow, title, intlLocale, image }: StatsBan
           >
             <div className="flex flex-col gap-3">
               <p className="inline-flex items-center gap-3 text-overline tracking-[0.18em] text-accent-text uppercase">
-                <span aria-hidden className="h-0.5 w-9 rounded-full bg-current" />
+                <span aria-hidden className="h-0.5 w-9 rounded-full bg-[var(--logo-gold,currentColor)]" />
                 {eyebrow}
               </p>
               <h2 id="home-stats" className="text-heading-xl text-balance text-fg xl:text-[2rem]">
@@ -59,7 +59,7 @@ export function StatsBand({ stats, eyebrow, title, intlLocale, image }: StatsBan
                         The icon lives inside <dd>: a <dl> group may only contain <dt> and <dd>. */}
                     <dt className="order-3 text-body-sm font-medium text-fg-muted">{stat.label}</dt>
                     <dd className="order-2 flex flex-col items-center gap-2">
-                      <Icon aria-hidden className="size-8 text-accent-text" strokeWidth={1.5} />
+                      <Icon aria-hidden className="size-8 text-[var(--logo-gold,var(--color-accent-text))]" strokeWidth={1.5} />
                       <span className="text-display-lg leading-none text-primary-text">
                         <StatCounter value={stat.value} suffix={stat.suffix} intlLocale={intlLocale} />
                       </span>

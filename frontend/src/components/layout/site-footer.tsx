@@ -180,11 +180,11 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
                   height={crest.height}
                   sizes="80px"
                   quality={90}
-                  className="size-20 shrink-0 rounded-full object-contain ring-1 ring-white/25"
+                  className="size-20 shrink-0 rounded-full object-contain ring-1 ring-[var(--logo-gold,rgb(255_255_255/0.25))]"
                 />
                 <span
                   aria-hidden
-                  className="h-16 w-px shrink-0 bg-white/25"
+                  className="h-16 w-px shrink-0 bg-[var(--logo-gold-soft,rgb(255_255_255/0.25))]"
                 />
                 <span className="flex min-w-0 flex-col gap-1.5">
                   <span
@@ -259,7 +259,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
               </address>
 
               {chrome?.socialLinks.length ? (
-                <div className="flex flex-col gap-3 border-t border-white/15 pt-4 xl:max-w-sm">
+                <div className="flex flex-col gap-3 border-t border-[var(--logo-gold-soft,rgb(255_255_255/0.15))] pt-4 xl:max-w-sm">
                   <h2 className="text-body-lg font-semibold text-white">
                     {t("followUs")}
                   </h2>
@@ -292,7 +292,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
               ) : null}
             </div>
 
-            <span aria-hidden className="hidden bg-white/15 xl:block" />
+            <span aria-hidden className="hidden bg-[var(--logo-gold-soft,rgb(255_255_255/0.15))] xl:block" />
 
             {/* Strapi link columns + online services: 2 columns on phones, 4 from 640px. */}
             <nav
@@ -342,7 +342,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
           </Container>
         </div>
 
-        <div className="border-t border-white/10 bg-forest-950">
+        <div className="border-t border-[var(--logo-gold-soft,rgb(255_255_255/0.1))] bg-forest-950">
           <Container
             size="wide"
             // End padding keeps "Back to top" and the copyright clear of the floating assistant button.

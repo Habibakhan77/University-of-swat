@@ -65,7 +65,7 @@ export function MilestoneTimeline({ title, milestones, lang }: { title: string; 
     <div className="lg:h-0 lg:min-h-full">
       <div className={cn("flex flex-col rounded-3xl border border-line bg-surface shadow-sm lg:sticky", STICKY_TOP, STICKY_MAX_H)}>
         <h3 className="inline-flex items-center gap-3 px-6 pt-6 pb-6 text-overline text-forest-900 uppercase sm:px-7 sm:pt-7 dark:text-grey-100">
-          <span aria-hidden className="h-0.5 w-8 rounded-full bg-accent" />
+          <span aria-hidden className="h-0.5 w-8 rounded-full bg-[var(--logo-gold,var(--color-accent))]" />
           {title}
         </h3>
         {/* Focusable, so the list can be scrolled from the keyboard where it scrolls. */}
@@ -113,7 +113,7 @@ export function AtAGlance({ title, items, intlLocale }: { title: string; items: 
   return (
     <div className="flex flex-col gap-5">
       <h3 className="inline-flex items-center gap-3 text-overline text-forest-900 uppercase dark:text-grey-100">
-        <span aria-hidden className="h-0.5 w-8 rounded-full bg-accent" />
+        <span aria-hidden className="h-0.5 w-8 rounded-full bg-[var(--logo-gold,var(--color-accent))]" />
         {title}
       </h3>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
@@ -194,7 +194,7 @@ export function CoreValues({ title, values, lang }: { title: string; values: { t
   return (
     <div className="flex flex-col gap-5">
       <h3 className="inline-flex items-center gap-3 text-overline text-forest-900 uppercase dark:text-grey-100">
-        <span aria-hidden className="h-0.5 w-8 rounded-full bg-accent" />
+        <span aria-hidden className="h-0.5 w-8 rounded-full bg-[var(--logo-gold,var(--color-accent))]" />
         {title}
       </h3>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

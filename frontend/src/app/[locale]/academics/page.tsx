@@ -176,7 +176,7 @@ export default async function AcademicsPage() {
                     {faculty.departments.length ? (
                       <>
                         <p className="mb-4 inline-flex items-center gap-3 px-1 text-overline text-fac uppercase">
-                          <span aria-hidden className="h-0.5 w-8 rounded-full bg-accent" />
+                          <span aria-hidden className="h-0.5 w-8 rounded-full bg-[var(--logo-gold,var(--color-accent))]" />
                           {t("departmentsCount", { count: faculty.departments.length })}
                         </p>
                         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-2">

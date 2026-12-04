@@ -55,9 +55,9 @@ export function SectionHeading({
               inverted ? "text-forest-200" : "text-accent-text",
             )}
           >
-            <span aria-hidden className={cn("h-px w-8 bg-current", centered && "hidden")} />
+            <span aria-hidden className={cn("h-px w-8 bg-[var(--logo-gold,currentColor)]", centered && "hidden")} />
             {eyebrow}
-            <span aria-hidden className={cn("h-px w-8 bg-current", !centered && "hidden")} />
+            <span aria-hidden className={cn("h-px w-8 bg-[var(--logo-gold,currentColor)]", !centered && "hidden")} />
           </p>
         ) : null}
         <Heading id={id} className={cn(titleSizes[size], inverted ? "text-grey-50" : "text-fg")}>
