@@ -1992,3 +1992,11 @@ consistency). Content, data and colours unchanged.
 - Removed the `showInTicker` field (the ticker is gone): from the post schema, the seed data, the Department
   Editor's excluded fields and the website's homepage query (the notices list is now simply the latest five).
   Strapi drops the column on the next start; 12 posts had it switched on, and nothing else reads it.
+
+## Quick actions — one row, no empty space
+
+- The Quick actions widget is always full width and only as tall as its buttons (Strapi gives widgets a fixed
+  261px scrolling body and a half-width cell by default; overridden for this widget only, whatever layout a user
+  saved). Strapi's resize handle beside it is hidden.
+- Buttons are compact tiles (icon above the label): all in one row on desktop, wrapping evenly on narrower screens
+  (three per row on a phone).
