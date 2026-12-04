@@ -35,10 +35,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e6e9e8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b100d" },
-  ],
+  // Light by default regardless of the OS setting, so the browser bar matches the light page.
+  themeColor: "#e6e9e8",
 };
 
 export default async function LocaleLayout({ children }: LayoutProps<"/[locale]">) {

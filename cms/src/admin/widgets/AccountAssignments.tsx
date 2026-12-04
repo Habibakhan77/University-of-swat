@@ -77,7 +77,7 @@ export function AccountAssignments() {
           </SingleSelect>
         </Field.Root>
         {department ? (
-          <Box>
+          <Box padding={3} hasRadius background="neutral100" borderColor="neutral200">
             <Flex gap={2} wrap="wrap" paddingBottom={2}>
               {department.isActive ? <Badge active>Active on the website</Badge> : <Badge>Hidden from the website</Badge>}
               <ActionLink to={department.editUrl}>Edit department</ActionLink>
@@ -142,7 +142,7 @@ export function AccountAssignments() {
           </Combobox>
         </Field.Root>
         {member ? (
-          <Box>
+          <Box padding={3} hasRadius background="neutral100" borderColor="neutral200">
             <Typography variant="pi" textColor="neutral600" tag="p">
               {member.accountEmail ? `Linked to ${member.accountEmail}` : 'No login linked.'}
             </Typography>

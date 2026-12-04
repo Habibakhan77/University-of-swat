@@ -55,9 +55,12 @@ function footer(): HTMLElement {
   return el;
 }
 
-/** Strapi keeps the chosen theme here and puts no mark on the page; "system" (the default) follows the device. */
+/**
+ * Strapi keeps the chosen theme here and puts no mark on the page. app.tsx makes "light" the default;
+ * "system" only when a user picks it in their profile.
+ */
 function isDark(): boolean {
-  const theme = window.localStorage.getItem('STRAPI_THEME') ?? 'system';
+  const theme = window.localStorage.getItem('STRAPI_THEME') ?? 'light';
   return theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 }
 

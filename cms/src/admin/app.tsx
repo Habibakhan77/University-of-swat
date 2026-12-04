@@ -7,47 +7,79 @@ import { brandLoginPage } from './login/login';
 const ADMIN_TITLE = 'University of Swat — Admin';
 
 /**
- * University colours (frontend/src/app/globals.css): forest green as the primary colour (buttons, links,
- * active menu items, focus rings), maroon for Strapi's "alternative" accents and the flag's neutral grey for
- * warnings: the university's logo has no gold or yellow, so neither has the admin. White text on primary600
- * (#28492c) is 10.1:1, and on the dark theme's buttons (#447549) 5.4:1. Step 700 is the logo green
- * (#182d1a) and logo maroon (#6d1a1c), both sampled from the crest image.
+ * University colours. The admin opens in the LIGHT theme for everyone (see defaultToLightTheme below);
+ * Strapi's own default would follow the operating system.
+ *
+ * Light theme, matching the website: British Racing Green #004225 as the primary colour (buttons,
+ * active menu item, links, focus rings), Antique Ruby #841B2D for Strapi's "alternative" accents, grey
+ * page #DFE3E2, cards and panels #EEF0EF, borders #C9CDCC. No gold and no pure white: the logo has no
+ * gold, so warnings use the neutral grey. Contrast (WCAG AA, checked): button text #EEF0EF on #004225
+ * 10.2:1; links #004225 on the page 9.0:1 and on cards 10.2:1; body text (neutral800) 11:1; the faintest
+ * text (neutral500) 5.2:1 on the page and 5.9:1 on cards; Antique Ruby 7.5:1 on the page.
+ *
+ * The dark theme (chosen in a user's profile) keeps the lighter forest greens that read on dark grey.
  */
 const forest = {
-  50: '#eef6ee',
-  100: '#d9e9da',
   200: '#b5d3b8',
   300: '#86b68b',
   400: '#5a9660',
   500: '#447549',
-  600: '#28492c',
   700: '#182d1a',
-  800: '#132314',
   900: '#0d190e',
 } as const;
-const maroon = { 100: '#f8e0e1', 200: '#efbdbe', 500: '#ab3537', 600: '#822425', 700: '#6d1a1c' } as const;
-const grey = { 100: '#eef0f0', 200: '#c9cecd', 500: '#6c7473', 600: '#525958', 700: '#3e4443' } as const;
+
+/** British Racing Green and Antique Ruby, with the tints Strapi needs around them. */
+const racingGreen = { 100: '#d2e2d8', 200: '#a9c8b5', 500: '#1f6b47', 600: '#004225', 700: '#00301b' } as const;
+const antiqueRuby = { 100: '#f1dde1', 200: '#e2b8c0', 500: '#a3384c', 600: '#841b2d', 700: '#6a1524' } as const;
+
+/** Light surfaces: page, cards/panels, and the greys between them and the text (all slightly green). */
+const surface = { page: '#dfe3e2', card: '#eef0ef', hover: '#d4d8d7', border: '#c9cdcc' } as const;
 
 const theme = {
   light: {
     colors: {
-      primary100: forest[50],
-      primary200: forest[200],
-      primary500: forest[500],
-      primary600: forest[600],
-      primary700: forest[700],
-      buttonPrimary500: forest[500],
-      buttonPrimary600: forest[600],
-      alternative100: maroon[100],
-      alternative200: maroon[200],
-      alternative500: maroon[500],
-      alternative600: maroon[600],
-      alternative700: maroon[700],
-      warning100: grey[100],
-      warning200: grey[200],
-      warning500: grey[500],
-      warning600: grey[600],
-      warning700: grey[700],
+      // Surfaces. neutral0 is every card, panel, input and menu; neutral100 the page behind them.
+      neutral0: surface.card,
+      buttonNeutral0: surface.card,
+      neutral100: surface.page,
+      neutral150: surface.hover,
+      neutral200: surface.border,
+      neutral300: '#a7afab',
+      neutral400: '#7d8783',
+      // Text greys, darkest last-but-one: each passes 4.5:1 on the page and on cards.
+      neutral500: '#545e5a',
+      neutral600: '#4a5450',
+      neutral700: '#3a4440',
+      neutral800: '#232d29',
+      neutral900: '#18211d',
+      neutral1000: '#0f1613',
+      primary100: racingGreen[100],
+      primary200: racingGreen[200],
+      primary500: racingGreen[500],
+      primary600: racingGreen[600],
+      primary700: racingGreen[700],
+      buttonPrimary500: racingGreen[500],
+      buttonPrimary600: racingGreen[600],
+      alternative100: antiqueRuby[100],
+      alternative200: antiqueRuby[200],
+      alternative500: antiqueRuby[500],
+      alternative600: antiqueRuby[600],
+      alternative700: antiqueRuby[700],
+      // Grey, not gold, for warnings.
+      warning100: '#e4e7e6',
+      warning200: surface.border,
+      warning500: '#6c7473',
+      warning600: '#525958',
+      warning700: '#3e4443',
+      // Darker than Strapi's defaults so status text stays readable on the grey page.
+      success100: '#d9e8dc',
+      success200: '#b3d1ba',
+      success600: '#2d6a3e',
+      success700: '#245533',
+      danger100: '#f3dedb',
+      danger200: '#e6b8b2',
+      danger600: '#b42318',
+      danger700: '#912018',
     },
   },
   dark: {
@@ -108,6 +140,27 @@ function brandFavicon() {
   icon.type = 'image/png';
   icon.href = crest;
   document.head.appendChild(icon);
+}
+
+/**
+ * Light theme by default for every user, instead of Strapi's "system" (which follows the device).
+ * Strapi reads its theme from localStorage when the admin first renders, after register(), so this runs
+ * there. A user who later picks Dark or System in their profile keeps that choice: the "system" value
+ * Strapi saved before this change (it stores it on every profile save) is turned into "light" once,
+ * and the marker key stops that from happening again.
+ */
+function defaultToLightTheme() {
+  const key = 'STRAPI_THEME';
+  const migrated = 'USWAT_LIGHT_DEFAULT';
+  try {
+    const current = window.localStorage.getItem(key);
+    if (current === null || (current === 'system' && window.localStorage.getItem(migrated) === null)) {
+      window.localStorage.setItem(key, 'light');
+    }
+    window.localStorage.setItem(migrated, '1');
+  } catch {
+    // Storage blocked: Strapi falls back to its own default for this visit.
+  }
 }
 
 /**
@@ -175,6 +228,7 @@ export default {
     notifications: { releases: false },
   },
   register(app: StrapiApp) {
+    defaultToLightTheme();
     disableGuidedTour();
     void dismissMediaLibraryBanner();
     app.addMenuLink({

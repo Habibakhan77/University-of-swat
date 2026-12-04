@@ -3,48 +3,36 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { THEME_STORAGE_KEY } from "./theme-script";
 
-export type ThemePreference = "light" | "dark" | "system";
+/** Light is the default; dark only after the visitor chooses it. The OS setting is not followed. */
+export type ThemePreference = "light" | "dark";
 
 const EVENT = "uswat-theme-change";
-const media = "(prefers-color-scheme: dark)";
-
-function isPreference(value: string | null): value is ThemePreference {
-  return value === "light" || value === "dark" || value === "system";
-}
 
 function readPreference(): ThemePreference {
   try {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    return isPreference(stored) ? stored : "system";
+    return localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
   } catch {
-    return "system";
+    return "light";
   }
 }
 
 function apply(preference: ThemePreference): void {
-  const dark = preference === "dark" || (preference === "system" && window.matchMedia(media).matches);
+  const dark = preference === "dark";
   const root = document.documentElement;
   root.classList.toggle("dark", dark);
   root.style.colorScheme = dark ? "dark" : "light";
 }
 
 function subscribe(onChange: () => void): () => void {
-  const mql = window.matchMedia(media);
-  const onSystem = () => {
-    if (readPreference() === "system") apply("system");
-    onChange();
-  };
   const onStorage = (event: StorageEvent) => {
     if (event.key === THEME_STORAGE_KEY) {
       apply(readPreference());
       onChange();
     }
   };
-  mql.addEventListener("change", onSystem);
   window.addEventListener("storage", onStorage);
   window.addEventListener(EVENT, onChange);
   return () => {
-    mql.removeEventListener("change", onSystem);
     window.removeEventListener("storage", onStorage);
     window.removeEventListener(EVENT, onChange);
   };
