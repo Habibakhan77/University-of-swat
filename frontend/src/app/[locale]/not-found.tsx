@@ -1,8 +1,7 @@
 import { ArrowRight, BookOpen, GraduationCap, Landmark, Newspaper, Phone } from "lucide-react";
-import { Suspense } from "react";
 import { useTranslations } from "next-intl";
 import { Rosette } from "@/components/brand/motifs";
-import { NotFoundIntro, NotFoundIntroView } from "@/components/layout/not-found-intro";
+import { NotFoundIntro } from "@/components/layout/not-found-intro";
 import { Container } from "@/components/ui/container";
 import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
@@ -19,13 +18,12 @@ const SUGGESTIONS = [
 export default function NotFound() {
   const t = useTranslations("notFound");
   const missing = { eyebrow: t("eyebrow"), title: t("title"), text: t("text") };
+  const outage = { eyebrow: t("outage.eyebrow"), title: t("outage.title"), text: t("outage.text") };
   return (
     <Container size="content" className="flex flex-col gap-8 py-section">
       <div className="flex flex-col items-start gap-5">
         <Rosette className="size-10 text-accent-text" />
-        <Suspense fallback={<NotFoundIntroView {...missing} />}>
-          <NotFoundIntro missing={missing} />
-        </Suspense>
+        <NotFoundIntro missing={missing} outage={outage} />
         <p className="text-body-sm text-fg-subtle">
           {t("searchHint")} <kbd className="rounded-md border border-line-strong bg-surface px-1.5 py-0.5 font-sans text-caption">Ctrl K</kbd>
         </p>

@@ -1932,3 +1932,12 @@ consistency). Content, data and colours unchanged.
 - Error and info boxes use slightly deeper tints. Green sections, footer text and dark mode unchanged
 - Form field borders use `--field-line` (`#727A78`, at least 3:1 against every grey, WCAG 1.4.11)
 - Ctrl+K search: the results list can be focused with Tab and scrolled with the keyboard
+
+## Small fixes — dev overlay issue and faded cards
+
+- Dev overlay "1 Issue" (`[strapi] health check failed: … timeout`): Next renders the 404 page on the server
+  with every page, so its Strapi health check ran on every page load and logged an error whenever Strapi was
+  slow. The 404 page now asks `/api/strapi-status` from the browser, only when it is actually shown
+- Scroll fade-in can no longer leave a card faded: blocks stay visible until they are about to scroll up into
+  view, then play a short fade that always finishes. Fast scrolling, anchors, printing and full-page
+  screenshots show every card. Reduced motion: no animation. Past events keep the "Recent" label at full strength

@@ -595,7 +595,7 @@
 
   /*
    * Scroll reveal (components/ui/reveal.tsx + reveal-observer.tsx): blocks below the fold at load fade
-   * and rise in once they enter the screen. It runs on the Web Animations API, so it needs no CSS here
+   * and rise in as they come up from below; they are never hidden while waiting. It runs on the Web Animations API, so it needs no CSS here
    * and never changes DOM attributes React hydrates. Blocks on screen at load are never touched (first
    * paint, LCP and CLS unaffected); without JavaScript or with reduced motion everything is visible.
    */
