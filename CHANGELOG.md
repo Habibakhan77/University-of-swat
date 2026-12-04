@@ -1964,3 +1964,17 @@ consistency). Content, data and colours unchanged.
   `#727A78` in the light theme: 3.9:1 against the field, 3.4:1 against the page, 3.1:1 against a disabled field
   (WCAG 1.4.11). Card, table and divider borders stay `#C9CDCC`. Focused fields keep the green ring and fields
   with an error keep the red outline; the dark theme is unchanged (`cms/src/admin/fields/field-outlines.ts`).
+
+## Admin dashboard — Quick actions
+
+- New "Quick actions" widget, first on the admin dashboard: large buttons that open the right page directly.
+  Green buttons for adding (+ Add news, + Add notice / alert, + Add event, Upload photos (Gallery), Add download
+  (PDF)); grey cards with a maroon icon for Edit homepage, Edit my department and View website (new tab).
+- Buttons follow the signed-in user's admin permissions: the Media Cell sees news/notice/event and gallery
+  albums; Department Editors see their department's posts, gallery photos, downloads and "Edit my department";
+  Faculty Members see only "Edit my profile" and "+ Add publication"; "Edit homepage" needs homepage edit rights.
+  No permissions changed: the widget only reads them.
+- "Add notice / alert" and "Add event" open a new post with the category already chosen
+  (`?uswat-category=…`, applied by an invisible edit-view panel, `cms/src/admin/fields/post-category-prefill.tsx`).
+- Users who saved their own dashboard layout add it once with "Add Widget" (Strapi only shows the widgets in a
+  saved layout).

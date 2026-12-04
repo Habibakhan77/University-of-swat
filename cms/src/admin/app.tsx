@@ -1,7 +1,8 @@
 import type { StrapiApp } from '@strapi/strapi/admin';
-import { Bell, ChartPie, File, User } from '@strapi/icons';
+import { Bell, ChartPie, File, Lightning, User } from '@strapi/icons';
 import crest from './extensions/uswat-logo.png';
 import { darkenFieldOutlines } from './fields/field-outlines';
+import { PostCategoryPrefill } from './fields/post-category-prefill';
 import { brandLoginPage } from './login/login';
 
 /** Shown in the browser tab; Strapi's own pages set "<page> | Strapi", rewritten in bootstrap(). */
@@ -250,6 +251,14 @@ export default {
     });
     // A reducer, so the university widgets come before Strapi's own (last edited entries, statistics…).
     app.widgets.register((builtIn) => [
+      // First, so it sits at the top of the dashboard. Shown to everyone; it lists only the buttons the
+      // signed-in user's permissions allow (widgets/QuickActions.tsx).
+      {
+        id: 'uswat-quick-actions',
+        icon: Lightning,
+        title: { id: 'uswat.widget.quickActions', defaultMessage: 'Quick actions' },
+        component: async () => (await import('./widgets/QuickActions')).QuickActions,
+      },
       {
         id: 'uswat-dashboard',
         icon: ChartPie,
@@ -276,7 +285,12 @@ export default {
       ...builtIn.filter((widget) => widget.id !== 'deploy-now'),
     ]);
   },
-  bootstrap() {
+  bootstrap(app: StrapiApp) {
+    // "Add event" / "Add notice" on the dashboard open a new post with that category chosen.
+    const contentManager = app.getPlugin('content-manager') as unknown as {
+      apis: { addEditViewSidePanel: (panels: Array<typeof PostCategoryPrefill>) => void };
+    };
+    contentManager.apis.addEditViewSidePanel([PostCategoryPrefill]);
     brandDocumentTitle();
     brandFavicon();
     brandLoginPage();
