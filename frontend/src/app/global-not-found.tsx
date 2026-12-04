@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { inter, nastaliq } from "@/lib/fonts";
+import { ThemeScript } from "@/components/theme/theme-script";
 
 export const metadata: Metadata = { title: "Page not found · University of Swat", robots: { index: false } };
 
@@ -13,7 +14,11 @@ export const metadata: Metadata = { title: "Page not found · University of Swat
  */
 export default function GlobalNotFound() {
   return (
-    <html lang="en" className={`${inter.variable} ${nastaliq.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${nastaliq.variable}`}>
+      <head>
+        {/* Same theme as the rest of the site: dark stays dark. */}
+        <ThemeScript />
+      </head>
       <body className="flex min-h-dvh items-center justify-center bg-canvas p-6 text-fg">
         <div className="flex max-w-md flex-col gap-4 text-center">
           <p className="text-overline text-accent-text uppercase">Error 404</p>

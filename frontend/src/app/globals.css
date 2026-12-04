@@ -45,9 +45,9 @@
 
   /* Silver — neutral: page (50), section panels (200), borders and dividers (300), text (500 and up). */
   --color-grey-0: #ffffff;
-  --color-grey-50: #eef0ef;
-  --color-grey-100: #e8ebea;
-  --color-grey-200: #e3e6e5;
+  --color-grey-50: #e6e9e8;
+  --color-grey-100: #e2e5e4;
+  --color-grey-200: #dde1e0;
   --color-grey-300: #c9cdcc;
   --color-grey-400: #9aa1a0;
   --color-grey-500: #6c7473;
@@ -242,13 +242,14 @@
   color-scheme: light;
   --shadow-rgb: 0 38 22;
 
-  --silver-from: #f3f4f4;
-  --silver-to: #e6e8e7;
+  --silver-from: var(--color-grey-200);
+  --silver-to: var(--color-grey-200);
   --green-from: var(--color-forest-700);
   --green-to: var(--color-forest-600);
 
   --canvas: var(--color-grey-50);
-  /* Section panels are a step darker than the silver page; borders a step darker again. */
+  /* Grey page (#e6e9e8), alternate sections a step darker (#dde1e0), borders darker again (#c9cdcc).
+     Cards, forms and the header stay white (--surface) so they stand out. */
   --canvas-subtle: var(--color-grey-200);
   --surface: var(--color-grey-0);
   --surface-raised: var(--color-grey-0);
@@ -257,8 +258,8 @@
   --line-strong: #adb3b1;
   --fg: #151918;
   --fg-muted: var(--color-grey-600);
-  --fg-subtle: #5c6463;
-  --fg-inverse: var(--color-grey-50);
+  --fg-subtle: #535a59;
+  --fg-inverse: #eef0ef;
   --ring: var(--color-forest-600);
 
   --primary: var(--color-forest-700);
@@ -348,9 +349,9 @@
   --info-soft-fg: #a9cbe8;
 }
 
-/* The header keeps its own greys (hover fills, hairlines) on its white bar. */
+/* The header keeps its own lighter greys (hover fills, hairlines) on its white bar. */
 :root:not(.dark) header[data-scrolled] {
-  --canvas-subtle: var(--color-grey-50);
+  --canvas-subtle: #eef0ef;
   --line: var(--color-grey-300);
 }
 

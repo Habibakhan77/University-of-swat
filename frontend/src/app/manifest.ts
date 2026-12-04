@@ -12,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Official website of the University of Swat, Charbagh, Swat, Khyber Pakhtunkhwa.",
     start_url: "/",
     display: "browser",
-    background_color: "#eef0ef",
+    background_color: "#e6e9e8",
     theme_color: "#132314",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

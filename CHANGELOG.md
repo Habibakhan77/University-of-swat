@@ -1915,3 +1915,10 @@ consistency). Content, data and colours unchanged.
   Strapi), separate View and Download buttons
 - **Labs & facilities** from every department on the Research page
 - Admin roles are reset to their defaults once (roles version 5)
+
+## HOD feedback — grey page background
+
+- Light mode page background is a clearly visible grey (`#E6E9E8`) on every page; alternate sections `#DDE1E0`,
+  borders `#C9CDCC`. Cards, forms and the header stay white. Green sections, footer and dark mode unchanged
+- Small grey text darkened slightly (`#535A59`) so it keeps WCAG AA contrast on the darker sections
+- The 404 page now follows dark mode (it is drawn in the browser, so the theme script now also runs there)
