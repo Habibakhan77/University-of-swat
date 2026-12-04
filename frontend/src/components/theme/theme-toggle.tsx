@@ -22,7 +22,7 @@ interface ThemeToggleProps {
 
 /**
  * One button that switches between light and dark (a `role="switch"`, on = dark). Until the visitor
- * picks, the site follows the operating system. The icon is chosen with the `dark:` variant, so the
+ * picks, the site is light (the operating system setting is not followed). The icon is chosen with the `dark:` variant, so the
  * server render already shows the right one and nothing flashes during hydration.
  */
 export function ThemeToggle({

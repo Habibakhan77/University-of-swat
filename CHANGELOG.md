@@ -1941,3 +1941,19 @@ consistency). Content, data and colours unchanged.
 - Scroll fade-in can no longer leave a card faded: blocks stay visible until they are about to scroll up into
   view, then play a short fade that always finishes. Fast scrolling, anchors, printing and full-page
   screenshots show every card. Reduced motion: no animation. Past events keep the "Recent" label at full strength
+
+## Light by default (website and Strapi admin)
+
+- Website: always opens in light mode, even when the visitor's device is set to dark. Dark mode only after the
+  moon toggle is clicked; the choice is saved (`localStorage` key `uswat-theme`) and the sun brings light back.
+  The inline head script sets the theme before first paint, so nothing flashes. An old saved "system" value now
+  means light. The browser bar colour (`theme-color`) is the light grey for everyone.
+- Strapi admin: opens in light mode for every user instead of following the device (`STRAPI_THEME` set to
+  `light` before the admin renders; a one-time migration turns Strapi's old stored "system" into light). Users can
+  still pick Dark or System in their profile, and that choice is kept.
+- Admin light theme matches the website: primary British Racing Green `#004225` (buttons, active menu, links),
+  accent Antique Ruby `#841B2D`, page `#DFE3E2`, cards and panels `#EEF0EF`, borders `#C9CDCC`, slightly green
+  text greys. No gold, no pure white. Every text colour checked at WCAG AA (faintest grey 5.2:1 on the page).
+- Dashboard widgets: stat cards are grey cards with a border and green numbers; faculty login entries and the
+  department/faculty assignment panels sit on grey cards. Split-screen login page unchanged (its fields now use
+  the light grey field colour). No permissions, content or data changed.

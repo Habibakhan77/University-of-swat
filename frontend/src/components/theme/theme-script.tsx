@@ -4,7 +4,8 @@ import { useLayoutEffect } from "react";
 
 /**
  * Runs before first paint so the page never flashes the wrong theme.
- * Reads the saved choice ("light" | "dark" | "system") from localStorage; default is "system".
+ * Light is the default for everyone: the operating system's dark setting is deliberately ignored.
+ * Only a saved "dark" (the visitor clicked the moon) turns dark on; anything else is light.
  *
  * React warns about (and never runs) a script it renders on the client. The server HTML carries it
  * as a normal script, which the browser runs while parsing; on the client the same element is
@@ -15,13 +16,13 @@ import { useLayoutEffect } from "react";
  */
 export const THEME_STORAGE_KEY = "uswat-theme";
 
-const script = `(function(){try{var t=localStorage.getItem("${THEME_STORAGE_KEY}");var d=t==="dark"||((t===null||t==="system")&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";}catch(e){}})();`;
+const script = `(function(){try{var t=localStorage.getItem("${THEME_STORAGE_KEY}");var d=t==="dark";var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";}catch(e){}})();`;
 
 /** The inline script above, for the browser. */
 function applySavedTheme() {
   try {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    const dark = saved === "dark" || ((saved === null || saved === "system") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const dark = saved === "dark";
     document.documentElement.classList.toggle("dark", dark);
     document.documentElement.style.colorScheme = dark ? "dark" : "light";
   } catch {

@@ -4,18 +4,21 @@ import { Box, Flex, LinkButton, Typography } from '@strapi/design-system';
 import { CheckCircle, WarningCircle } from '@strapi/icons';
 import type { CheckItem } from './api';
 
-/** A number with a label, optionally linking to the list it counts. */
+/**
+ * A number with a label, optionally linking to the list it counts. A grey card (the page grey, inside the
+ * lighter widget panel) with a border, the number in British Racing Green (9:1 on the grey).
+ */
 export function Stat({ label, value, hint, to }: { label: string; value: number; hint?: string; to?: string }) {
   const body = (
-    <Box padding={3} hasRadius background="neutral100" height="100%">
-      <Typography variant="beta" tag="p" textColor="neutral800">
+    <Box padding={3} hasRadius background="neutral100" borderColor="neutral200" height="100%">
+      <Typography variant="beta" tag="p" textColor="primary600">
         {value.toLocaleString('en')}
       </Typography>
-      <Typography variant="pi" textColor="neutral600">
+      <Typography variant="pi" fontWeight="semiBold" textColor="neutral800">
         {label}
       </Typography>
       {hint ? (
-        <Typography variant="pi" textColor="neutral500" tag="p">
+        <Typography variant="pi" textColor="neutral600" tag="p">
           {hint}
         </Typography>
       ) : null}

@@ -193,7 +193,7 @@ export function FacultyLogins({ departmentNames }: { departmentNames: string[] }
               const login = m.login as FacultyLogin;
               const token = fresh[login.email] ?? login.registrationToken;
               return (
-                <Box tag="li" key={m.documentId} padding={2} hasRadius borderColor="neutral200">
+                <Box tag="li" key={m.documentId} padding={2} hasRadius background="neutral100" borderColor="neutral200">
                   <Flex gap={2} justifyContent="space-between" alignItems="flex-start" wrap="wrap">
                     <Box>
                       <Typography variant="omega" fontWeight="semiBold" tag="p">
