@@ -1957,3 +1957,10 @@ consistency). Content, data and colours unchanged.
 - Dashboard widgets: stat cards are grey cards with a border and green numbers; faculty login entries and the
   department/faculty assignment panels sit on grey cards. Split-screen login page unchanged (its fields now use
   the light grey field colour). No permissions, content or data changed.
+
+## Admin form fields — 3:1 outlines
+
+- Admin form field outlines (text, email, password, number, date/time, select, combobox, textarea, JSON) are
+  `#727A78` in the light theme: 3.9:1 against the field, 3.4:1 against the page, 3.1:1 against a disabled field
+  (WCAG 1.4.11). Card, table and divider borders stay `#C9CDCC`. Focused fields keep the green ring and fields
+  with an error keep the red outline; the dark theme is unchanged (`cms/src/admin/fields/field-outlines.ts`).

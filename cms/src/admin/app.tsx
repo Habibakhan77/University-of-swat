@@ -1,6 +1,7 @@
 import type { StrapiApp } from '@strapi/strapi/admin';
 import { Bell, ChartPie, File, User } from '@strapi/icons';
 import crest from './extensions/uswat-logo.png';
+import { darkenFieldOutlines } from './fields/field-outlines';
 import { brandLoginPage } from './login/login';
 
 /** Shown in the browser tab; Strapi's own pages set "<page> | Strapi", rewritten in bootstrap(). */
@@ -12,7 +13,8 @@ const ADMIN_TITLE = 'University of Swat — Admin';
  *
  * Light theme, matching the website: British Racing Green #004225 as the primary colour (buttons,
  * active menu item, links, focus rings), Antique Ruby #841B2D for Strapi's "alternative" accents, grey
- * page #DFE3E2, cards and panels #EEF0EF, borders #C9CDCC. No gold and no pure white: the logo has no
+ * page #DFE3E2, cards and panels #EEF0EF, borders #C9CDCC (form fields get a darker #727A78 outline,
+ * fields/field-outlines.ts). No gold and no pure white: the logo has no
  * gold, so warnings use the neutral grey. Contrast (WCAG AA, checked): button text #EEF0EF on #004225
  * 10.2:1; links #004225 on the page 9.0:1 and on cards 10.2:1; body text (neutral800) 11:1; the faintest
  * text (neutral500) 5.2:1 on the page and 5.9:1 on cards; Antique Ruby 7.5:1 on the page.
@@ -278,6 +280,7 @@ export default {
     brandDocumentTitle();
     brandFavicon();
     brandLoginPage();
+    darkenFieldOutlines();
   },
 };
 
