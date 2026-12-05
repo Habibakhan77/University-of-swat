@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ArrowRight, BookOpen, Building2, CalendarDays, CalendarRange, Cog, FlaskConical, GraduationCap, Layers, MapPin, Newspaper, Trophy, UserCheck, Users } from "lucide-react";
+import { ArrowRight, BookOpen, Building2, CalendarDays, CalendarRange, Cog, FlaskConical, GraduationCap, Layers, MapPin, Newspaper, Trophy, Users } from "lucide-react";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@/i18n/locale";
@@ -37,7 +37,7 @@ import {
   GalleryGrid,
   LabGrid,
 } from "@/components/academics/department-sections";
-import { DepartmentLogoHero, DepartmentStrip, LogoHeroBadge, LogoHeroChip } from "@/components/academics/department-logo-hero";
+import { DepartmentStrip, HeroLogo } from "@/components/academics/department-logo";
 import { PublicationCard } from "@/components/academics/publication-card";
 import { PostCard } from "@/components/notices/post-card";
 import { PersonCard, ProgramCard } from "@/components/academics/cards";
@@ -45,7 +45,7 @@ import { accentStyle, FacultyArt } from "@/components/academics/faculty-art";
 import { ContactDetails, EnglishOnlyNote, FactList, SidePanel, type Fact } from "@/components/academics/panels";
 import { HomeSectionHeader } from "@/components/home/home-section-header";
 import { PageHero } from "@/components/layout/page-hero";
-import { ButtonLink, buttonVariants } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { RichText } from "@/components/ui/rich-text";
 import { SectionNav } from "@/components/ui/section-nav";
@@ -123,12 +123,10 @@ export default async function DepartmentPage({ params }: Props) {
   const latestAchievement = sections.achievements[0];
   // The head of department first (featured, full width), then everyone in the department's own order.
   const people = [...members].sort((a, b) => Number(b.isHead) - Number(a.isHead));
-  // PhD holders: the qualification says so, or the name carries the "Dr." title (most profiles list no degree yet).
-  const phdCount = members.filter((m) => /\bph\.?\s?d\b/i.test(m.qualification?.value ?? "") || /^dr\.?\s/i.test(m.name.value)).length;
   const publications = [...sections.publications].sort(byNewest);
   const recentPublications = publications.slice(0, 6);
   const publicationsHref = `${department.href}/publications`;
-  // A department with its own logo gets the logo design (split hero, underlined tabs, gear marks, footer strip).
+  // A department with its own logo shows it in the hero corner, and gets underlined tabs, gear marks and a footer strip.
   const logo = detail.logo;
   const marker = logo ? <Cog aria-hidden className="size-3.5 text-(--dept-silver)" /> : undefined;
 
@@ -203,74 +201,38 @@ export default async function DepartmentPage({ params }: Props) {
     <div style={accentStyle(faculty.accent)} className={logo ? departmentThemeClass(department.slug) : undefined}>
       <ContentStatusNote locale={locale} loaded={() => departmentLoaded(department.slug, locale)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structured)} />
-      {logo ? (
-        <DepartmentLogoHero
-          locale={locale}
-          breadcrumbs={breadcrumbs}
-          eyebrow={{ value: faculty.name.value, lang: langAttr(faculty.name, locale) }}
-          title={name}
-          titleLang={langAttr(department.name, locale)}
-          intro={department.summary?.value}
-          introLang={langAttr(department.summary, locale)}
-          logo={logo}
-          chips={
-            <>
-              <LogoHeroChip icon={GraduationCap}>{t("programsCount", { count: programs.length })}</LogoHeroChip>
-              <LogoHeroChip icon={Users}>{t("membersCount", { count: members.length })}</LogoHeroChip>
-              {phdCount ? <LogoHeroChip icon={UserCheck}>{td("phdCount", { count: phdCount })}</LogoHeroChip> : null}
-              {publications.length ? <LogoHeroChip icon={BookOpen}>{td("publicationsCount", { count: publications.length })}</LogoHeroChip> : null}
-            </>
-          }
-          badge={
-            achievementTitle ? (
-              <LogoHeroBadge icon={Trophy} label={td("latestAchievement")} title={achievementTitle.value} titleLang={achievementTitle.lang} href="#achievements" />
-            ) : null
-          }
-          actions={
-            <>
-              <a href="#programs" className={buttonVariants({ variant: "primary" })}>
-                {td("explorePrograms")}
-                <ArrowRight aria-hidden className="rtl:-scale-x-100" />
-              </a>
-              <a href="#members" className={buttonVariants({ variant: "outline" })}>
-                {td("meetFaculty")}
-              </a>
-            </>
-          }
-        />
-      ) : (
-        <PageHero
-          locale={locale}
-          image={department.image}
-          art={<FacultyArt id={`department-${department.slug}`} accent={faculty.accent} icon={iconFor(faculty.icon)} />}
-          breadcrumbs={breadcrumbs}
-          eyebrow={<span lang={langAttr(facultyLabel, locale)}>{facultyLabel.value}</span>}
-          title={name}
-          titleLang={langAttr(department.name, locale)}
-          intro={department.summary?.value}
-          introLang={langAttr(department.summary, locale)}
-          meta={
-            <>
-              <HeroChip icon={GraduationCap}>{t("programsCount", { count: programs.length })}</HeroChip>
-              <HeroChip icon={Users}>{t("membersCount", { count: members.length })}</HeroChip>
-              {detail.establishedYear ? (
-                <HeroChip icon={CalendarDays}>
-                  {t("established")} <span className="tabular">{detail.establishedYear}</span>
-                </HeroChip>
-              ) : null}
-              {/* The department's newest achievement (the list is newest first), linking to the Achievements section. */}
-              {achievementTitle ? (
-                <HeroChip icon={Trophy} href="#achievements">
-                  <span className="sr-only">{td("latestAchievement")}: </span>
-                  <span lang={achievementTitle.lang} title={achievementTitle.value} className="min-w-0 truncate">
-                    {achievementTitle.value}
-                  </span>
-                </HeroChip>
-              ) : null}
-            </>
-          }
-        />
-      )}
+      <PageHero
+        locale={locale}
+        image={department.image}
+        art={<FacultyArt id={`department-${department.slug}`} accent={faculty.accent} icon={iconFor(faculty.icon)} />}
+        breadcrumbs={breadcrumbs}
+        eyebrow={<span lang={langAttr(facultyLabel, locale)}>{facultyLabel.value}</span>}
+        title={name}
+        titleLang={langAttr(department.name, locale)}
+        intro={department.summary?.value}
+        introLang={langAttr(department.summary, locale)}
+        meta={
+          <>
+            <HeroChip icon={GraduationCap}>{t("programsCount", { count: programs.length })}</HeroChip>
+            <HeroChip icon={Users}>{t("membersCount", { count: members.length })}</HeroChip>
+            {detail.establishedYear ? (
+              <HeroChip icon={CalendarDays}>
+                {t("established")} <span className="tabular">{detail.establishedYear}</span>
+              </HeroChip>
+            ) : null}
+            {/* The department's newest achievement (the list is newest first), linking to the Achievements section. */}
+            {achievementTitle ? (
+              <HeroChip icon={Trophy} href="#achievements">
+                <span className="sr-only">{td("latestAchievement")}: </span>
+                <span lang={achievementTitle.lang} title={achievementTitle.value} className="min-w-0 truncate">
+                  {achievementTitle.value}
+                </span>
+              </HeroChip>
+            ) : null}
+          </>
+        }
+        corner={logo ? <HeroLogo logo={logo} /> : undefined}
+      />
 
       {/* Sticky tab bar under the header; it marks the section being read. */}
       <SectionNav label={td("sectionsLabel")} items={nav} variant={logo ? "underline" : "pill"} className="mt-6" />

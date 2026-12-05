@@ -972,9 +972,6 @@
       "gallery": "شعبے کی جھلکیاں",
       "contact": "رابطہ کریں"
     },
-    "phdCount": "{count, plural, other {# پی ایچ ڈی اساتذہ}}",
-    "explorePrograms": "پروگرام دیکھیں",
-    "meetFaculty": "اساتذہ سے ملیں",
     "viewAllPublications": "تمام {count} تحقیقی اشاعتیں دیکھیں",
     "viewPaper": "مقالہ دیکھیں",
     "opensInNewTab": "(نئے ٹیب میں کھلتا ہے)",

@@ -972,9 +972,6 @@
       "gallery": "Life in the department",
       "contact": "Get in touch"
     },
-    "phdCount": "{count, plural, one {# PhD faculty member} other {# PhD faculty}}",
-    "explorePrograms": "Explore programs",
-    "meetFaculty": "Meet the faculty",
     "viewAllPublications": "View all {count} publications",
     "viewPaper": "View paper",
     "opensInNewTab": "(opens in a new tab)",

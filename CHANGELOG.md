@@ -2076,3 +2076,12 @@ consistency). Content, data and colours unchanged.
 - Achievements can have several photos (new Strapi field: Achievement → photos). `npm run dcst-content` adds the
   new items to an existing database once each, without touching anything an editor changed.
 - A post whose only attachments are images now heads them "Notice or poster" instead of "Official notice".
+
+## DCST hero: back to the green design, logo in the corner
+
+- The cream split hero is gone: DCST pages (department and publications) use the dark green hero again, with
+  the same text, chips and latest-achievement badge as before. The only addition is the DCST logo, small in the
+  top end corner (top-right, top-left in Urdu): 104 px on a soft white-to-silver disc with a light shadow on
+  desktop, 64 px on phones, where the text starts below it. New `corner` slot on `PageHero`.
+- Everything else from the previous change stays: publications cards and page, programme row, section order,
+  underlined tabs, gear marks, YES Expo, the HEC award photos, the logo in "At a glance" and the footer strip.

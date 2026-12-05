@@ -31,6 +31,11 @@ interface PageHeroProps {
   actions?: ReactNode;
   /** "compact" for long titles such as news headlines: a smaller heading and a tighter band. */
   size?: "default" | "compact";
+  /**
+   * A small mark in the top end corner (top-right, top-left in Urdu), e.g. a department's logo. On phones the text
+   * starts below it.
+   */
+  corner?: ReactNode;
 }
 
 /** Splits a title into its words and the last word (kept together on one line). */
@@ -47,7 +52,7 @@ function splitLast(title: string): [string, string] {
  * photo (from Strapi) on the end side that melts into the green. Without a photo the end side shows `art`
  * or a faint Gandhara pattern.
  */
-export function PageHero({ locale, breadcrumbs, eyebrow, title, titleLang, intro, introLang, image, art, meta, actions, size = "default" }: PageHeroProps) {
+export function PageHero({ locale, breadcrumbs, eyebrow, title, titleLang, intro, introLang, image, art, meta, actions, size = "default", corner }: PageHeroProps) {
   const compact = size === "compact";
   const t = useTranslations("common");
   // Merriweather for English titles only; Urdu (and Urdu fallbacks) stay in Nastaliq.
@@ -90,7 +95,16 @@ export function PageHero({ locale, breadcrumbs, eyebrow, title, titleLang, intro
           ) : null}
 
 
-          <div className={cn("relative flex min-w-0 flex-col items-start justify-center gap-4 px-6 pb-8 sm:px-10 sm:pb-10 md:order-1 md:py-10 lg:px-14", image ? "pt-2" : "pt-8 sm:pt-10", !side && "max-w-5xl", compact && "pb-7 sm:pb-8 md:py-8")}>
+          {corner ? <div className="absolute end-4 top-4 z-10 sm:end-6 sm:top-6">{corner}</div> : null}
+          <div
+            className={cn(
+              "relative flex min-w-0 flex-col items-start justify-center gap-4 px-6 pb-8 sm:px-10 sm:pb-10 md:order-1 md:py-10 lg:px-14",
+              image ? "pt-2" : "pt-8 sm:pt-10",
+              corner && "pt-24 sm:pt-28",
+              !side && "max-w-5xl",
+              compact && "pb-7 sm:pb-8 md:py-8",
+            )}
+          >
             <p className="inline-flex items-center gap-3 text-overline text-forest-100 uppercase">
               <span aria-hidden className="h-0.5 w-10 shrink-0 rounded-full bg-[var(--logo-gold,rgb(255_255_255/0.5))]" />
               {eyebrow}

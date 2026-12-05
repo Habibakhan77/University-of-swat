@@ -23,7 +23,7 @@ import {
 } from "@/lib/strapi/academics";
 import { getDepartmentSections } from "@/lib/strapi/department";
 import { DepartmentPublications, DepartmentPublicationsFromUrl, type PublicationAuthor } from "@/components/academics/department-publications";
-import { DepartmentLogoHero, DepartmentStrip } from "@/components/academics/department-logo-hero";
+import { DepartmentStrip, HeroLogo } from "@/components/academics/department-logo";
 import { accentStyle, FacultyArt } from "@/components/academics/faculty-art";
 import { PageHero } from "@/components/layout/page-hero";
 import { ContentStatusNote } from "@/components/layout/content-status-note";
@@ -96,28 +96,17 @@ export default async function DepartmentPublicationsPage({ params }: Props) {
   return (
     <div style={accentStyle(faculty.accent)} className={logo ? departmentThemeClass(department.slug) : undefined}>
       <ContentStatusNote locale={locale} loaded={() => departmentLoaded(department.slug, locale)} />
-      {logo ? (
-        <DepartmentLogoHero
-          compact
-          locale={locale}
-          breadcrumbs={breadcrumbs}
-          eyebrow={{ value: name, lang: langAttr(department.name, locale) }}
-          title={td("publications")}
-          intro={intro}
-          logo={logo}
-        />
-      ) : (
-        <PageHero
-          size="compact"
-          locale={locale}
-          breadcrumbs={breadcrumbs}
-          image={null}
-          art={<FacultyArt id={`department-publications-${department.slug}`} accent={faculty.accent} icon={iconFor(faculty.icon)} />}
-          eyebrow={<span lang={langAttr(department.name, locale)}>{name}</span>}
-          title={td("publications")}
-          intro={intro}
-        />
-      )}
+      <PageHero
+        size="compact"
+        locale={locale}
+        breadcrumbs={breadcrumbs}
+        image={null}
+        art={<FacultyArt id={`department-publications-${department.slug}`} accent={faculty.accent} icon={iconFor(faculty.icon)} />}
+        eyebrow={<span lang={langAttr(department.name, locale)}>{name}</span>}
+        title={td("publications")}
+        intro={intro}
+        corner={logo ? <HeroLogo logo={logo} /> : undefined}
+      />
 
       <Container size="wide" className="pt-section-sm pb-6 sm:pb-8">
         {/* The explorer's labels (department) and its page buttons (notices.pagination). */}

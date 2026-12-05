@@ -815,8 +815,8 @@
 }
 
 /*
- * Department logo design. A department with its own logo (Strapi: Department → logo) gets the split hero with the
- * logo, the underlined tab bar and the gear section marks. `.dept-themed` gives the site's own tones; a theme class
+ * Department logo design. A department with its own logo (Strapi: Department → logo) shows it in the green hero's
+ * corner and gets the underlined tab bar, the gear section marks and the logo strip above the footer. `.dept-themed` gives the site's own tones; a theme class
  * (lib/department-themes.ts) replaces them with tones sampled from that department's logo. The grey page
  * background stays. Text pairs are WCAG AA (light: heading 10.1:1, muted 6.7:1, maroon 9.3:1 on the cream; dark:
  * 14.5:1, 10.0:1 and 8.3:1); silver and gold are only for thin lines and patterns.
