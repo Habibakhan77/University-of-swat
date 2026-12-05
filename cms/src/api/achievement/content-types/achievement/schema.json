@@ -72,6 +72,18 @@
         }
       }
     },
+    "photos": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "images"
+      ],
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
     "sourceUrl": {
       "type": "string",
       "regex": "^https://\\S+$",

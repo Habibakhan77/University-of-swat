@@ -323,6 +323,20 @@ export class MediaFactory {
   }
 
   /**
+   * Uploads another logo from assets/brand as it is (a transparent WebP or PNG, no credit): e.g. a department's own
+   * logo. Strapi makes the smaller sizes; the website picks one with next/image.
+   */
+  async brand(file: string, alt: string): Promise<number> {
+    const hit = this.cache.get(`brand:${file}`);
+    if (hit) return hit.id;
+    const buffer = await readFile(path.join(this.strapi.dirs.app.root, BRAND_DIR, file));
+    const mimetype = file.endsWith('.png') ? 'image/png' : 'image/webp';
+    const uploaded = await this.push(`${PHOTO_PREFIX}${file}`, buffer, mimetype, alt, '');
+    this.cache.set(`brand:${file}`, uploaded);
+    return uploaded.id;
+  }
+
+  /**
    * Copies an official file from uswat.edu.pk into the Media Library, so the website serves the real
    * document or notice image itself (no placeholders). Images are re-encoded to WebP (max 1600px wide);
    * documents are uploaded as published. Downloads are cached in `.seed-cache/`; a document kept in

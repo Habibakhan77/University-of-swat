@@ -4,7 +4,8 @@
  * `npm run dcst-content`.
  *
  * - Every item links to its source; photos are the university's own, credited "Photo: University of Swat"
- *   (data/photos.ts).
+ *   (data/photos.ts). Photos the department shared itself (YES Expo 2026, Mr. Inamullah's HEC award) are credited
+ *   "Photo: DCST, University of Swat"; the head of the department allowed the students' names to be shown.
  * - Mr. Inamullah's programme and semester, and that the CISCO Lab belongs to DCST, were confirmed by the head of
  *   the department (the posts don't state them). The CISCO plaque in the official photos dates the opening.
  * - Publications are copied from each teacher's CV on uswat.edu.pk as written: authors, title, journal, year and
@@ -32,6 +33,13 @@ export interface DcstAchievement {
   date: string;
   summary: string;
   photo?: PhotoKey;
+  /** More photos, shown as thumbnails on the achievement and added to the department gallery. */
+  photos?: { keys: PhotoKey[]; caption: string; ur: string };
+  /**
+   * A sentence added after the first release: appended to the summary, also on an entry already in Strapi (once;
+   * an entry whose summary already contains it is left alone).
+   */
+  addition?: { en: string; ur: string };
   source: string;
   ur: { title: string; summary: string };
 }
@@ -45,6 +53,16 @@ export const DCST_ACHIEVEMENTS: DcstAchievement[] = [
     summary:
       'Mr. Inamullah, BS Software Engineering (7th semester at the time), DCST, secured 1st position in Khyber Pakhtunkhwa and joint 2nd position in Pakistan in the Higher Education Commission’s National Skill Competency Test (NSCT) 2026, among 40,784 students from across Pakistan.',
     photo: 'dcstNsct',
+    // From the department (December 2026), with its photos; no date or place given, so none is stated.
+    addition: {
+      en: 'He received an award from HEC for securing 2nd position in Pakistan in the National Skill Competency Test (NSCT) 2026.',
+      ur: 'نیشنل اسکل کمپیٹنسی ٹیسٹ (این ایس سی ٹی) 2026 میں پاکستان بھر میں دوسری پوزیشن حاصل کرنے پر انہیں ایچ ای سی کی جانب سے ایوارڈ دیا گیا۔',
+    },
+    photos: {
+      keys: ['dcstInamullahAward1', 'dcstInamullahAward2', 'dcstInamullahAward3', 'dcstInamullahAward4', 'dcstInamullahAward5'],
+      caption: 'Mr. Inamullah: HEC award for 2nd position in Pakistan in NSCT 2026',
+      ur: 'جناب انعام اللہ: این ایس سی ٹی 2026 میں پاکستان بھر میں دوسری پوزیشن پر ایچ ای سی کا ایوارڈ',
+    },
     source: `${SITE}/2026/06/university-of-swat-celebrates-an-extraordinary-milestone-as-mr-inamullah/`,
     ur: {
       title: 'جناب انعام اللہ: ایچ ای سی کے این ایس سی ٹی 2026 میں خیبر پختونخوا میں پہلی اور پاکستان میں مشترکہ دوسری پوزیشن',
@@ -77,10 +95,17 @@ export interface DcstPost {
   date: string;
   excerpt: string;
   content: Block[];
-  source: string;
+  /** The official post; none for news the department sent itself. */
+  source?: string;
   cover?: PhotoKey;
   /** More photos from the same post, after the cover. */
   gallery?: PhotoKey[];
+  /** Images shown in full on the post (e.g. a poster). */
+  attachments?: PhotoKey[];
+  /** The photo added to the department gallery (its own shape); default: the cover. */
+  galleryPhoto?: PhotoKey;
+  /** Events: days at midnight Pakistan time (the day is known, not the time). */
+  event?: { start: string; end?: string; location: string; locationUr: string };
   ur: { title: string; excerpt: string };
 }
 
@@ -125,6 +150,35 @@ export const DCST_POSTS: DcstPost[] = [
       title: 'ڈی سی ایس ٹی کے ساتویں سمسٹر کے طلبہ کا لاہور کا صنعتی دورہ',
       excerpt:
         'شعبے نے ساتویں سمسٹر کے طلبہ کے لیے لاہور کا صنعتی دورہ منعقد کیا، جہاں انہوں نے صنعت کے ماہرین سے ملاقات کی اور کمپیوٹنگ کی موجودہ ٹیکنالوجیز اور رجحانات کے بارے میں جانا۔',
+    },
+  },
+  {
+    // From the department's poster (December 2026). Only the three team members it names are named; no award is
+    // claimed. The poster's photos also show people who are not named, so the alt text names nobody.
+    slug: 'dcst-students-yes-expo-2026',
+    title: 'DCST students represent the University of Swat at YES Expo 2026',
+    category: 'event',
+    date: '2026-10-20',
+    event: {
+      start: '2026-10-20T00:00:00+05:00',
+      end: '2026-10-22T00:00:00+05:00',
+      location: 'Bahria University, Islamabad',
+      locationUr: 'بحریہ یونیورسٹی، اسلام آباد',
+    },
+    excerpt:
+      'A team of students from the Department of Computer and Software Technology represented the University of Swat at the Young CEOs, Entrepreneurs & Innovators Summit, Expo & Awards 2026 (YES Expo 2026), held on 20–22 October 2026 at Bahria University Islamabad.',
+    content: blocks(
+      'Students of the Department of Computer and Software Technology (DCST) represented the University of Swat at the Young CEOs, Entrepreneurs & Innovators Summit, Expo & Awards 2026 (YES Expo 2026), held from 20 to 22 October 2026 at Bahria University Islamabad.',
+      'The team: Subhan Ullah (Team Leader), Jibran Khan (BS Computer Science, 7th semester) and Waqas Ahmad (BS Computer Science, 7th semester).',
+      'The department’s poster, with photos from the expo, is shown below.',
+    ),
+    cover: 'dcstYesExpoCover',
+    galleryPhoto: 'dcstYesExpoTeam',
+    attachments: ['dcstYesExpoPoster'],
+    ur: {
+      title: 'ڈی سی ایس ٹی کے طلبہ نے یس ایکسپو 2026 میں جامعہ سوات کی نمائندگی کی',
+      excerpt:
+        'شعبۂ کمپیوٹر اینڈ سافٹ ویئر ٹیکنالوجی کے طلبہ کی ٹیم نے 20 تا 22 اکتوبر 2026 کو بحریہ یونیورسٹی اسلام آباد میں منعقدہ ینگ سی ای اوز، انٹرپرینیورز اینڈ انوویٹرز سمٹ، ایکسپو اینڈ ایوارڈز 2026 (یس ایکسپو 2026) میں جامعہ سوات کی نمائندگی کی۔',
     },
   },
 ];

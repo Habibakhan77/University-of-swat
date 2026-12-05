@@ -6,11 +6,13 @@
  *
  * Safe to run again, and after an interrupted run: an entry that already exists (same post slug, achievement
  * source, lab name, gallery caption, or publication title for the same teacher) is left as it is, so editors'
- * changes are never overwritten. Items marked `draft` are created as drafts only.
+ * changes are never overwritten. Items marked `draft` are created as drafts only. Two later additions are applied
+ * to entries already there, once each: an achievement's `addition` sentence (when its summary lacks it) and
+ * photos (when it has none), and the department logo (when the department has none).
  */
 import type { Core, UID } from '@strapi/strapi';
 import { DCST_ACHIEVEMENTS, DCST_LABS, DCST_POSTS, DCST_PUBLICATIONS, DCST_SLUG } from './data/dcst';
-import type { PhotoKey } from './data/photos';
+import { DEPARTMENT_LOGOS, type PhotoKey } from './data/photos';
 import { MediaFactory, PHOTO_PREFIX } from './lib/media';
 
 type Data = Record<string, unknown>;
@@ -20,6 +22,7 @@ interface Ref {
 }
 interface Docs {
   create(params: { data: Data; locale: string; status?: 'published' }): Promise<Ref>;
+  findOne(params: { documentId: string; locale: string; status: 'draft'; fields: string[]; populate?: Data }): Promise<(Ref & Data) | null>;
   update(params: { documentId: string; data: Data; locale: string; status?: 'published' }): Promise<Ref | null>;
   findFirst(params: { locale: string; status: 'draft'; filters: Data; fields: string[] }): Promise<Ref | null>;
   findMany(params: { locale: string; status: 'draft'; filters: Data; fields: string[]; sort: string; limit: number }): Promise<(Ref & { order?: number })[]>;
@@ -82,26 +85,23 @@ export async function runDcstContent(strapi: Core.Strapi, options: DcstOptions =
     return existing[0]?.id ?? media.photo(key, ratio);
   };
 
-  const added = { achievements: 0, posts: 0, gallery: 0, labs: 0, published: 0, drafts: 0, skipped: 0 };
+  const added = { achievements: 0, updated: 0, posts: 0, gallery: 0, labs: 0, published: 0, drafts: 0, skipped: 0, logo: 0 };
+  const joined = (summary: string, addition?: string): string => (addition ? `${summary} ${addition}` : summary);
   try {
-    // ---------- Achievements (published, en + ur) ----------
-    for (const a of DCST_ACHIEVEMENTS) {
-      if (await find(ACHIEVEMENT, { sourceUrl: a.source, department: { documentId: dept } })) {
-        added.skipped += 1;
-        continue;
+    // ---------- Department logo (shared by both languages; set once) ----------
+    const logo = DEPARTMENT_LOGOS[DCST_SLUG];
+    const current = await docs(DEPARTMENT).findOne({ documentId: dept, locale: 'en', status: 'draft', fields: ['documentId'], populate: { logo: { fields: ['id'] } } });
+    if (logo && current && !current.logo) {
+      const file = await media.brand(logo.file, logo.alt);
+      for (const locale of ['en', 'ur']) {
+        const exists = locale === 'en' || (await docs(DEPARTMENT).findOne({ documentId: dept, locale, status: 'draft', fields: ['documentId'] }));
+        if (exists) await docs(DEPARTMENT).update({ documentId: dept, data: { logo: file }, locale, status: 'published' });
       }
-      const image = a.photo ? await photo(a.photo, 'original') : undefined;
-      await create(
-        ACHIEVEMENT,
-        'published',
-        { title: a.title, category: a.category, date: a.date, summary: a.summary, image, sourceUrl: a.source, department: dept },
-        { title: a.ur.title, summary: a.ur.summary, department: dept },
-      );
-      added.achievements += 1;
-      log(`achievement: ${a.title}`);
+      added.logo = 1;
+      log(`department logo: ${logo.file}`);
     }
 
-    // ---------- News (published, en + ur title/excerpt; the body stays English) + gallery photos ----------
+    // ---------- Gallery order: new photos go after the department's existing ones ----------
     const last = await docs(GALLERY).findMany({
       locale: 'en',
       status: 'draft',
@@ -111,12 +111,64 @@ export async function runDcstContent(strapi: Core.Strapi, options: DcstOptions =
       limit: 1,
     });
     let order = last[0]?.order ?? 0;
+    const addGallery = async (caption: string, captionUr: string, image: number, takenOn?: string, sourceUrl?: string): Promise<void> => {
+      if (await find(GALLERY, { caption, department: { documentId: dept } })) return;
+      order += 1;
+      await create(GALLERY, 'published', { caption, image, takenOn, sourceUrl, order, department: dept }, { caption: captionUr, department: dept });
+      added.gallery += 1;
+    };
+
+    // ---------- Achievements (published, en + ur) ----------
+    for (const a of DCST_ACHIEVEMENTS) {
+      const photos = a.photos ? await Promise.all(a.photos.keys.map((key) => photo(key, 'original'))) : [];
+      const existing = await find(ACHIEVEMENT, { sourceUrl: a.source, department: { documentId: dept } });
+      if (!existing) {
+        const image = a.photo ? await photo(a.photo, 'original') : undefined;
+        await create(
+          ACHIEVEMENT,
+          'published',
+          { title: a.title, category: a.category, date: a.date, summary: joined(a.summary, a.addition?.en), image, photos, sourceUrl: a.source, department: dept },
+          { title: a.ur.title, summary: joined(a.ur.summary, a.addition?.ur), department: dept },
+        );
+        added.achievements += 1;
+        log(`achievement: ${a.title}`);
+      } else if (a.addition || photos.length) {
+        // An entry from the first release: add the new sentence and photos, keeping everything else as edited.
+        let changed = false;
+        for (const locale of ['en', 'ur'] as const) {
+          const doc = await docs(ACHIEVEMENT).findOne({ documentId: existing.documentId, locale, status: 'draft', fields: ['summary'], populate: { photos: { fields: ['id'] } } });
+          if (!doc) continue;
+          const data: Data = {};
+          const summary = typeof doc.summary === 'string' ? doc.summary : '';
+          const addition = a.addition?.[locale];
+          if (addition && !summary.includes(addition)) data.summary = joined(summary, addition);
+          if (photos.length && !(Array.isArray(doc.photos) && doc.photos.length)) data.photos = photos;
+          if (Object.keys(data).length) {
+            await docs(ACHIEVEMENT).update({ documentId: existing.documentId, data, locale, status: 'published' });
+            changed = true;
+          }
+        }
+        if (changed) {
+          added.updated += 1;
+          log(`achievement updated: ${a.title}`);
+        } else added.skipped += 1;
+      } else added.skipped += 1;
+      if (a.photos) {
+        for (const [i, id] of photos.entries()) {
+          const n = a.photos.keys.length > 1 ? ` (${i + 1}/${a.photos.keys.length})` : '';
+          await addGallery(`${a.photos.caption}${n}`, `${a.photos.ur}${n}`, id);
+        }
+      }
+    }
+
+    // ---------- News and events (published, en + ur title/excerpt; the body stays English) + gallery photos ----------
     for (const p of DCST_POSTS) {
       if (await find(POST, { slug: p.slug })) {
         added.skipped += 1;
       } else {
         const coverImage = p.cover ? await photo(p.cover, 'cover') : undefined;
         const gallery = await Promise.all((p.gallery ?? []).map((key) => photo(key, 'original')));
+        const attachments = await Promise.all((p.attachments ?? []).map((key) => photo(key, 'original')));
         await create(
           POST,
           'published',
@@ -128,27 +180,23 @@ export async function runDcstContent(strapi: Core.Strapi, options: DcstOptions =
             content: p.content,
             coverImage,
             gallery,
+            attachments,
             sourceUrl: p.source,
             date: p.date,
+            eventStart: p.event?.start,
+            eventEnd: p.event?.end,
+            eventLocation: p.event?.location,
             department: dept,
             seo: { metaTitle: p.title.slice(0, 60), metaDescription: p.excerpt.slice(0, 160) },
           },
-          { title: p.ur.title, excerpt: p.ur.excerpt, department: dept },
+          { title: p.ur.title, excerpt: p.ur.excerpt, eventLocation: p.event?.locationUr, department: dept },
         );
         added.posts += 1;
         log(`post: ${p.slug}`);
       }
-      // As in the seed, a department post's cover photo also goes into the department gallery.
-      if (p.cover && !(await find(GALLERY, { caption: p.title, department: { documentId: dept } }))) {
-        order += 1;
-        await create(
-          GALLERY,
-          'published',
-          { caption: p.title, image: await photo(p.cover, 'cover'), takenOn: p.date, sourceUrl: p.source, order, department: dept },
-          { caption: p.ur.title, department: dept },
-        );
-        added.gallery += 1;
-      }
+      // As in the seed, a department post's cover photo (or its own gallery photo) also goes into the department gallery.
+      const shown = p.galleryPhoto ? await photo(p.galleryPhoto, 'original') : p.cover ? await photo(p.cover, 'cover') : null;
+      if (shown) await addGallery(p.title, p.ur.title, shown, p.date, p.source);
     }
 
     // ---------- Labs ----------
@@ -215,10 +263,10 @@ export async function runDcstContent(strapi: Core.Strapi, options: DcstOptions =
   }
 
   log(
-    `Added ${added.achievements} achievements, ${added.posts} posts, ${added.gallery} gallery photos, ${added.labs} labs, ` +
-      `${added.published} published and ${added.drafts} draft publications; ${added.skipped} already there.`,
+    `Added ${added.achievements} achievements (${added.updated} updated), ${added.posts} posts, ${added.gallery} gallery photos, ` +
+      `${added.labs} labs, ${added.published} published and ${added.drafts} draft publications, ${added.logo} logo; ${added.skipped} already there.`,
   );
-  if (options.revalidate) await revalidate([POST, ACHIEVEMENT, LAB, GALLERY, PUBLICATION]);
+  if (options.revalidate) await revalidate([POST, ACHIEVEMENT, LAB, GALLERY, PUBLICATION, DEPARTMENT]);
 }
 
 /** Same requests the Strapi webhook sends when these types change, so the website refreshes now. */

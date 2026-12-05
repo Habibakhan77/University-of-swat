@@ -5,6 +5,7 @@ import { languageAlternates, localePath, SITE_URL } from "@/lib/seo";
 import { loadAcademicIndex, loadFacultyMembers, memberHref } from "@/lib/strapi/academics";
 import { loadJobs, loadPosts, loadTenders } from "@/lib/strapi/notices";
 import { loadFacilities, loadOffices } from "@/lib/strapi/organisation";
+import { getResearchOutput } from "@/lib/strapi/research-output";
 import { isFailure, shortLivedIfFailed, type Loaded } from "@/lib/strapi/query";
 
 const orEmpty = <T,>(value: Loaded<T[]>): T[] => (isFailure(value) ? [] : value);
@@ -65,6 +66,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const jobs = orEmpty(jobsResult);
   const offices = orEmpty(officesResult);
   const facilities = orEmpty(facilitiesResult);
+  // A department's full publications list, only where it has publications (no empty pages in the sitemap).
+  const withPublications = new Set((await getResearchOutput(en)).publications.flatMap((p) => (p.department ? [p.department.slug] : [])));
 
 
   type Entry = { path: string; priority: number; changeFrequency?: MetadataRoute.Sitemap[number]["changeFrequency"]; lastModified?: string };
@@ -72,6 +75,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...STATIC_PATHS,
     ...academics.faculties.map((f) => ({ path: f.href, priority: 0.7, changeFrequency: "monthly" as const })),
     ...academics.departments.map((d) => ({ path: d.href, priority: 0.7, changeFrequency: "monthly" as const })),
+    ...academics.departments
+      .filter((d) => withPublications.has(d.slug))
+      .map((d) => ({ path: `${d.href}/publications`, priority: 0.5, changeFrequency: "monthly" as const })),
     ...academics.programs.map((p) => ({ path: p.href, priority: 0.7, changeFrequency: "monthly" as const })),
     // Placeholder profiles are sample entries: not indexed.
     ...members.filter((m) => !m.isPlaceholder).map((m) => ({ path: memberHref(m.slug), priority: 0.5, changeFrequency: "monthly" as const })),

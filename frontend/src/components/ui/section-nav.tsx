@@ -48,6 +48,11 @@ export function useActiveSection(ids: readonly string[]): [string | null, (id: s
 interface SectionNavProps {
   label: string;
   items: SectionNavItem[];
+  /**
+   * `pill` (default): the current tab filled in the faculty colour. `underline`: plain tabs, the current one bold
+   * with a line in `--dept-accent` under it (department logo design).
+   */
+  variant?: "pill" | "underline";
   className?: string;
 }
 
@@ -58,7 +63,8 @@ interface SectionNavProps {
  * child of the page (not inside a Container) so it stays stuck for the whole page. Sticky offsets follow
  * --header-h, and the data-subnav flag makes anchors land below the bar too (globals.css).
  */
-export function SectionNav({ label, items, className }: SectionNavProps) {
+export function SectionNav({ label, items, variant = "pill", className }: SectionNavProps) {
+  const underline = variant === "underline";
   const [active, setActive] = useActiveSection(items.map((i) => i.id));
   const scrollerRef = useRef<HTMLDivElement>(null);
 
@@ -90,7 +96,7 @@ export function SectionNav({ label, items, className }: SectionNavProps) {
         ref={scrollerRef}
         className="mx-auto max-w-[calc(var(--container-wide)+2*var(--spacing-gutter))] overflow-x-auto px-gutter [scrollbar-width:thin]"
       >
-        <ul className="flex h-14 w-max items-center gap-1.5">
+        <ul className={cn("flex h-14 w-max items-center", underline ? "gap-1" : "gap-1.5")}>
           {items.map((s) => {
             const current = s.id === active;
             return (
@@ -101,8 +107,16 @@ export function SectionNav({ label, items, className }: SectionNavProps) {
                   aria-current={current ? "location" : undefined}
                   onClick={() => setActive(s.id)}
                   className={cn(
-                    "inline-flex h-9 items-center rounded-full px-4 text-body-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200",
-                    current ? "bg-fac text-white shadow-sm" : "text-fg-muted hover:bg-fac-soft hover:text-fac",
+                    underline
+                      ? "relative inline-flex h-14 items-center px-3.5 text-body-sm whitespace-nowrap transition-colors duration-200 after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-full after:transition-colors"
+                      : "inline-flex h-9 items-center rounded-full px-4 text-body-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200",
+                    underline
+                      ? current
+                        ? "font-semibold text-fg after:bg-(--dept-accent,var(--apply))"
+                        : "font-medium text-fg-muted after:bg-transparent hover:text-fg hover:after:bg-line-strong"
+                      : current
+                        ? "bg-fac text-white shadow-sm"
+                        : "text-fg-muted hover:bg-fac-soft hover:text-fac",
                   )}
                 >
                   {s.label}

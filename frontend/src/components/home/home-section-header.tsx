@@ -14,6 +14,8 @@ interface HomeSectionHeaderProps {
   /** Faint decorative art between the text and the action (shown from 1024px). */
   art?: ReactNode;
   action?: ReactNode;
+  /** A small decorative mark after the gold rule (the department logo design's silver gear). */
+  marker?: ReactNode;
   /** "lg" (default) for page-level sections; "md" for dense pages with a sidebar and many sections. */
   size?: "lg" | "md";
 }
@@ -22,7 +24,7 @@ interface HomeSectionHeaderProps {
  * Header of the redesigned homepage sections: maroon rule + eyebrow, a Merriweather heading (English only;
  * Urdu stays in Nastaliq), an optional intro, faint art in the middle and an action at the end.
  */
-export function HomeSectionHeader({ id, locale, eyebrow, title, intro, introLang, art, action, size = "lg" }: HomeSectionHeaderProps) {
+export function HomeSectionHeader({ id, locale, eyebrow, title, intro, introLang, art, action, marker, size = "lg" }: HomeSectionHeaderProps) {
   const serif = locale === "en" ? displaySerif.className : undefined;
   const md = size === "md";
   return (
@@ -30,6 +32,7 @@ export function HomeSectionHeader({ id, locale, eyebrow, title, intro, introLang
       <div className={cn("flex max-w-2xl flex-col", md ? "gap-2" : "gap-3")}>
         <p className="inline-flex items-center gap-3 text-overline text-forest-900 uppercase dark:text-grey-100">
           <span aria-hidden className="h-0.5 w-10 rounded-full bg-[var(--logo-gold,var(--color-accent))]" />
+          {marker}
           {eyebrow}
         </p>
         <h2 id={id} className={cn(md ? "text-heading-xl sm:text-[2rem] sm:leading-tight" : "text-display-lg", "text-balance text-forest-900 dark:text-grey-50", serif)}>

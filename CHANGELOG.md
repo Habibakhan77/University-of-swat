@@ -2043,3 +2043,36 @@ consistency). Content, data and colours unchanged.
   Achievement cards show their photo and its credit. A paper listed by two teachers appears once on the department
   and Research pages (same DOI, or near-identical title within a year), but stays on both teachers' profiles.
   Long hero chips are now cut off with "…" instead of overflowing on phones.
+
+## DCST microsite: publications page, logo design, YES Expo and HEC award
+
+- **Publications**: the department page shows the 6 newest as compact cards (title, "First Author et al.",
+  journal, year, DOI link) and a "View all N publications" button. It opens a new page for each department,
+  `/academics/<faculty>/<department>/publications`, with search, year and faculty member filters, newest first,
+  20 per page. Filters and page number are kept in the address, so a filtered list can be shared. A paper that
+  two teachers list appears once, and filtering by either teacher finds it. Pages with publications are in the
+  sitemap.
+- **Every department page**: new section and tab order (About, Programs, Achievements, Faculty, News, Events,
+  Labs, Publications, Gallery, Alumni, Contact). Postgraduate and Doctoral programmes share one row from 768px.
+  The head of department comes first in a wide card. Gallery tiles keep faces in portraits and show very wide
+  group photos whole.
+- **Department logo** (new Strapi field: Department → logo). A department with a logo gets a new design:
+  - a split hero: the faculty name, title, summary, real counts (programs, faculty, PhD faculty,
+    publications), the newest achievement, and "Explore programs" / "Meet the faculty" buttons; the logo large
+    on a soft glow with a faint silver gear and circuit pattern (SVG); a thin gold rim;
+  - tabs underlined in maroon, a silver gear by each section label, the logo in "At a glance", and a strip
+    with the logo above the footer.
+  Other departments keep their design. The DCST logo (approved by the head of department) was cut out of its
+  white background. Its tones were sampled into a `theme-dcst` theme: ring `#2A3C23`, maroon `#642B2C`, green
+  `#274024`, silver `#9E9C99`, gold `#B7A47F`, centre `#EFECE6`. All text is WCAG AA in light and dark mode
+  (checked with axe).
+- **New DCST content** (photos shared by the department, credited "Photo: DCST, University of Swat"):
+  - Event: "DCST students represent the University of Swat at YES Expo 2026" (20–22 October 2026,
+    Bahria University Islamabad). It names the team, shows the poster in full and adds the team photo to the
+    gallery.
+  - Mr. Inamullah's achievement now adds that he received an HEC award for 2nd position in Pakistan in
+    NSCT 2026, with five photos (thumbnails and gallery).
+  - English and Urdu. The new Urdu still needs a native speaker's review.
+- Achievements can have several photos (new Strapi field: Achievement → photos). `npm run dcst-content` adds the
+  new items to an existing database once each, without touching anything an editor changed.
+- A post whose only attachments are images now heads them "Notice or poster" instead of "Official notice".

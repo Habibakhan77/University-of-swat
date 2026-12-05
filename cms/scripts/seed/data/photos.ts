@@ -32,6 +32,8 @@ const photo = (file: string, alt: string, source: string): SeedPhoto => ({
   credit: CREDIT,
   source: source.startsWith('https://') ? source : `${SITE}${source}`,
 });
+/** Photos the Department of Computer and Software Technology shared itself (not published online): no source link. */
+const dcstPhoto = (file: string, alt: string): SeedPhoto => ({ file, alt, credit: 'Photo: DCST, University of Swat', source: null });
 
 export const PHOTOS = {
   campusMountains: photo(
@@ -277,6 +279,19 @@ export const PHOTOS = {
     'Guests and faculty outside the academic block after the CISCO Lab inauguration',
     '/2023/10/cisco-lab-inauguration/',
   ),
+  // YES Expo 2026: the department's poster (shown in full on the post), and its top photo cut for the card and gallery.
+  dcstYesExpoPoster: dcstPhoto(
+    'dcst-yes-expo-2026-poster.webp',
+    'Poster: University of Swat at YES Expo 2026, Bahria University Islamabad, 20–22 October 2026, with photos from the expo and the team: Subhan Ullah (Team Leader), Jibran Khan and Waqas Ahmad (CS 7th semester)',
+  ),
+  dcstYesExpoCover: dcstPhoto('post-dcst-yes-expo-2026.webp', 'Four young men in front of the sponsors’ backdrop at YES Expo 2026'),
+  dcstYesExpoTeam: dcstPhoto('dcst-yes-expo-2026-team.webp', 'Four young men in front of the sponsors’ backdrop at YES Expo 2026'),
+  // Mr. Inamullah's HEC award for 2nd position in Pakistan in NSCT 2026 (no date or place given).
+  dcstInamullahAward1: dcstPhoto('dcst-inamullah-hec-award-1.webp', 'Mr. Inamullah, in white, seated in an office with two men'),
+  dcstInamullahAward2: dcstPhoto('dcst-inamullah-hec-award-2.webp', 'Mr. Inamullah in front of a sign board listing software companies'),
+  dcstInamullahAward3: dcstPhoto('dcst-inamullah-hec-award-3.webp', 'Mr. Inamullah standing beside an inauguration plaque at an entrance'),
+  dcstInamullahAward4: dcstPhoto('dcst-inamullah-hec-award-4.webp', 'Mr. Inamullah in front of a company directory board'),
+  dcstInamullahAward5: dcstPhoto('dcst-inamullah-hec-award-5.webp', 'Mr. Inamullah, in white, with another man in a university department’s lobby'),
 } satisfies Record<string, SeedPhoto>;
 
 export type PhotoKey = keyof typeof PHOTOS;
@@ -326,6 +341,10 @@ export const CAMPUS_PHOTOS: Record<string, PhotoKey> = {
 
 /** The crest from the uswat.edu.pk header (transparent PNG), in scripts/seed/assets/brand/. */
 export const LOGO = { file: 'uswat-logo.png', alt: 'University of Swat crest' } as const;
+/** Department logos in assets/brand (transparent WebP, background removed), by department slug. */
+export const DEPARTMENT_LOGOS: Record<string, { file: string; alt: string }> = {
+  'computer-and-software-technology': { file: 'dcst-logo.webp', alt: 'Department of Computer and Software Technology logo' },
+};
 
 /** Media Library caption: "Photo: University of Swat | https://uswat.edu.pk/…". */
 export function photoCaption(p: SeedPhoto): string {

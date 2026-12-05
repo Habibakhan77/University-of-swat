@@ -92,6 +92,7 @@ interface StrapiDepartmentFull extends Doc {
   headMessageBy: string | null;
   aboutSourceUrl: string | null;
   establishedYear: number | null;
+  logo: StrapiMedia | null;
   campus: StrapiCampusRef | null;
   contact: StrapiContact | null;
   seo: StrapiSeo | null;
@@ -337,6 +338,7 @@ async function loadDepartment(slug: string, locale: Locale): Promise<Loaded<Depa
         "populate[contact]": true,
         "populate[campus][fields][0]": "slug",
         "populate[campus][fields][1]": "name",
+        ...populateImage("logo"),
         ...seoPopulate,
       },
       locale,
@@ -353,6 +355,7 @@ async function loadDepartment(slug: string, locale: Locale): Promise<Loaded<Depa
         : null,
       aboutSourceUrl: pair.en.aboutSourceUrl ? normalizeHref(pair.en.aboutSourceUrl) : null,
       establishedYear: pair.en.establishedYear,
+      logo: toRealImage(pair.en.logo),
       campus: campusOf(pair, locale),
       contact: contactOf(pair, locale),
       seo: seoOf(pair),

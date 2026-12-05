@@ -272,6 +272,7 @@ export async function AchievementList({ achievements, locale }: { achievements: 
                   {a.summary.value}
                 </p>
               ) : null}
+              {a.photos.length ? <AchievementPhotos photos={a.photos} label={(n) => t("openPhoto", { n, total: a.photos.length })} /> : null}
               {a.sourceUrl ? <SourceLink href={a.sourceUrl}>{t("source")}</SourceLink> : null}
             </div>
           </div>
@@ -279,6 +280,54 @@ export async function AchievementList({ achievements, locale }: { achievements: 
       ))}
     </ul>
   );
+}
+
+/** More photos of an achievement: small thumbnails, each opening the full photo; the credit once below. */
+function AchievementPhotos({ photos, label }: { photos: Achievement["photos"]; label: (n: number) => string }) {
+  const credit = photos.find((p) => p.credit)?.credit;
+  return (
+    <div className="mt-1.5 flex flex-col gap-1.5">
+      <ul className="flex flex-wrap gap-2">
+        {photos.map((photo, i) => (
+          <li key={photo.src}>
+            <a
+              href={photo.src}
+              target="_blank"
+              rel="noopener"
+              className="group/thumb relative block size-16 overflow-hidden rounded-lg bg-canvas-subtle ring-1 ring-line transition-shadow hover:ring-2 hover:ring-fac sm:size-[4.5rem]"
+            >
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                fill
+                sizes="72px"
+                className="object-cover object-[50%_25%] transition-transform duration-300 group-hover/thumb:scale-105 motion-reduce:transition-none"
+              />
+              <span className="sr-only">{label(i + 1)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {credit ? (
+        <p className="text-caption text-fg-subtle">
+          <bdi lang="en" dir="ltr">
+            {credit.text}
+          </bdi>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * How a photo fills a 4:3 tile: very wide photos (group shots) are shown whole, portraits keep the top (faces), the
+ * rest fill the tile from the centre.
+ */
+function tileFit({ width, height }: { width: number; height: number }): string {
+  const ratio = width / (height || 1);
+  if (ratio > 1.6) return "object-contain";
+  if (ratio < 1) return "object-cover object-[50%_22%]";
+  return "object-cover";
 }
 
 export async function GalleryGrid({ photos, locale }: { photos: GalleryPhoto[]; locale: Locale }) {
@@ -290,7 +339,7 @@ export async function GalleryGrid({ photos, locale }: { photos: GalleryPhoto[]; 
         <li key={p.id}>
           <figure className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface">
             <div className="relative aspect-[4/3] bg-canvas-subtle">
-              <Image src={p.image.src} alt={p.image.alt} fill sizes="(min-width: 1280px) 300px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+              <Image src={p.image.src} alt={p.image.alt} fill sizes="(min-width: 1280px) 300px, (min-width: 640px) 50vw, 100vw" className={tileFit(p.image)} />
               <ImageCredit credit={p.image.credit} className="absolute end-2 bottom-2" />
             </div>
             <figcaption className="flex flex-col gap-1 p-4">

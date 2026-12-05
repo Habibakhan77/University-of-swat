@@ -813,3 +813,43 @@
 @utility bg-fac-gradient {
   background: linear-gradient(135deg, var(--fac, var(--color-forest-700)) 0%, var(--fac-deep, var(--color-forest-950)) 100%);
 }
+
+/*
+ * Department logo design. A department with its own logo (Strapi: Department → logo) gets the split hero with the
+ * logo, the underlined tab bar and the gear section marks. `.dept-themed` gives the site's own tones; a theme class
+ * (lib/department-themes.ts) replaces them with tones sampled from that department's logo. The grey page
+ * background stays. Text pairs are WCAG AA (light: heading 10.1:1, muted 6.7:1, maroon 9.3:1 on the cream; dark:
+ * 14.5:1, 10.0:1 and 8.3:1); silver and gold are only for thin lines and patterns.
+ */
+.dept-themed {
+  --dept-ring: var(--color-forest-800);
+  --dept-maroon: var(--apply);
+  --dept-green: var(--color-forest-600);
+  --dept-silver: #9e9c99;
+  --dept-gold: var(--logo-gold, #a38e64);
+  --dept-cream: var(--surface);
+  /* Semantic tones used by the components. */
+  --dept-hero-bg: var(--dept-cream);
+  --dept-hero-fg: var(--dept-ring);
+  --dept-hero-muted: #4a5444;
+  --dept-accent: var(--dept-maroon);
+  --dept-chip-bg: rgb(255 255 255 / 0.62);
+}
+
+/* DCST: sampled from the approved logo (Dec 2026): forest ring, maroon and green arcs, silver gear, gold rim, centre. */
+.theme-dcst {
+  --dept-ring: #2a3c23;
+  --dept-maroon: #642b2c;
+  --dept-green: #274024;
+  --dept-silver: #9e9c99;
+  --dept-gold: #b7a47f;
+  --dept-cream: #efece6;
+}
+
+.dark .dept-themed {
+  --dept-hero-bg: color-mix(in oklab, var(--dept-ring) 45%, #10150f);
+  --dept-hero-fg: #f1efe9;
+  --dept-hero-muted: #c5cabf;
+  --dept-accent: #e2a9aa;
+  --dept-chip-bg: rgb(255 255 255 / 0.07);
+}

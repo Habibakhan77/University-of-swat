@@ -34,6 +34,8 @@ export interface Publication {
   href: string | null;
   /** The University of Swat author's profile slug, for "by" links. */
   memberSlug: string | null;
+  /** Every department teacher who lists the paper (several when uniquePublications() merged their entries). */
+  memberSlugs: string[];
 }
 
 export interface Lab {
@@ -66,6 +68,8 @@ export interface Achievement {
   date: string | null;
   summary: Localized<string> | null;
   image: SiteImage | null;
+  /** More photos of the same achievement, shown as thumbnails. */
+  photos: SiteImage[];
   sourceUrl: string | null;
 }
 
@@ -123,6 +127,7 @@ interface StrapiAchievement extends Doc {
   date: string | null;
   summary: string | null;
   image: StrapiMedia | null;
+  photos: StrapiMedia[] | null;
   sourceUrl: string | null;
 }
 interface StrapiGallery extends Doc {
@@ -155,6 +160,7 @@ export const toPublication = (p: StrapiPublication): Publication => ({
   doi: p.doi,
   href: p.doi ? `https://doi.org/${p.doi}` : https(p.url),
   memberSlug: p.facultyMember?.slug ?? null,
+  memberSlugs: p.facultyMember?.slug ? [p.facultyMember.slug] : [],
 });
 
 const ARTICLES = new Set(["a", "an", "the"]);
@@ -176,10 +182,11 @@ function similarity(a: Set<string>, b: Set<string>): number {
 /**
  * Each paper once, when several of a department's teachers list it (one entry per teacher, so each profile shows
  * it). Same paper: the same DOI, or titles sharing at least 80% of their words with years at most one apart (CVs
- * cite the online and the print year). The entry with a DOI wins, else the first; the order is kept.
+ * cite the online and the print year). The entry with a DOI wins, else the first; the order is kept. The kept entry
+ * lists every teacher in `memberSlugs`, so filtering by either teacher still finds it.
  */
 export function uniquePublications<T extends Publication>(list: T[]): T[] {
-  const kept: { item: T; words: Set<string> }[] = [];
+  const kept: { item: T; words: Set<string>; members: Set<string> }[] = [];
   for (const item of list) {
     const words = titleWords(item.title);
     const twin = kept.find(
@@ -187,10 +194,14 @@ export function uniquePublications<T extends Publication>(list: T[]): T[] {
         (item.doi && k.item.doi && item.doi.toLowerCase() === k.item.doi.toLowerCase()) ||
         ((item.year === null || k.item.year === null || Math.abs(item.year - k.item.year) <= 1) && similarity(words, k.words) >= 0.8),
     );
-    if (!twin) kept.push({ item, words });
-    else if (item.doi && !twin.item.doi) twin.item = item;
+    if (!twin) {
+      kept.push({ item, words, members: new Set(item.memberSlugs) });
+      continue;
+    }
+    for (const slug of item.memberSlugs) twin.members.add(slug);
+    if (item.doi && !twin.item.doi) twin.item = item;
   }
-  return kept.map((k) => k.item);
+  return kept.map((k) => ({ ...k.item, memberSlugs: [...k.members] }));
 }
 
 /** Shared by the department page and the Research page. */
@@ -245,6 +256,7 @@ async function loadSections(slug: string, locale: Locale): Promise<Loaded<Depart
           "sort[0]": "date:desc",
           ...selectFields("fields", ["title", "category", "date", "summary", "sourceUrl"]),
           ...populateImage("image"),
+          ...populateImage("photos"),
         },
         locale,
       ),
@@ -281,6 +293,7 @@ async function loadSections(slug: string, locale: Locale): Promise<Loaded<Depart
         date: p.en.date,
         summary: pick(p, "summary", locale),
         image: toRealImage(p.en.image, p.en.title),
+        photos: (p.en.photos ?? []).flatMap((m) => toRealImage(m, p.en.title) ?? []),
         sourceUrl: https(p.en.sourceUrl),
       })),
       gallery: gallery.flatMap((p): GalleryPhoto[] => {

@@ -167,6 +167,8 @@ export interface DepartmentDetail {
   /** The official page vision, mission and message come from. */
   aboutSourceUrl: string | null;
   establishedYear: number | null;
+  /** The department's own logo (transparent background), when it has one: its pages then use the logo design. */
+  logo: SiteImage | null;
   campus: { slug: string; name: Localized<string> } | null;
   contact: ContactInfo | null;
   seo: SeoInfo;

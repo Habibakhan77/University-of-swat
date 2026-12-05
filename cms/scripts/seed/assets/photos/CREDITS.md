@@ -32,13 +32,16 @@ Those posts, and HEC DLSEI 3.0 Cohort 4 (only a flow-chart graphic), get a text-
 | `dcst-hec-researchers-2026.webp` | DCST achievement card (HEC ceremony) | `/2026/04/recognizing-distinguished-pakistani-researchers-and-scientists/` |
 | `post-dcst-lahore-visit.webp`, `dcst-lahore-visit-*.webp` | Cover and gallery of the DCST industrial visit post | `/2025/01/industrial-visit-to-lahore-of-7th-semester-students-of-dcst/` |
 | `dcst-cisco-lab-*.webp` | DCST CISCO Lab card and gallery | `/2023/10/cisco-lab-inauguration/` |
+| `dcst-yes-expo-2026-poster.webp`, `post-dcst-yes-expo-2026.webp`, `dcst-yes-expo-2026-team.webp` | YES Expo 2026 post: the department's poster in full, a 16:9 cut of its top photo for the card, and that photo for the gallery. Credit "Photo: DCST, University of Swat" | Shared by the department (not online) |
+| `dcst-inamullah-hec-award-1…5.webp` | Mr. Inamullah's achievement (thumbnails) and the DCST gallery. Credit "Photo: DCST, University of Swat" | Shared by the department (not online) |
 
 The main gate and Main Campus photos from the Facebook page replaced the older uswat.edu.pk copies
 (1280×563 and 1145×685, soft and over-compressed); the new ones are 1600×900 and much sharper.
 
 Faculty photos: one real activity of each faculty's own departments (field work, a study visit, a training, a seminar), from its news posts on uswat.edu.pk; the department pages only carry staff portraits. Allied Health Sciences and Hunerkada have no usable photo yet (posters, another university's facilities, or meetings), so the website draws their pattern card. Add one to `FACULTY_PHOTOS` when published.
 
-The crest in `../brand/uswat-logo.png` is from the uswat.edu.pk header.
+The crest in `../brand/uswat-logo.png` is from the uswat.edu.pk header. `../brand/dcst-logo.webp` is the DCST logo approved by
+the head of the department, cut out of its white background along its gold rim (transparent, 640 px).
 
 Posters, notices and advertisements are not stored here: the seed copies them, with tender, job and download
 documents, from uswat.edu.pk at seed time (cached in `cms/.seed-cache/`, see `lib/media.ts` → `remote()`) and shows

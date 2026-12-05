@@ -124,6 +124,8 @@ interface PersonCardProps {
   headingLevel?: "h2" | "h3" | "h4";
   /** Tint the head of department card (on the department page; not in long directory lists). */
   highlightHead?: boolean;
+  /** The head of department, first and full width on the department page: a larger photo and name. */
+  featured?: boolean;
   className?: string;
 }
 
@@ -132,7 +134,7 @@ interface PersonCardProps {
  * "Placeholder" badge and a neutral silhouette instead of a stock photo, so nobody mistakes them for
  * real staff.
  */
-export function PersonCard({ member, department, headingLevel: Heading = "h3", highlightHead = true, className }: PersonCardProps) {
+export function PersonCard({ member, department, headingLevel: Heading = "h3", highlightHead = true, featured = false, className }: PersonCardProps) {
   const t = useTranslations("academics");
   const locale = useLocale();
   const nameLang = langAttr(member.name, locale);
@@ -141,12 +143,13 @@ export function PersonCard({ member, department, headingLevel: Heading = "h3", h
       className={cn(
         "group/card relative isolate flex h-full gap-4 rounded-2xl border border-line bg-surface p-4 shadow-xs transition-[border-color,box-shadow,translate] duration-300 ease-out-expo hover:-translate-y-1 hover:border-fac hover:shadow-lg has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-canvas motion-reduce:hover:translate-y-0 sm:p-5",
         highlightHead && member.isHead && "border-transparent bg-fac-soft",
+        featured && "gap-5 sm:p-6",
         className,
       )}
     >
-      <div className="relative size-18 shrink-0 overflow-hidden rounded-xl bg-fac-soft sm:size-20">
+      <div className={cn("relative shrink-0 overflow-hidden rounded-xl bg-fac-soft", featured ? "size-24 sm:size-32" : "size-18 sm:size-20")}>
         {member.photo ? (
-          <Image src={member.photo.src} alt={member.photo.alt || member.name.value} fill sizes="80px" className="object-cover" />
+          <Image src={member.photo.src} alt={member.photo.alt || member.name.value} fill sizes={featured ? "128px" : "80px"} className="object-cover" />
         ) : (
           <UserRound aria-hidden strokeWidth={1.25} className="absolute inset-x-0 bottom-0 mx-auto size-[85%] text-fac opacity-45" />
         )}
@@ -166,7 +169,7 @@ export function PersonCard({ member, department, headingLevel: Heading = "h3", h
           ) : null}
         </div>
         {/* English names on the Urdu page align right like the rest of the card (they read left to right). */}
-        <Heading className="text-heading-sm text-pretty text-fg rtl:text-right" lang={nameLang}>
+        <Heading className={cn(featured ? "text-heading-md" : "text-heading-sm", "text-pretty text-fg rtl:text-right")} lang={nameLang}>
           {/* The whole card opens the profile; the department and contact links sit above that hit area. */}
           <CardLink href={memberHref(member.slug)} className="group-hover/card:text-fac focus-visible:underline">
             {member.name.value}
