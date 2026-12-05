@@ -23,7 +23,8 @@
     "gallery-albums": "node scripts/gallery-albums.js",
     "faculty-covers": "node scripts/faculty-covers.js",
     "home-partners": "node scripts/home-partners.js",
-    "event-facts": "node scripts/event-facts.js"
+    "event-facts": "node scripts/event-facts.js",
+    "dcst-content": "node scripts/dcst-content.js"
   },
   "dependencies": {
     "@strapi/database": "5.61.1",

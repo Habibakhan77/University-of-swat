@@ -916,6 +916,7 @@
     "events": "Events",
     "alumni": "Alumni",
     "achievements": "Achievements",
+    "latestAchievement": "Latest achievement",
     "gallery": "Gallery",
     "empty": {
       "about": "The department has not published its vision and mission yet.",

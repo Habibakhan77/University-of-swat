@@ -115,10 +115,19 @@ export function AcademicHero({
 }
 
 /** A translucent chip for the hero band. */
-export function HeroChip({ icon: Icon, children }: { icon?: LucideIcon; children: ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-body-sm font-medium text-white ring-1 ring-white/20 backdrop-blur-sm">
-      {Icon ? <Icon aria-hidden className="size-4 text-forest-100" /> : null}
+/** A fact on a page hero; with `href` (an in-page anchor such as "#achievements") it is a link to that section. */
+export function HeroChip({ icon: Icon, href, children }: { icon?: LucideIcon; href?: string; children: ReactNode }) {
+  const chip =
+    "inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-body-sm font-medium text-white ring-1 ring-white/20 backdrop-blur-sm";
+  const icon = Icon ? <Icon aria-hidden className="size-4 shrink-0 text-forest-100" /> : null;
+  return href ? (
+    <a href={href} className={`${chip} transition-colors hover:bg-white/20 hover:ring-white/40`}>
+      {icon}
+      {children}
+    </a>
+  ) : (
+    <span className={chip}>
+      {icon}
       {children}
     </span>
   );

@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { Locale } from "@/i18n/routing";
 import { loadAcademicIndex } from "./academics";
-import { LAB_QUERY, PUBLICATION_QUERY, toLab, toPublication, type Lab, type StrapiLab, type StrapiPublication } from "./department";
+import { LAB_QUERY, PUBLICATION_QUERY, toLab, toPublication, uniquePublications, type Lab, type StrapiLab, type StrapiPublication } from "./department";
 import { fetchAll, fetchPairs, guarded, safely, unwrap, type Loaded } from "./query";
 import type { RelatedUnit } from "./notices-model";
 import type { ListedPublication } from "./research-output-model";
@@ -41,8 +41,9 @@ async function loadResearchOutput(locale: Locale): Promise<Loaded<ResearchOutput
       return d ? { slug: d.slug, name: d.shortName ?? d.name, href: d.href } : null;
     };
     return {
-      publications: publications
-        .map((p): ListedPublication => ({ ...toPublication(p), featured: p.isFeatured === true, department: unit(p.department?.slug) }))
+      publications: uniquePublications(
+        publications.map((p): ListedPublication => ({ ...toPublication(p), featured: p.isFeatured === true, department: unit(p.department?.slug) })),
+      )
         // Featured first; the sort is stable, so the newest stay first within each group.
         .sort((a, b) => Number(b.featured) - Number(a.featured)),
       labs: labs.map((p) => ({ ...toLab(p, locale), department: unit(p.en.department?.slug) })),

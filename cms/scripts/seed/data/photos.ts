@@ -223,6 +223,60 @@ export const PHOTOS = {
     source: null,
     fullSize: true,
   },
+  /*
+   * Department of Computer and Software Technology (data/dcst.ts): photos from the official posts, kept at their
+   * own size (the NSCT photo is 720px wide, the largest published; its news cover is a 16:9 cut of it).
+   */
+  dcstNsct: photo(
+    'dcst-nsct-2026.webp',
+    'Mr. Inamullah receives a commemorative shield at the University of Swat after his NSCT 2026 result',
+    '/2026/06/university-of-swat-celebrates-an-extraordinary-milestone-as-mr-inamullah/',
+  ),
+  dcstNsctCover: photo(
+    'post-dcst-nsct-2026.webp',
+    'Mr. Inamullah receives a commemorative shield at the University of Swat after his NSCT 2026 result',
+    '/2026/06/university-of-swat-celebrates-an-extraordinary-milestone-as-mr-inamullah/',
+  ),
+  dcstHecResearchers: photo(
+    'dcst-hec-researchers-2026.webp',
+    'Certificates presented on stage under the screen “Recognizing Distinguished Pakistani Researchers and Scientists, Higher Education Commission of Pakistan, April 27, 2026”',
+    '/2026/04/recognizing-distinguished-pakistani-researchers-and-scientists/',
+  ),
+  dcstLahoreVisit: photo(
+    'post-dcst-lahore-visit.webp',
+    'DCST 7th-semester students listen to a session during their industrial visit to Lahore',
+    '/2025/01/industrial-visit-to-lahore-of-7th-semester-students-of-dcst/',
+  ),
+  dcstLahoreVisitTalk: photo(
+    'dcst-lahore-visit-talk.webp',
+    'An industry professional presents to DCST students during the industrial visit to Lahore',
+    '/2025/01/industrial-visit-to-lahore-of-7th-semester-students-of-dcst/',
+  ),
+  dcstLahoreVisitStudents: photo(
+    'dcst-lahore-visit-students.webp',
+    'DCST students seated in rows during the industrial visit to Lahore',
+    '/2025/01/industrial-visit-to-lahore-of-7th-semester-students-of-dcst/',
+  ),
+  dcstCiscoRibbon: photo(
+    'dcst-cisco-lab-ribbon.webp',
+    'Guests cut the ribbon to open the CISCO Lab at the University of Swat',
+    '/2023/10/cisco-lab-inauguration/',
+  ),
+  dcstCiscoPlaque: photo(
+    'dcst-cisco-lab-plaque.webp',
+    'Prayer beside the unveiled plaque: “Inauguration of CISCO Laboratory by Mr. Arshad Khan”, dated October 27, 2023',
+    '/2023/10/cisco-lab-inauguration/',
+  ),
+  dcstCiscoShield: photo(
+    'dcst-cisco-lab-shield.webp',
+    'A commemorative shield for the CISCO Lab inauguration is presented in front of the Department of Computer & Software Technology banner',
+    '/2023/10/cisco-lab-inauguration/',
+  ),
+  dcstCiscoGroup: photo(
+    'dcst-cisco-lab-group.webp',
+    'Guests and faculty outside the academic block after the CISCO Lab inauguration',
+    '/2023/10/cisco-lab-inauguration/',
+  ),
 } satisfies Record<string, SeedPhoto>;
 
 export type PhotoKey = keyof typeof PHOTOS;

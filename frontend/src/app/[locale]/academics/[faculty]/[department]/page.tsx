@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowRight, BookOpen, Building2, CalendarDays, CalendarRange, FlaskConical, GraduationCap, Layers, MapPin, Newspaper, Users } from "lucide-react";
+import { ArrowRight, BookOpen, Building2, CalendarDays, CalendarRange, FlaskConical, GraduationCap, Layers, MapPin, Newspaper, Trophy, Users } from "lucide-react";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@/i18n/locale";
@@ -116,6 +116,7 @@ export default async function DepartmentPage({ params }: Props) {
     .map((group) => ({ group, items: programs.filter((p) => levelGroupOf(p.level) === group) }))
     .filter((g) => g.items.length);
   const hasPlaceholders = members.some((m) => m.isPlaceholder);
+  const latestAchievement = sections.achievements[0];
 
   // The hero already shows the summary: never open the overview with the same sentence.
   const overview = detail.overview ? withoutLead(detail.overview.value, department.summary?.value) : null;
@@ -196,6 +197,15 @@ export default async function DepartmentPage({ params }: Props) {
             {detail.establishedYear ? (
               <HeroChip icon={CalendarDays}>
                 {t("established")} <span className="tabular">{detail.establishedYear}</span>
+              </HeroChip>
+            ) : null}
+            {/* The department's newest achievement (the list is newest first), linking to the Achievements section. */}
+            {latestAchievement ? (
+              <HeroChip icon={Trophy} href="#achievements">
+                <span className="sr-only">{td("latestAchievement")}: </span>
+                <span lang={langAttr(latestAchievement.title, locale)} title={latestAchievement.title.value} className="min-w-0 truncate">
+                  {latestAchievement.title.value}
+                </span>
               </HeroChip>
             ) : null}
           </>

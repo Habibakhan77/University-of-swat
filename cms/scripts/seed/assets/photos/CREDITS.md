@@ -28,6 +28,10 @@ Those posts, and HEC DLSEI 3.0 Cohort 4 (only a flow-chart graphic), get a text-
 | `vc-husnul-amin.jpg` | Vice Chancellor (homepage VC message, About leadership) | Homepage VC message |
 | `campus-library-hall.webp` | Central Library card and page (Campus Life). Right half of a two-photo collage, cropped to the library hall (714×496, below the usual 800px minimum: no larger library photo is published) | `/2023/09/chiragh-project/` |
 | `post-*.jpg`, `post-*.webp` | Cover of the matching news, announcement or event (event and meeting photos are never used in the hero) | That post |
+| `dcst-nsct-2026.webp`, `post-dcst-nsct-2026.webp` | DCST achievement card (720×1280, the largest published) and its news cover (a 16:9 cut of it) | `/2026/06/university-of-swat-celebrates-an-extraordinary-milestone-as-mr-inamullah/` |
+| `dcst-hec-researchers-2026.webp` | DCST achievement card (HEC ceremony) | `/2026/04/recognizing-distinguished-pakistani-researchers-and-scientists/` |
+| `post-dcst-lahore-visit.webp`, `dcst-lahore-visit-*.webp` | Cover and gallery of the DCST industrial visit post | `/2025/01/industrial-visit-to-lahore-of-7th-semester-students-of-dcst/` |
+| `dcst-cisco-lab-*.webp` | DCST CISCO Lab card and gallery | `/2023/10/cisco-lab-inauguration/` |
 
 The main gate and Main Campus photos from the Facebook page replaced the older uswat.edu.pk copies
 (1280×563 and 1145×685, soft and over-compressed); the new ones are 1600×900 and much sharper.

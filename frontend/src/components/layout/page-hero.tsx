@@ -90,7 +90,7 @@ export function PageHero({ locale, breadcrumbs, eyebrow, title, titleLang, intro
           ) : null}
 
 
-          <div className={cn("relative flex flex-col items-start justify-center gap-4 px-6 pb-8 sm:px-10 sm:pb-10 md:order-1 md:py-10 lg:px-14", image ? "pt-2" : "pt-8 sm:pt-10", !side && "max-w-5xl", compact && "pb-7 sm:pb-8 md:py-8")}>
+          <div className={cn("relative flex min-w-0 flex-col items-start justify-center gap-4 px-6 pb-8 sm:px-10 sm:pb-10 md:order-1 md:py-10 lg:px-14", image ? "pt-2" : "pt-8 sm:pt-10", !side && "max-w-5xl", compact && "pb-7 sm:pb-8 md:py-8")}>
             <p className="inline-flex items-center gap-3 text-overline text-forest-100 uppercase">
               <span aria-hidden className="h-0.5 w-10 shrink-0 rounded-full bg-[var(--logo-gold,rgb(255_255_255/0.5))]" />
               {eyebrow}
@@ -109,7 +109,7 @@ export function PageHero({ locale, breadcrumbs, eyebrow, title, titleLang, intro
                 {intro}
               </p>
             ) : null}
-            {meta ? <div className="mt-1 flex flex-wrap items-center gap-2">{meta}</div> : null}
+            {meta ? <div className="mt-1 flex max-w-full flex-wrap items-center gap-2">{meta}</div> : null}
             {actions ? <div className="mt-2 flex flex-wrap gap-3">{actions}</div> : null}
           </div>
         </header>

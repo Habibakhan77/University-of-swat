@@ -247,24 +247,33 @@ export async function AchievementList({ achievements, locale }: { achievements: 
   return (
     <ul className="flex flex-col gap-3">
       {achievements.map((a) => (
-        <li key={a.id} className="flex gap-4 rounded-2xl border border-line bg-surface p-5">
-          <Award aria-hidden className="mt-0.5 size-5 shrink-0 text-accent-text" />
-          <div className="flex min-w-0 flex-col gap-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="accent" size="sm">
-                {t(`achievementCategories.${a.category}`)}
-              </Badge>
-              {a.date ? <time dateTime={a.date} className="text-caption text-fg-subtle">{formatMonth(a.date, locale)}</time> : null}
+        <li key={a.id} className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 sm:flex-row-reverse sm:items-start">
+          {a.image ? (
+            // Photos of people: keep faces in frame when a portrait is cut to the card's shape.
+            <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl bg-canvas-subtle sm:aspect-[4/3] sm:w-48">
+              <Image src={a.image.src} alt={a.image.alt} fill sizes="(min-width: 640px) 192px, 100vw" className="object-cover object-[50%_30%]" />
+              <ImageCredit credit={a.image.credit} className="absolute end-1.5 bottom-1.5 max-w-[calc(100%-0.75rem)]" />
             </div>
-            <h3 lang={langAttr(a.title, locale)} className="text-heading-sm text-fg">
-              {a.title.value}
-            </h3>
-            {a.summary ? (
-              <p lang={langAttr(a.summary, locale)} className="text-body-sm text-fg-muted">
-                {a.summary.value}
-              </p>
-            ) : null}
-            {a.sourceUrl ? <SourceLink href={a.sourceUrl}>{t("source")}</SourceLink> : null}
+          ) : null}
+          <div className="flex min-w-0 flex-1 gap-4">
+            <Award aria-hidden className="mt-0.5 size-5 shrink-0 text-accent-text" />
+            <div className="flex min-w-0 flex-col gap-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge tone="accent" size="sm">
+                  {t(`achievementCategories.${a.category}`)}
+                </Badge>
+                {a.date ? <time dateTime={a.date} className="text-caption text-fg-subtle">{formatMonth(a.date, locale)}</time> : null}
+              </div>
+              <h3 lang={langAttr(a.title, locale)} className="text-heading-sm text-fg">
+                {a.title.value}
+              </h3>
+              {a.summary ? (
+                <p lang={langAttr(a.summary, locale)} className="text-body-sm text-fg-muted">
+                  {a.summary.value}
+                </p>
+              ) : null}
+              {a.sourceUrl ? <SourceLink href={a.sourceUrl}>{t("source")}</SourceLink> : null}
+            </div>
           </div>
         </li>
       ))}

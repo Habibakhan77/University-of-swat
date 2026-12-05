@@ -2021,3 +2021,25 @@ consistency). Content, data and colours unchanged.
   focus ring (10.3:1 on the header) and a soft maroon shadow. Dark mode uses the lighter `maroon-500` (white text
   6.0:1, hover 7.8:1) with a `maroon-300` focus ring. New tokens `--apply`, `--apply-hover`, `--apply-ring` and
   button variant `apply`. The "Home" pill and all other green buttons are unchanged.
+
+## DCST content from official sources
+
+- **New content for the Department of Computer and Software Technology**, all of it linked to official University of
+  Swat sources, with photos credited "Photo: University of Swat" (`cms/scripts/seed/data/dcst.ts`):
+  - Achievements: Mr. Inamullah (BS Software Engineering, 7th semester at the time) 1st in Khyber Pakhtunkhwa and
+    joint 2nd in Pakistan in HEC's NSCT 2026; Prof. Dr. Sanaullah honoured at HEC's "Recognizing Distinguished
+    Pakistani Researchers and Scientists" (27 April 2026).
+  - News: the NSCT result (also on the university news) and the 7th-semester industrial visit to Lahore, with
+    their photos in the department gallery.
+  - Labs: the CISCO Lab (opened 27 October 2023, date from the plaque in the official photos), and a draft
+    DCST Computer Lab for the head of department to confirm.
+  - Publications: 98 journal articles from 2018 on, copied as written from seven teachers' CVs on uswat.edu.pk.
+    81 are published. 17 are drafts for the department editor: entries with no year in the CV, and the "web
+    crawling" paper, which the two CVs list under different journals.
+  - English and Urdu (the Urdu still needs a native speaker's review). Publications stay in English.
+- `npm run dcst-content` adds it all to an existing database and asks the website to refresh. It is safe to run
+  again: anything already there is left alone. `npm run seed` runs it too.
+- Website: the department hero shows the department's newest achievement as a badge that links to Achievements.
+  Achievement cards show their photo and its credit. A paper listed by two teachers appears once on the department
+  and Research pages (same DOI, or near-identical title within a year), but stays on both teachers' profiles.
+  Long hero chips are now cut off with "…" instead of overflowing on phones.

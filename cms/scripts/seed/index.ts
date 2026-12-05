@@ -12,6 +12,7 @@ import { Writer } from './lib/docs';
 import { MediaFactory } from './lib/media';
 import { createAlbums, fileDownloadSections } from './gallery-albums';
 import { linkDemoAccounts } from './demo-accounts';
+import { runDcstContent } from './dcst-content';
 import { CAMPUS_PHOTOS, FACULTY_PHOTOS, POST_PHOTOS, type PhotoKey } from './data/photos';
 import { LOCAL_DOCUMENTS } from './data/documents';
 import { FACULTIES, LEVEL_LABELS, type DepartmentSeed, type ProgramSeed } from './data/academics';
@@ -687,6 +688,9 @@ export async function runSeed(strapi: Core.Strapi, options: SeedOptions): Promis
   } finally {
     await media.dispose();
   }
+
+  // Department of Computer and Software Technology: achievements, news, labs and publications (data/dcst.ts).
+  await runDcstContent(strapi);
 
   // Departments and profiles were recreated: keep any demo logins (npm run demo-accounts) assigned.
   const demo = await linkDemoAccounts(strapi);

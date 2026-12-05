@@ -157,6 +157,42 @@ export const toPublication = (p: StrapiPublication): Publication => ({
   memberSlug: p.facultyMember?.slug ?? null,
 });
 
+const ARTICLES = new Set(["a", "an", "the"]);
+const titleWords = (title: string): Set<string> =>
+  new Set(
+    title
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((w) => w && !ARTICLES.has(w)),
+  );
+
+/** Share of words two titles have in common (Jaccard), so CV spellings like "Stegnography" still match. */
+function similarity(a: Set<string>, b: Set<string>): number {
+  let shared = 0;
+  for (const w of a) if (b.has(w)) shared += 1;
+  return shared / (a.size + b.size - shared || 1);
+}
+
+/**
+ * Each paper once, when several of a department's teachers list it (one entry per teacher, so each profile shows
+ * it). Same paper: the same DOI, or titles sharing at least 80% of their words with years at most one apart (CVs
+ * cite the online and the print year). The entry with a DOI wins, else the first; the order is kept.
+ */
+export function uniquePublications<T extends Publication>(list: T[]): T[] {
+  const kept: { item: T; words: Set<string> }[] = [];
+  for (const item of list) {
+    const words = titleWords(item.title);
+    const twin = kept.find(
+      (k) =>
+        (item.doi && k.item.doi && item.doi.toLowerCase() === k.item.doi.toLowerCase()) ||
+        ((item.year === null || k.item.year === null || Math.abs(item.year - k.item.year) <= 1) && similarity(words, k.words) >= 0.8),
+    );
+    if (!twin) kept.push({ item, words });
+    else if (item.doi && !twin.item.doi) twin.item = item;
+  }
+  return kept.map((k) => k.item);
+}
+
 /** Shared by the department page and the Research page. */
 export const LAB_QUERY = {
   "sort[0]": "order:asc",
@@ -225,7 +261,7 @@ async function loadSections(slug: string, locale: Locale): Promise<Loaded<Depart
     ]);
 
     return {
-      publications: publications.map(toPublication),
+      publications: uniquePublications(publications.map(toPublication)),
       labs: labs.map((p) => toLab(p, locale)),
       alumni: alumni.map((p) => ({
         id: p.en.documentId,
