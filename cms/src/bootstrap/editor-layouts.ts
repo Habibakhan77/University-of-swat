@@ -11,7 +11,7 @@ import type { Core } from '@strapi/strapi';
  * Which fields show is decided elsewhere: the event fields on a Post appear only when Category is
  * "event" (`conditions.visible` in the post schema).
  */
-const LAYOUTS_VERSION = 1;
+const LAYOUTS_VERSION = 2;
 
 interface Field {
   name: string;
@@ -129,9 +129,13 @@ const FACULTY_MEMBER: Form = [
   ],
   [
     { name: 'qualification', label: 'Highest qualification', description: 'e.g. "PhD Physics, University of Peshawar".', size: 6 },
-    { name: 'specialization', label: 'Research interests', description: 'A few areas, separated by commas.', size: 6 },
+    { name: 'specialization', label: 'Specialization (optional)', description: 'As the department lists it, e.g. "Data Science and Text Processing".', size: 6 },
   ],
-  [{ name: 'bio', label: 'Short biography', description: 'A few lines about teaching and research.', size: 12 }],
+  [{ name: 'bio', label: 'Short biography', description: 'Two or three factual sentences: position, degrees, research areas, notable honours.', size: 12 }],
+  [{ name: 'researchInterests', label: 'Research interests', description: 'One area per item; shown as tags under the name.', size: 12 }],
+  [{ name: 'experience', label: 'Experience', description: 'One position per item. Years order the timeline; "period" keeps the dates as the CV writes them.', size: 12 }],
+  [{ name: 'awards', label: 'Awards & honours', description: 'Awards, honours and scholarships, with year and a source link if there is one.', size: 12 }],
+  [{ name: 'coursesTaught', label: 'Courses taught', description: 'One course per item.', size: 12 }],
   [
     { name: 'email', label: 'Email', description: 'Official university email, shown on the profile.', size: 6 },
     { name: 'phone', label: 'Phone (optional)', description: 'Office extension or number.', size: 6 },
@@ -140,6 +144,16 @@ const FACULTY_MEMBER: Form = [
     { name: 'googleScholarUrl', label: 'Google Scholar link (optional)', placeholder: 'https://scholar.google.com/…', size: 6 },
     { name: 'orcidUrl', label: 'ORCID link (optional)', placeholder: 'https://orcid.org/…', size: 6 },
   ],
+  [
+    { name: 'researchGateUrl', label: 'ResearchGate link (optional)', placeholder: 'https://www.researchgate.net/profile/…', size: 6 },
+    { name: 'dblpUrl', label: 'DBLP link (optional)', placeholder: 'https://dblp.org/pid/…', size: 6 },
+  ],
+  [
+    { name: 'linkedinUrl', label: 'LinkedIn link (optional)', placeholder: 'https://www.linkedin.com/in/…', size: 6 },
+    { name: 'cvUrl', label: 'CV link (optional)', description: 'The official CV on the university website; shown as "Download CV".', size: 6 },
+  ],
+  [{ name: 'office', label: 'Office / room (optional)', description: 'e.g. "Room 12, DCST Block, Main Campus".', size: 12 }],
+  [{ name: 'reviewNote', label: 'Review note (editors only, never shown on the website)', description: 'Where the profile text came from and what still needs checking. Clear it once reviewed.', size: 12 }],
   [{ name: 'publications', label: 'Publications', description: 'Added from Publications; listed here for reference.', size: 12 }],
   [
     {

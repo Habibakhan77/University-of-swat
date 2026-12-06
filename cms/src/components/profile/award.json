@@ -1,0 +1,27 @@
+{
+  "collectionName": "components_profile_awards",
+  "info": {
+    "displayName": "Award",
+    "icon": "star",
+    "description": "An award, honour or scholarship, with who gave it and when (if known) and a link to the source."
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "awardedBy": {
+      "type": "string"
+    },
+    "year": {
+      "type": "integer",
+      "min": 1950,
+      "max": 2100
+    },
+    "sourceUrl": {
+      "type": "string",
+      "regex": "^https://\\S+$"
+    }
+  }
+}

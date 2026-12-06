@@ -999,7 +999,7 @@
     "qualifications": "Qualifications",
     "specialization": "Specialization",
     "notProvided": "Not provided yet",
-    "biography": "Biography",
+    "biography": "About",
     "publications": "Publications",
     "noPublications": "No publications are listed on this profile yet.",
     "contact": "Contact & research profiles",
@@ -1022,8 +1022,31 @@
     "viewAllIn": "View all faculty in <dept>{department}</dept>",
     "eyebrows": {
       "qualifications": "Education",
-      "biography": "About",
-      "publications": "Research output"
+      "biography": "Profile",
+      "publications": "Research output",
+      "experience": "Career",
+      "awards": "Recognition",
+      "courses": "Teaching",
+      "links": "Find online"
+    },
+    "researchInterests": "Research interests",
+    "moreInterests": "+{count} more",
+    "experience": "Experience",
+    "present": "Present",
+    "awards": "Awards & honours",
+    "awardSource": "Source",
+    "coursesTaught": "Courses taught",
+    "academicLinks": "Academic profiles",
+    "researchGate": "ResearchGate",
+    "dblp": "DBLP",
+    "linkedin": "LinkedIn",
+    "downloadCv": "Download CV",
+    "cvHint": "PDF, uswat.edu.pk",
+    "office": "Office",
+    "statsLabel": "At a glance",
+    "stats": {
+      "publications": "{count, plural, one {Publication} other {Publications}}",
+      "years": "Years of experience"
     }
   },
   "assistant": {

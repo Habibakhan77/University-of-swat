@@ -4,6 +4,7 @@ import { ensureLocales } from './bootstrap/locales';
 import { registerDashboardRoutes } from './bootstrap/dashboard';
 import { registerDepartmentGuard } from './bootstrap/department-guard';
 import { applyEditorLayouts } from './bootstrap/editor-layouts';
+import { registerDraftGuard } from './bootstrap/draft-guard';
 import { renameFacultyAccents } from './bootstrap/faculty-accents';
 import { registerFacultyLoginRoutes } from './bootstrap/faculty-logins';
 import { registerReportRoutes } from './bootstrap/reports';
@@ -17,8 +18,10 @@ export default {
    *   can only change their own profile and publications (document-service middleware)
    * - Admin API for the dashboard widgets on the admin homepage (incl. Department Editors' faculty
    *   logins) and the Reports page (/uswat/*)
+   * - The public API never serves drafts (`?status=draft` needs an API token)
    */
   register({ strapi }: { strapi: Core.Strapi }) {
+    registerDraftGuard(strapi);
     registerDepartmentGuard(strapi);
     registerAlertGuard(strapi);
     registerAlertRoutes(strapi);
