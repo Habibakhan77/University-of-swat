@@ -1046,8 +1046,30 @@
     "statsLabel": "ایک نظر میں",
     "stats": {
       "publications": "{count, plural, one {تحقیقی اشاعت} other {تحقیقی اشاعتیں}}",
-      "years": "سال کا تجربہ"
-    }
+      "years": "سال کا تجربہ",
+      "courses": "{count, plural, one {پڑھایا گیا کورس} other {پڑھائے گئے کورسز}}",
+      "phdStudents": "{count, plural, one {پی ایچ ڈی اسکالر} other {پی ایچ ڈی اسکالرز}}"
+    },
+    "cv": "سی وی",
+    "sectionsLabel": "پروفائل کے حصے",
+    "sidebarLabel": "رابطہ اور رفقائے کار",
+    "tabs": {
+      "overview": "جائزہ",
+      "education": "تعلیم",
+      "experience": "تجربہ",
+      "publications": "اشاعتیں",
+      "research": "تحقیق",
+      "awardsCourses": "اعزازات و کورسز"
+    },
+    "contactCard": "رابطہ",
+    "otherFaculty": "اس شعبے کے دیگر اساتذہ",
+    "viewAllCount": "تمام {count} اساتذہ دیکھیں",
+    "researchProfiles": "تحقیقی پروفائلز",
+    "yearFilter": "سال",
+    "allYears": "تمام",
+    "noYear": "سال درج نہیں",
+    "publicationsShown": "{count} اشاعتیں دکھائی جا رہی ہیں",
+    "awardsCourses": "اعزازات و کورسز"
   },
   "assistant": {
     "open": "جامعہ سے پوچھیں",

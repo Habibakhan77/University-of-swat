@@ -1046,8 +1046,30 @@
     "statsLabel": "At a glance",
     "stats": {
       "publications": "{count, plural, one {Publication} other {Publications}}",
-      "years": "Years of experience"
-    }
+      "years": "Years of experience",
+      "courses": "{count, plural, one {Course taught} other {Courses taught}}",
+      "phdStudents": "{count, plural, one {PhD student} other {PhD students}}"
+    },
+    "cv": "CV",
+    "sectionsLabel": "Profile sections",
+    "sidebarLabel": "Contact and colleagues",
+    "tabs": {
+      "overview": "Overview",
+      "education": "Education",
+      "experience": "Experience",
+      "publications": "Publications",
+      "research": "Research",
+      "awardsCourses": "Awards & courses"
+    },
+    "contactCard": "Contact",
+    "otherFaculty": "Other faculty in this department",
+    "viewAllCount": "View all {count} faculty",
+    "researchProfiles": "Research profiles",
+    "yearFilter": "Year",
+    "allYears": "All",
+    "noYear": "No year",
+    "publicationsShown": "{count} publications shown",
+    "awardsCourses": "Awards & courses"
   },
   "assistant": {
     "open": "Ask the University",

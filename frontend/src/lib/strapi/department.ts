@@ -356,6 +356,8 @@ export interface MemberProfile {
   links: ProfileLinks;
   /** From the earliest experience year to the year the profile was loaded; null when no year is known. */
   yearsOfExperience: number | null;
+  /** Current PhD students supervised, as the editor enters it; null when not given. */
+  phdStudents: number | null;
 }
 
 interface StrapiTag {
@@ -384,6 +386,7 @@ interface StrapiMemberProfile extends Doc {
   dblpUrl: string | null;
   linkedinUrl: string | null;
   cvUrl: string | null;
+  phdStudents: number | null;
   researchInterests: StrapiTag[] | null;
   experience: StrapiExperience[] | null;
   awards: StrapiAward[] | null;
@@ -401,6 +404,7 @@ const EMPTY_PROFILE: MemberProfile = {
   office: null,
   links: NO_LINKS,
   yearsOfExperience: null,
+  phdStudents: null,
 };
 
 /** Empty strings and incomplete rows dropped; a localized list with nothing left counts as missing. */
@@ -426,7 +430,7 @@ async function loadMemberProfile(slug: string, locale: Locale): Promise<Loaded<M
         "/faculty-members",
         {
           "filters[slug][$eq]": slug,
-          ...selectFields("fields", ["bio", "office", "googleScholarUrl", "orcidUrl", "researchGateUrl", "dblpUrl", "linkedinUrl", "cvUrl"]),
+          ...selectFields("fields", ["bio", "office", "googleScholarUrl", "orcidUrl", "researchGateUrl", "dblpUrl", "linkedinUrl", "cvUrl", "phdStudents"]),
           "populate[researchInterests]": true,
           "populate[experience]": true,
           "populate[awards]": true,
@@ -476,6 +480,7 @@ async function loadMemberProfile(slug: string, locale: Locale): Promise<Loaded<M
         cv: https(pair.en.cvUrl),
       },
       yearsOfExperience: Number.isFinite(firstYear) && firstYear <= thisYear ? thisYear - firstYear : null,
+      phdStudents: pair.en.phdStudents ?? null,
     };
   });
 }

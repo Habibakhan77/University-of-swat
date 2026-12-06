@@ -11,7 +11,7 @@ import type { Core } from '@strapi/strapi';
  * Which fields show is decided elsewhere: the event fields on a Post appear only when Category is
  * "event" (`conditions.visible` in the post schema).
  */
-const LAYOUTS_VERSION = 2;
+const LAYOUTS_VERSION = 3;
 
 interface Field {
   name: string;
@@ -152,7 +152,10 @@ const FACULTY_MEMBER: Form = [
     { name: 'linkedinUrl', label: 'LinkedIn link (optional)', placeholder: 'https://www.linkedin.com/in/…', size: 6 },
     { name: 'cvUrl', label: 'CV link (optional)', description: 'The official CV on the university website; shown as "Download CV".', size: 6 },
   ],
-  [{ name: 'office', label: 'Office / room (optional)', description: 'e.g. "Room 12, DCST Block, Main Campus".', size: 12 }],
+  [
+    { name: 'office', label: 'Office / room (optional)', description: 'e.g. "Room 12, DCST Block, Main Campus".', size: 8 },
+    { name: 'phdStudents', label: 'PhD students (optional)', description: 'Current PhD students supervised; shown as a figure on the profile.', size: 4 },
+  ],
   [{ name: 'reviewNote', label: 'Review note (editors only, never shown on the website)', description: 'Where the profile text came from and what still needs checking. Clear it once reviewed.', size: 12 }],
   [{ name: 'publications', label: 'Publications', description: 'Added from Publications; listed here for reference.', size: 12 }],
   [

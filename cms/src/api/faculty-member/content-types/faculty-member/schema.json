@@ -237,6 +237,15 @@
         }
       }
     },
+    "phdStudents": {
+      "type": "integer",
+      "min": 0,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
     "reviewNote": {
       "type": "text",
       "private": true,

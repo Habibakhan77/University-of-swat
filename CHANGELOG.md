@@ -2112,3 +2112,22 @@ consistency). Content, data and colours unchanged.
     the department. Matched by DOI and title, so nothing is duplicated.
 - **Security**: the public API no longer serves drafts. Strapi answered `?status=draft` for anyone allowed to read
   a type; now `/api/...` requests get drafts only with an API token (`src/bootstrap/draft-guard.ts`).
+- **Published** after review ("ok publish"): 12 English and 11 Urdu profile versions and the 37 publications.
+
+## Faculty profile page redesign
+
+- **Header card** across the content width: a deep-green panel with the round photo (thin gold ring) and figure
+  tiles in a 2×2 grid (publications, years of experience, courses taught, PhD students; only figures above 0, a
+  single tile spans the panel), beside the details, left-aligned (right-aligned in Urdu): department and
+  Head-of-department pills, serif name, designation in maroon, faculty and campus on one muted line, up to four
+  research-interest chips, then Email / Google Scholar / ORCID / CV / Share and the email address with a copy
+  button. On phones the panel sits on top.
+- **Two columns below**: the sections (sticky tab bar: Overview, Education, Experience, Publications, Research,
+  Awards & courses; tabs without content are hidden) and a sticky sidebar with Contact (email, phone, department,
+  designation, office), Research interests and "Other faculty in this department" (six faces, "View all").
+  Profiles with no sections show the sidebar cards side by side instead of an empty column.
+- **Publications**: newest first with a year filter (counts per year, announced to screen readers) and DOI links.
+- **Strapi**: new optional `phdStudents` field on Faculty Member (editor layout v3). `SectionNav` gained a
+  `contained` mode for use inside a column.
+- Checked in English and Urdu, light and dark, desktop and phone, and on profiles with and without data: axe
+  (WCAG 2 A/AA) clean, no console errors, no horizontal scrolling.

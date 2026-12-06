@@ -53,6 +53,8 @@ interface SectionNavProps {
    * with a line in `--dept-accent` under it (department logo design).
    */
   variant?: "pill" | "underline";
+  /** Inside a column (profile pages): no page-wide container or gutter, the bar is as wide as its parent. */
+  contained?: boolean;
   className?: string;
 }
 
@@ -63,7 +65,7 @@ interface SectionNavProps {
  * child of the page (not inside a Container) so it stays stuck for the whole page. Sticky offsets follow
  * --header-h, and the data-subnav flag makes anchors land below the bar too (globals.css).
  */
-export function SectionNav({ label, items, variant = "pill", className }: SectionNavProps) {
+export function SectionNav({ label, items, variant = "pill", contained = false, className }: SectionNavProps) {
   const underline = variant === "underline";
   const [active, setActive] = useActiveSection(items.map((i) => i.id));
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -94,7 +96,10 @@ export function SectionNav({ label, items, variant = "pill", className }: Sectio
     >
       <div
         ref={scrollerRef}
-        className="mx-auto max-w-[calc(var(--container-wide)+2*var(--spacing-gutter))] overflow-x-auto px-gutter [scrollbar-width:thin]"
+        className={cn(
+          "overflow-x-auto [scrollbar-width:thin]",
+          !contained && "mx-auto max-w-[calc(var(--container-wide)+2*var(--spacing-gutter))] px-gutter",
+        )}
       >
         <ul className={cn("flex h-14 w-max items-center", underline ? "gap-1" : "gap-1.5")}>
           {items.map((s) => {

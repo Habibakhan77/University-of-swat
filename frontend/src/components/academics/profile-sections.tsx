@@ -158,7 +158,7 @@ export function AcademicLinks({ links, labels }: { links: ProfileLinks; labels: 
   add(links.cv, labels.cv, FileDown, labels.cvHint);
 
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-3 sm:grid-cols-2">
       {items.map(({ href, label, hint, icon: LinkIcon }) => (
         <li key={href}>
           <a
@@ -184,21 +184,3 @@ export function AcademicLinks({ links, labels }: { links: ProfileLinks; labels: 
     </ul>
   );
 }
-
-/* ---------- Quick stats ---------- */
-
-/** Two figures under the name: publications on the profile and years since the first position (when known). */
-export function ProfileStats({ stats, label }: { stats: { value: number; label: string }[]; label: string }) {
-  if (!stats.length) return null;
-  return (
-    <dl aria-label={label} className="flex flex-wrap items-stretch justify-center gap-3">
-      {stats.map((s) => (
-        <div key={s.label} className="flex min-w-36 flex-col-reverse items-center rounded-2xl border border-line bg-canvas px-5 py-3">
-          <dt className="text-caption font-medium text-fg-muted">{s.label}</dt>
-          <dd className="tabular text-heading-lg font-bold text-forest-900 dark:text-grey-50">{s.value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
