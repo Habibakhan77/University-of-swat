@@ -2,21 +2,24 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   ArrowRight,
+  ArrowUpRight,
   BookOpenCheck,
-  CalendarRange,
+  CalendarDays,
   Clock,
+  Columns3,
   FileDown,
-  GraduationCap,
+  FileText,
+  Info,
   Layers,
   MapPin,
   Sun,
-  Users,
-  Wallet,
+  type LucideIcon,
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { cn } from "@/lib/cn";
 import { iconFor } from "@/lib/icons";
 import { jsonLd, localePath, pageMetadata, SITE_URL } from "@/lib/seo";
 import { blocksToText, withoutLead } from "@/lib/strapi/blocks";
@@ -24,17 +27,21 @@ import {
   OFFLINE_SLUG,
   academicsHref,
   getAcademicIndex,
+  getDepartmentDetail,
   getProgramDetail,
   displayName,
   langAttr,
   levelGroupOf,
   programsHref,
   programLoaded,
+  type SourceLink,
 } from "@/lib/strapi/academics";
 import { CMS_PORTAL_FALLBACK, getAdmissionsPage } from "@/lib/strapi/admissions";
 import { AcademicHero, HeroChip } from "@/components/academics/academic-hero";
+import { ProgramCard } from "@/components/academics/cards";
 import { accentStyle } from "@/components/academics/faculty-art";
-import { EnglishOnlyNote, FactList, SectionTitle, SidePanel, type Fact } from "@/components/academics/panels";
+import { EnglishOnlyNote, SectionTitle, SidePanel } from "@/components/academics/panels";
+import { ProgramScheme, creditValue } from "@/components/academics/program-scheme";
 import { OfficialNotice } from "@/components/admissions/sections";
 import { SmartLink } from "@/components/layout/smart-link";
 import { Badge } from "@/components/ui/badge";
@@ -84,12 +91,44 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+/** "Source: Fee Structure 2025 (PDF) ↗", linking to the official document. */
+function SourceNote({ source, label, fallbackTitle, newTab }: { source: SourceLink; label: string; fallbackTitle: string; newTab: string }) {
+  const pdf = /\.pdf($|\?)/i.test(source.href);
+  return (
+    <p className="text-caption text-fg-muted">
+      {label}:{" "}
+      <a href={source.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-semibold text-fac underline-offset-4 hover:underline">
+        <span lang={source.title ? "en" : undefined}>{source.title ?? fallbackTitle}</span>
+        {pdf ? " (PDF)" : null}
+        <ArrowUpRight aria-hidden className="size-3.5" />
+        <span className="sr-only"> ({newTab})</span>
+      </a>
+    </p>
+  );
+}
+
+/** A key fact tile. */
+function FactTile({ icon: Icon, label, children, lang }: { icon: LucideIcon; label: string; children: React.ReactNode; lang?: string }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-2 rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5">
+      <dt className="flex items-center gap-2 text-caption font-semibold text-fg-muted">
+        <Icon aria-hidden className="size-4 shrink-0 text-fac" />
+        {label}
+      </dt>
+      <dd lang={lang} className="text-body font-semibold text-pretty text-fg">
+        {children}
+      </dd>
+    </div>
+  );
+}
+
 export default async function ProgramPage({ params }: Props) {
   const { locale, program, detail, department, faculty, siblings, admissions } = await load(params);
-  const [t, tCommon, tAdm] = await Promise.all([
+  const [t, tCommon, tAdm, departmentDetail] = await Promise.all([
     getTranslations({ locale, namespace: "academics" }),
     getTranslations({ locale, namespace: "common" }),
     getTranslations({ locale, namespace: "admissions" }),
+    getDepartmentDetail(department.slug, locale),
   ]);
   // No official figures in Strapi: point to the advertisement and the portal, never a guess.
   const noticeProps = {
@@ -106,23 +145,26 @@ export default async function ProgramPage({ params }: Props) {
   const levelLabel = t(`levels.${program.level}`);
   // The hero already shows the summary: never open the overview with the same sentence.
   const overview = detail.overview ? withoutLead(detail.overview.value, program.summary?.value) : null;
+  const campus = detail.campus ?? departmentDetail?.campus ?? null;
+  const newTab = tCommon("opensInNewTab");
 
-  const facts: Fact[] = [
-    { icon: GraduationCap, label: t("levelLabel"), value: levelLabel },
-    ...(program.durationYears ? [{ icon: Clock, label: t("durationLabel"), value: t("duration", { years: program.durationYears }) }] : []),
-    ...(program.semesters ? [{ icon: CalendarRange, label: t("semestersLabel"), value: t("semesters", { count: program.semesters }) }] : []),
-    ...(program.creditHours
-      ? [{ icon: BookOpenCheck, label: t("creditHoursLabel"), value: <span className="tabular">{program.creditHours}</span> }]
-      : []),
-    ...(program.shift ? [{ icon: Sun, label: t("shiftLabel"), value: t(`shifts.${program.shift}`) }] : []),
-    ...(detail.seats ? [{ icon: Users, label: t("seatsLabel"), value: <span className="tabular">{detail.seats}</span> }] : []),
-    ...(detail.campus ? [{ icon: MapPin, label: t("campus"), value: detail.campus.name.value, lang: langAttr(detail.campus.name, locale) }] : []),
-  ];
+  // Total credit hours: the program's own figure, else the scheme's sum when every course has a figure.
+  const schemeCredits = detail.scheme.flatMap((s) => s.courses.map((c) => creditValue(c.creditHours)));
+  const schemeTotal = schemeCredits.length && schemeCredits.every((v): v is number => v !== null) ? schemeCredits.reduce((a, b) => a + b, 0) : null;
+  const creditHours = program.creditHours ?? schemeTotal;
 
-  const feeFacts: Fact[] = [
-    ...(detail.feePerSemester ? [{ icon: Wallet, label: t("feePerSemester"), value: money.format(detail.feePerSemester) }] : []),
-    ...(detail.admissionFee ? [{ icon: Wallet, label: t("admissionFee"), value: money.format(detail.admissionFee) }] : []),
-  ];
+  const feeTotal = detail.feeBreakdown.reduce((sum, f) => sum + f.amount, 0);
+  const departmentLabel = displayName(department, locale);
+  const facultyLabel = displayName(faculty, locale);
+
+  // Apply: the program's own link while admissions are open, else the university's online application.
+  const applyAction =
+    program.isAdmissionOpen && detail.apply
+      ? { href: detail.apply.href, external: detail.apply.external, label: t("applyNow") }
+      : admissions?.apply?.action
+        ? { href: admissions.apply.action.href, external: admissions.apply.action.external, label: t("applyOnline") }
+        : { href: CMS_PORTAL_FALLBACK, external: true, label: t("applyOnline") };
+  const schemePdf = detail.schemeSource && /\.pdf($|\?)/i.test(detail.schemeSource.href) ? detail.schemeSource : null;
 
   const structured = {
     "@context": "https://schema.org",
@@ -131,13 +173,10 @@ export default async function ProgramPage({ params }: Props) {
     description: program.summary?.value,
     url: `${SITE_URL}${localePath(program.href, locale)}`,
     educationalCredentialAwarded: levelLabel,
-    numberOfCredits: program.creditHours ?? undefined,
+    numberOfCredits: creditHours ?? undefined,
     timeToComplete: program.durationYears ? `P${program.durationYears}Y` : undefined,
     provider: { "@type": "CollegeOrUniversity", name: department.name.value, url: `${SITE_URL}${localePath(department.href, locale)}` },
   };
-
-  const facultyLabel = displayName(faculty, locale);
-  const departmentLabel = displayName(department, locale);
 
   return (
     <div style={accentStyle(faculty.accent)}>
@@ -167,37 +206,58 @@ export default async function ProgramPage({ params }: Props) {
                 {t("admissionsOpen")}
               </Badge>
             ) : null}
-            {program.durationYears ? <HeroChip icon={Clock}>{t("duration", { years: program.durationYears })}</HeroChip> : null}
-            {program.creditHours ? <HeroChip icon={BookOpenCheck}>{t("creditHours", { count: program.creditHours })}</HeroChip> : null}
             {program.shift ? <HeroChip icon={Sun}>{t(`shifts.${program.shift}`)}</HeroChip> : null}
           </>
         }
         actions={
-          program.isAdmissionOpen && detail.apply ? (
-            detail.apply.external ? (
-              <SmartLink
-                href={detail.apply.href}
-                external
-                className="inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-5 text-body-sm font-semibold text-accent-fg shadow-sm transition-colors hover:bg-accent-hover"
-              >
-                {t("applyNow")}
-                <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
-              </SmartLink>
-            ) : (
-              <ButtonLink href={detail.apply.href} variant="accent" size="md" trailingIcon={<ArrowRight aria-hidden className="rtl:-scale-x-100" />}>
-                {t("applyNow")}
-              </ButtonLink>
-            )
-          ) : (
-            <ButtonLink href="/admissions" variant="accent" size="md" trailingIcon={<ArrowRight aria-hidden className="rtl:-scale-x-100" />}>
-              {t("admissionsInfo")}
-            </ButtonLink>
-          )
+          <ButtonLink
+            href={{ pathname: programsHref, query: { compare: program.slug, faculty: faculty.slug } }}
+            variant="outline"
+            leadingIcon={<Columns3 aria-hidden />}
+            className="border-white/40 bg-white/5 text-white hover:border-white hover:bg-white/15 hover:text-white"
+          >
+            {t("compare.withOthers")}
+          </ButtonLink>
         }
       />
 
       <Container size="wide" className="grid gap-10 py-section lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-14">
         <div className="flex min-w-0 flex-col gap-section-sm">
+          {/* Key facts: only what is known. */}
+          <section aria-labelledby="key-facts">
+            <h2 id="key-facts" className="sr-only">
+              {t("keyFacts")}
+            </h2>
+            <dl className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
+              {program.durationYears ? (
+                <FactTile icon={Clock} label={t("durationLabel")}>
+                  {t("duration", { years: program.durationYears })}
+                  {program.semesters ? <span className="block text-body-sm font-normal text-fg-muted">{t("semesters", { count: program.semesters })}</span> : null}
+                </FactTile>
+              ) : null}
+              {creditHours ? (
+                <FactTile icon={BookOpenCheck} label={t("totalCreditHours")}>
+                  <span className="tabular">{creditHours}</span>
+                </FactTile>
+              ) : null}
+              <FactTile icon={Layers} label={t("department")} lang={langAttr(department.name, locale)}>
+                <Link href={department.href} className="hover:text-fac hover:underline">
+                  {department.name.value}
+                </Link>
+              </FactTile>
+              {program.studyMode ? (
+                <FactTile icon={CalendarDays} label={t("studyModeLabel")}>
+                  {t(`studyModes.${program.studyMode}`)}
+                </FactTile>
+              ) : null}
+              {campus ? (
+                <FactTile icon={MapPin} label={t("campus")} lang={langAttr(campus.name, locale)}>
+                  {campus.name.value}
+                </FactTile>
+              ) : null}
+            </dl>
+          </section>
+
           {detail.overview && overview ? (
             <section aria-labelledby="overview">
               <SectionTitle id="overview">{t("overview")}</SectionTitle>
@@ -209,12 +269,15 @@ export default async function ProgramPage({ params }: Props) {
           <section aria-labelledby="eligibility">
             <SectionTitle id="eligibility">{t("eligibility")}</SectionTitle>
             {detail.eligibility ? (
-              <>
+              <div className="flex max-w-prose flex-col gap-3">
                 <EnglishOnlyNote content={detail.eligibility} />
-                <div className="max-w-prose rounded-2xl border-s-4 border-fac bg-fac-soft p-5 sm:p-6">
+                <div className="rounded-2xl border-s-4 border-fac bg-fac-soft p-5 sm:p-6">
                   <RichText blocks={detail.eligibility.value} lang={langAttr(detail.eligibility, locale)} className="text-fg" />
                 </div>
-              </>
+                {detail.eligibilitySource ? (
+                  <SourceNote source={detail.eligibilitySource} label={t("source")} fallbackTitle={t("eligibilitySourceTitle")} newTab={newTab} />
+                ) : null}
+              </div>
             ) : (
               <div className="flex max-w-prose flex-col gap-3">
                 <OfficialNotice {...noticeProps} />
@@ -227,37 +290,54 @@ export default async function ProgramPage({ params }: Props) {
           </section>
 
           <section aria-labelledby="fees">
-            <SectionTitle id="fees">{t("fees")}</SectionTitle>
+            <SectionTitle id="fees">{t("feeStructure")}</SectionTitle>
             {detail.feeBreakdown.length ? (
-              <div className="max-w-prose overflow-hidden rounded-2xl border border-line">
-                <table className="w-full text-body-sm">
-                  <thead className="bg-surface-sunken text-start text-fg-muted">
-                    <tr>
-                      <th scope="col" className="px-4 py-3 text-start font-semibold">
-                        {t("feeItem")}
-                      </th>
-                      <th scope="col" className="px-4 py-3 text-end font-semibold">
-                        {t("amount")}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line bg-surface">
-                    {detail.feeBreakdown.map((item, i) => (
-                      <tr key={i}>
-                        <th scope="row" className="px-4 py-3 text-start font-medium text-fg" lang={langAttr(item.label, locale)}>
-                          {item.label.value}
-                          {item.note ? <span className="block text-caption font-normal text-fg-subtle">{item.note}</span> : null}
+              <div className="flex max-w-prose flex-col gap-3">
+                <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs">
+                  <table className="w-full text-body-sm">
+                    <caption className="sr-only">{t("feeCaption", { program: program.name.value })}</caption>
+                    <thead className="bg-surface-sunken text-fg-muted">
+                      <tr>
+                        <th scope="col" className="px-4 py-3 text-start font-semibold sm:px-6">
+                          {t("feeItem")}
                         </th>
-                        <td className="tabular px-4 py-3 text-end text-fg">{money.format(item.amount)}</td>
+                        <th scope="col" className="px-4 py-3 text-end font-semibold sm:px-6">
+                          {t("amount")}
+                        </th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {detail.feeBreakdown.map((item, i) => (
+                        <tr key={i}>
+                          <th scope="row" className="px-4 py-3 text-start font-medium text-fg sm:px-6" lang={langAttr(item.label, locale)}>
+                            {item.label.value}
+                            {item.note ? <span className="block text-caption font-normal text-fg-subtle">{item.note}</span> : null}
+                          </th>
+                          <td className="tabular px-4 py-3 text-end text-fg sm:px-6">{money.format(item.amount)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                    {detail.feeBreakdown.length > 1 ? (
+                      <tfoot className="border-t-2 border-line-strong bg-fac-soft/50">
+                        <tr>
+                          <th scope="row" className="px-4 py-3 text-start font-semibold text-fg sm:px-6">
+                            {t("feeTotal", { count: detail.feeBreakdown.length })}
+                          </th>
+                          <td className="tabular px-4 py-3 text-end font-bold text-fg sm:px-6">{money.format(feeTotal)}</td>
+                        </tr>
+                      </tfoot>
+                    ) : null}
+                  </table>
+                </div>
+                {detail.feeSource ? <SourceNote source={detail.feeSource} label={t("source")} fallbackTitle={t("feeSourceTitle")} newTab={newTab} /> : null}
+                <p className="flex items-start gap-2 text-caption text-fg-muted">
+                  <Info aria-hidden className="mt-0.5 size-3.5 shrink-0 text-fac" />
+                  {t("feesMayChange")}
+                </p>
               </div>
-            ) : feeFacts.length ? (
-              <FactList facts={feeFacts} columns={2} />
             ) : (
               <div className="flex max-w-prose flex-col gap-3">
+                <p className="text-body-sm text-fg-muted">{t("feesNotListed")}</p>
                 <Link href="/admissions#fees" className="inline-flex items-center gap-1.5 self-start text-body-sm font-semibold text-primary-text hover:underline">
                   {t("feesPending")}
                   <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
@@ -266,47 +346,109 @@ export default async function ProgramPage({ params }: Props) {
             )}
           </section>
 
-          {detail.downloads.length ? (
-            <section aria-labelledby="downloads">
-              <SectionTitle id="downloads">{t("downloads")}</SectionTitle>
-              <ul className="flex max-w-prose flex-col gap-3">
-                {detail.downloads.map((d) => (
-                  <li key={d.id}>
-                    <a
-                      href={d.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex items-center gap-4 rounded-xl border border-line bg-surface p-4 transition-colors hover:border-fac hover:bg-fac-soft"
-                    >
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-fac-soft text-fac">
-                        <FileDown aria-hidden className="size-5" />
-                      </span>
-                      <span className="flex min-w-0 flex-1 flex-col gap-1">
-                        <span lang={langAttr(d.title, locale)} className="text-body-sm font-semibold text-fg group-hover:text-fac">
-                          {d.title.value}
-                        </span>
-                        <span className="flex flex-wrap items-center gap-2 text-caption text-fg-subtle">
-                          PDF{d.sizeKb ? <span dir="ltr">· {d.sizeKb} KB</span> : null}
-                          {d.isPlaceholder ? (
-                            <Badge tone="warning" size="sm" uppercase>
-                              {t("sampleFile")}
-                            </Badge>
-                          ) : null}
-                        </span>
-                      </span>
-                      <span className="sr-only">{tCommon("opensInNewTab")}</span>
-                    </a>
+          {detail.scheme.length ? (
+            <section aria-labelledby="scheme" className="flex flex-col">
+              <SectionTitle id="scheme">{t("schemeOfStudies")}</SectionTitle>
+              <ProgramScheme
+                semesters={detail.scheme}
+                labels={{
+                  semester: (n) => t("semesterN", { n }),
+                  courses: (count) => t("courseCount", { count }),
+                  credits: (count) => t("creditHours", { count }),
+                  code: t("courseCode"),
+                  title: t("courseTitle"),
+                  creditHours: t("creditHoursShort"),
+                }}
+              />
+              {detail.schemeSource ? (
+                <div className="mt-3">
+                  <SourceNote source={detail.schemeSource} label={t("source")} fallbackTitle={t("schemeSourceTitle")} newTab={newTab} />
+                </div>
+              ) : null}
+            </section>
+          ) : null}
+
+          {siblings.length ? (
+            <section aria-labelledby="related">
+              <SectionTitle id="related">{t("relatedPrograms")}</SectionTitle>
+              <ul className="grid gap-4 sm:grid-cols-2">
+                {siblings.slice(0, 4).map((p) => (
+                  <li key={p.id}>
+                    <ProgramCard program={p} />
                   </li>
                 ))}
               </ul>
+              <Link
+                href={{ pathname: programsHref, query: { department: department.slug } }}
+                className="mt-4 inline-flex items-center gap-1.5 text-body-sm font-semibold text-fac hover:underline"
+              >
+                {t("browseDepartmentPrograms", { count: siblings.length + 1 })}
+                <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+              </Link>
             </section>
           ) : null}
         </div>
 
         <aside className="flex flex-col gap-5 lg:sticky lg:top-28 lg:self-start">
-          <SidePanel title={t("atAGlance")} id="glance">
-            <FactList facts={facts} />
-          </SidePanel>
+          <section aria-labelledby="ready-to-apply" className="relative isolate overflow-hidden rounded-2xl bg-forest-700 p-6 text-white shadow-sm">
+            <h2 id="ready-to-apply" className="text-heading-sm font-bold">
+              {t("readyToApply")}
+            </h2>
+            <p className="mt-2 text-body-sm text-white/85">{program.isAdmissionOpen ? t("readyToApplyOpen") : t("readyToApplyText")}</p>
+            <div className="mt-5 flex flex-col gap-2">
+              {applyAction.external ? (
+                <SmartLink
+                  href={applyAction.href}
+                  external
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-5 text-body-sm font-semibold text-forest-800 shadow-sm transition-colors hover:bg-grey-50"
+                >
+                  {applyAction.label}
+                  <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+                </SmartLink>
+              ) : (
+                <Link
+                  href={applyAction.href}
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-5 text-body-sm font-semibold text-forest-800 shadow-sm transition-colors hover:bg-grey-50"
+                >
+                  {applyAction.label}
+                  <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+                </Link>
+              )}
+              <Link
+                href="/admissions#dates"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/40 px-5 text-body-sm font-semibold text-white hover:border-white hover:bg-white/10"
+              >
+                <CalendarDays aria-hidden className="size-4" />
+                {t("admissionDates")}
+              </Link>
+            </div>
+          </section>
+
+          {schemePdf || detail.downloads.length ? (
+            <SidePanel title={t("downloadsTitle")} id="program-downloads">
+              <ul className="flex flex-col gap-2">
+                {schemePdf ? (
+                  <li>
+                    <DownloadRow href={schemePdf.href} title={schemePdf.title ?? t("schemeSourceTitle")} meta="PDF" newTab={newTab} titleLang={schemePdf.title ? "en" : undefined} />
+                  </li>
+                ) : null}
+                {detail.downloads
+                  .filter((d) => d.href !== schemePdf?.href)
+                  .map((d) => (
+                    <li key={d.id}>
+                      <DownloadRow
+                        href={d.href}
+                        title={d.title.value}
+                        titleLang={langAttr(d.title, locale)}
+                        meta={`PDF${d.sizeKb ? ` · ${d.sizeKb} KB` : ""}`}
+                        newTab={newTab}
+                        sample={d.isPlaceholder ? t("sampleFile") : undefined}
+                      />
+                    </li>
+                  ))}
+              </ul>
+            </SidePanel>
+          ) : null}
 
           <SidePanel title={t("offeredBy")} id="offered-by">
             <Link href={department.href} className="group flex items-start gap-3">
@@ -323,35 +465,37 @@ export default async function ProgramPage({ params }: Props) {
               </span>
             </Link>
           </SidePanel>
-
-          {siblings.length ? (
-            <SidePanel title={t("morePrograms")} id="more-programs">
-              <ul className="-mx-2 flex flex-col">
-                {siblings.map((p) => (
-                  <li key={p.id}>
-                    <Link
-                      href={p.href}
-                      className="group flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 py-2 text-body-sm hover:bg-fac-soft"
-                    >
-                      <span lang={langAttr(p.name, locale)} className="font-medium text-fg group-hover:text-fac">
-                        {p.name.value}
-                      </span>
-                      <ArrowRight aria-hidden className="size-4 shrink-0 text-fg-subtle group-hover:text-fac rtl:-scale-x-100" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href={{ pathname: programsHref, query: { faculty: faculty.slug } }}
-                className="mt-3 inline-flex items-center gap-1.5 text-body-sm font-semibold text-fac hover:underline"
-              >
-                {t("browsePrograms")}
-                <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
-              </Link>
-            </SidePanel>
-          ) : null}
         </aside>
       </Container>
     </div>
+  );
+}
+
+function DownloadRow({ href, title, titleLang, meta, newTab, sample }: { href: string; title: string; titleLang?: string; meta: string; newTab: string; sample?: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn("group flex items-center gap-3 rounded-xl border border-line p-3 transition-colors hover:border-fac hover:bg-fac-soft")}
+    >
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-fac-soft text-fac">
+        {sample ? <FileText aria-hidden className="size-5" /> : <FileDown aria-hidden className="size-5" />}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span lang={titleLang} className="text-body-sm font-semibold text-fg group-hover:text-fac">
+          {title}
+        </span>
+        <span dir="ltr" className="flex flex-wrap items-center gap-2 self-start text-caption text-fg-subtle">
+          {meta}
+          {sample ? (
+            <Badge tone="warning" size="sm" uppercase>
+              {sample}
+            </Badge>
+          ) : null}
+        </span>
+      </span>
+      <span className="sr-only">{newTab}</span>
+    </a>
   );
 }

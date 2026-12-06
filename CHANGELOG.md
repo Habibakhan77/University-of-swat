@@ -2131,3 +2131,29 @@ consistency). Content, data and colours unchanged.
   `contained` mode for use inside a column.
 - Checked in English and Urdu, light and dark, desktop and phone, and on profiles with and without data: axe
   (WCAG 2 A/AA) clean, no console errors, no horizontal scrolling.
+
+## Programs: finder, detail pages, fees, eligibility and compare (official sources only)
+
+- **Strapi (Program)**: study mode, eligibility / fee / scheme source links, self-finance fees, scheme of studies
+  (new components `program.semester` → `program.course`: code, title, credit hours as printed) and key courses.
+  Editor layout for programs (v4) with labels and hints.
+- **Data** (`npm run program-details`, `scripts/seed/data/program-details.ts`):
+  - Fee per semester for 45 BS programs from the official Fee Structure 2025 PDF (figures checked against both
+    text layers), with the PDF as source; length from the same PDF where it was empty. The self-finance table is
+    not attached to any program (the PDF does not say which programs it covers); MS/MPhil/PhD fees are not in it.
+  - Eligibility for 46 undergraduate programs from the Fall 2026 advertisement, English and Urdu (Urdu needs
+    native review), with the advertisement as source.
+  - Schemes of studies: structure in place; DCST schemes wait for the official files (uswat.edu.pk refused
+    connections).
+- **Program finder** (`/academics/programs`, short address `/programs`, filters kept): search, level chips
+  (undergraduate, postgraduate, doctoral), faculty chips in each faculty's colour, department chips for the chosen
+  faculty, result count, "View program" on every card, and a "Compare" checkbox (up to three, kept in the URL)
+  with a sticky compare bar.
+- **Program page**: key-fact tiles (duration, total credit hours, department, study mode, campus; unknown ones
+  hidden), eligibility and fee table with source links, total fee, "Fees may change" note, collapsible
+  scheme of studies (hidden when there is none), "Ready to apply?" card (apply + admission dates), prospectus /
+  scheme downloads, and "Related programs" (renamed from "More programs").
+- **Compare programs** (`/academics/programs/compare?programs=a,b,c`): side by side level, department, duration,
+  credit hours, fee (semester 1 and total, with source), eligibility (with source), key courses and campus.
+- Checked on a production build in English and Urdu, light and dark, desktop and phone: axe (WCAG 2 A/AA) clean,
+  no console errors, no horizontal scrolling.

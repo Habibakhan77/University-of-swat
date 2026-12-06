@@ -11,7 +11,7 @@ import type { Core } from '@strapi/strapi';
  * Which fields show is decided elsewhere: the event fields on a Post appear only when Category is
  * "event" (`conditions.visible` in the post schema).
  */
-const LAYOUTS_VERSION = 3;
+const LAYOUTS_VERSION = 4;
 
 interface Field {
   name: string;
@@ -195,7 +195,58 @@ const LAB: Form = [
   ],
 ];
 
+const HTTPS = 'https://uswat.edu.pk/…';
+
+const PROGRAM: Form = [
+  [
+    { name: 'name', label: 'Program name', description: 'As advertised, e.g. "BS Computer Science".', size: 8 },
+    { name: 'level', label: 'Level', size: 4 },
+  ],
+  [{ name: 'slug', label: 'Web address (slug)', size: 6 }],
+  [{ name: 'summary', label: 'Short summary (shown on cards)', description: 'One or two sentences.', size: 12 }],
+  [{ name: 'overview', label: 'Overview', size: 12 }],
+  [
+    { name: 'department', label: 'Department', size: 6 },
+    { name: 'campus', label: 'Campus', size: 6 },
+  ],
+  [
+    { name: 'durationYears', label: 'Duration (years)', size: 4 },
+    { name: 'semesters', label: 'Semesters', size: 4 },
+    { name: 'creditHours', label: 'Total credit hours', description: 'From the official scheme of studies.', size: 4 },
+  ],
+  [
+    { name: 'studyMode', label: 'Study mode', description: 'Only when the official documents state it.', size: 4 },
+    { name: 'shift', label: 'Shift', size: 4 },
+    { name: 'seats', label: 'Seats', size: 4 },
+  ],
+  [{ name: 'eligibility', label: 'Eligibility', description: 'Copy from the official admission advertisement only.', size: 12 }],
+  [{ name: 'eligibilitySourceUrl', label: 'Eligibility source (link)', description: 'The advertisement or page the eligibility was taken from.', placeholder: HTTPS, size: 12 }],
+  [{ name: 'feeBreakdown', label: 'Fee per semester (regular)', description: 'One row per semester: "1st semester" and the total amount in rupees.', size: 12 }],
+  [{ name: 'selfFinanceFees', label: 'Fee per semester (self-finance seats)', description: 'Same rows, for self-finance seats; leave empty when not offered.', size: 12 }],
+  [
+    { name: 'feeSourceTitle', label: 'Fee source (title)', placeholder: 'Fee Structure 2025', size: 6 },
+    { name: 'feeSourceUrl', label: 'Fee source (link)', placeholder: HTTPS, size: 6 },
+  ],
+  [
+    { name: 'feePerSemester', label: 'Fee per semester (old single figure, optional)', size: 6 },
+    { name: 'admissionFee', label: 'Admission fee (optional)', size: 6 },
+  ],
+  [{ name: 'scheme', label: 'Scheme of studies', description: 'Semester by semester: code, title and credit hours exactly as in the official scheme.', size: 12 }],
+  [
+    { name: 'schemeSourceTitle', label: 'Scheme source (title)', placeholder: 'Board of Studies 2025', size: 6 },
+    { name: 'schemeSourceUrl', label: 'Scheme source (link)', placeholder: HTTPS, size: 6 },
+  ],
+  [{ name: 'keyCourses', label: 'Key courses (for "Compare programs")', description: 'A few courses from the official scheme that define the program.', size: 12 }],
+  [
+    { name: 'isAdmissionOpen', label: 'Admissions open', size: 4 },
+    { name: 'applyUrl', label: 'Apply link (optional)', placeholder: 'https://', size: 8 },
+  ],
+  [{ name: 'downloads', label: 'Downloads (scheme, prospectus, fee structure)', size: 12 }],
+  [{ name: 'seo', label: 'Search engine settings', size: 12 }],
+];
+
 export const EDITOR_FORMS: Record<string, Form> = {
+  'api::program.program': PROGRAM,
   'api::post.post': POST,
   'api::gallery-album.gallery-album': GALLERY_ALBUM,
   'api::download.download': DOWNLOAD,

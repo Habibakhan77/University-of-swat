@@ -3,6 +3,8 @@
 import { useCallback, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Search, X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import type { FacultyAccent } from "@/lib/strapi/academics-model";
+import { accentStyle } from "./faculty-art";
 
 /**
  * Filter state mirrored in the query string (?q=…&department=…), so a filtered list can be bookmarked,
@@ -176,5 +178,49 @@ export function ResultCount({ children, onClear, clearLabel, showClear }: { chil
         </button>
       ) : null}
     </div>
+  );
+}
+
+/** A filter chip in a faculty's accent colour (a dot when idle, filled when chosen). */
+export function FacultyChip({
+  accent,
+  active,
+  onClick,
+  label,
+  lang,
+  count,
+}: {
+  accent?: FacultyAccent;
+  active: boolean;
+  onClick: () => void;
+  label: string;
+  lang?: string;
+  count: number;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      style={accent ? accentStyle(accent) : undefined}
+      className={cn(
+        "inline-flex min-h-10 max-w-full items-center gap-2 rounded-full border px-4 py-1.5 text-start text-body-sm font-medium transition-colors",
+        active
+          ? accent
+            ? "border-transparent bg-fac text-white shadow-sm"
+            : "border-primary bg-primary text-primary-fg"
+          : accent
+            ? "border-line-strong bg-surface text-fg hover:border-fac hover:bg-fac-soft"
+            : "border-line-strong bg-surface text-fg-muted hover:border-primary-text/50 hover:text-fg",
+      )}
+    >
+      {accent ? (
+        <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", active ? "bg-grey-25" : "bg-fac dark:bg-(--fac-tint)")} />
+      ) : null}
+      <span lang={lang} className="min-w-0">
+        {label}
+      </span>
+      <span className={cn("tabular text-caption", active ? "text-current" : "text-fg-subtle")}>{count}</span>
+    </button>
   );
 }

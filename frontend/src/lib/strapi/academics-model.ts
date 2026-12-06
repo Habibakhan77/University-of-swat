@@ -80,6 +80,7 @@ export const DESIGNATIONS = [
 export type Designation = (typeof DESIGNATIONS)[number];
 
 export type Shift = "morning" | "evening" | "morning_and_evening" | "weekend";
+export type StudyMode = "full_time" | "part_time";
 
 /* ---------- View models ---------- */
 
@@ -137,6 +138,8 @@ export interface ProgramSummary {
   semesters: number | null;
   creditHours: number | null;
   shift: Shift | null;
+  /** Only when the official documents state it. */
+  studyMode: StudyMode | null;
   isAdmissionOpen: boolean;
   departmentSlug: string;
   facultySlug: string;
@@ -190,14 +193,38 @@ export interface ProgramDownload {
   sizeKb: number | null;
 }
 
+/** An official document a fact was taken from. */
+export interface SourceLink {
+  title: string | null;
+  href: string;
+}
+
+export interface SchemeCourse {
+  code: string | null;
+  title: string;
+  /** As the scheme prints it, e.g. "3" or "3(2-1)". */
+  creditHours: string | null;
+}
+
+export interface SchemeSemester {
+  number: number;
+  courses: SchemeCourse[];
+}
+
 export interface ProgramDetail {
   slug: string;
   overview: Localized<Block[]> | null;
   eligibility: Localized<Block[]> | null;
+  eligibilitySource: SourceLink | null;
   seats: number | null;
   feePerSemester: number | null;
   admissionFee: number | null;
   feeBreakdown: FeeItem[];
+  feeSource: SourceLink | null;
+  /** Semester by semester, copied from the official scheme of studies (course titles in English). */
+  scheme: SchemeSemester[];
+  schemeSource: SourceLink | null;
+  keyCourses: Localized<string[]> | null;
   apply: { href: string; external: boolean } | null;
   campus: { slug: string; name: Localized<string> } | null;
   downloads: ProgramDownload[];
@@ -235,6 +262,7 @@ export const OFFLINE_SLUG = "_";
 
 export const academicsHref = "/academics";
 export const programsHref = "/academics/programs";
+export const programsCompareHref = "/academics/programs/compare";
 export const directoryHref = "/faculty-directory";
 export const facultyHref = (faculty: string) => `/academics/${faculty}`;
 export const departmentHref = (faculty: string, department: string) => `/academics/${faculty}/${department}`;

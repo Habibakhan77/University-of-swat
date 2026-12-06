@@ -208,11 +208,11 @@ export async function runDcstProfiles(strapi: Core.Strapi, options: ProfilesOpti
 }
 
 /** Same requests the Strapi webhook sends when these types change, so the website refreshes now. */
-async function revalidate(uids: UID.ContentType[]): Promise<void> {
+export async function revalidate(uids: UID.ContentType[], say: (msg: string) => void = log): Promise<void> {
   const url = process.env.FRONTEND_REVALIDATE_URL;
   const secret = process.env.REVALIDATE_SECRET;
   if (!url || !secret) {
-    log('FRONTEND_REVALIDATE_URL / REVALIDATE_SECRET not set: the website shows the content within the hour.');
+    say('FRONTEND_REVALIDATE_URL / REVALIDATE_SECRET not set: the website shows the content within the hour.');
     return;
   }
   for (const uid of uids) {
@@ -223,9 +223,9 @@ async function revalidate(uids: UID.ContentType[]): Promise<void> {
         body: JSON.stringify({ event: 'entry.publish', uid, model: uid.split('.').pop() }),
         signal: AbortSignal.timeout(15_000),
       });
-      log(res.ok ? `Website refreshed (${uid}).` : `Website refresh failed for ${uid} (${res.status}); it updates within the hour.`);
+      say(res.ok ? `Website refreshed (${uid}).` : `Website refresh failed for ${uid} (${res.status}); it updates within the hour.`);
     } catch {
-      log(`Website not reachable for the refresh (${uid}); it updates within the hour.`);
+      say(`Website not reachable for the refresh (${uid}); it updates within the hour.`);
     }
   }
 }

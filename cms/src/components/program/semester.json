@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_program_semesters",
+  "info": {
+    "displayName": "Semester",
+    "icon": "layer",
+    "description": "A semester of the scheme of studies and its courses."
+  },
+  "options": {},
+  "attributes": {
+    "number": {
+      "type": "integer",
+      "required": true,
+      "min": 1,
+      "max": 12
+    },
+    "courses": {
+      "type": "component",
+      "repeatable": true,
+      "component": "program.course"
+    }
+  }
+}

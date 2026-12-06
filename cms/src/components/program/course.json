@@ -1,0 +1,24 @@
+{
+  "collectionName": "components_program_courses",
+  "info": {
+    "displayName": "Course",
+    "icon": "book",
+    "description": "One course in a semester of the scheme of studies, exactly as the official scheme lists it."
+  },
+  "options": {},
+  "attributes": {
+    "code": {
+      "type": "string",
+      "maxLength": 32
+    },
+    "title": {
+      "type": "string",
+      "required": true,
+      "maxLength": 200
+    },
+    "creditHours": {
+      "type": "string",
+      "maxLength": 32
+    }
+  }
+}

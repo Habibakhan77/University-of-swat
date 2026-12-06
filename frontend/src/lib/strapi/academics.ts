@@ -22,6 +22,9 @@ import {
   type ProgramLevel,
   type ProgramSummary,
   type Shift,
+  type SourceLink,
+  type Localized,
+  type StudyMode,
 } from "./academics-model";
 import { contactOf, seoOf, seoPopulate, type StrapiSeo } from "./shared";
 import { fetchPairs, guarded, unwrap, isPlaceholderMedia, loads, safely, pick, populateImage, selectFields, toRealImage, type Doc, type Pair, type Loaded } from "./query";
@@ -107,6 +110,7 @@ interface StrapiProgram extends Doc {
   semesters: number | null;
   creditHours: number | null;
   shift: Shift | null;
+  studyMode: StudyMode | null;
   isAdmissionOpen: boolean | null;
   department: SlugRef | null;
 }
@@ -125,6 +129,13 @@ interface StrapiProgramFull extends Doc {
   feePerSemester: number | null;
   admissionFee: number | null;
   feeBreakdown: { id: number; label: string; amount: number; note: string | null }[] | null;
+  eligibilitySourceUrl: string | null;
+  feeSourceUrl: string | null;
+  feeSourceTitle: string | null;
+  scheme: { number: number; courses: { code: string | null; title: string; creditHours: string | null }[] | null }[] | null;
+  schemeSourceUrl: string | null;
+  schemeSourceTitle: string | null;
+  keyCourses: { label: string }[] | null;
   applyUrl: string | null;
   campus: StrapiCampusRef | null;
   downloads: StrapiDownloadRef[] | null;
@@ -223,7 +234,7 @@ async function loadIndex(locale: Locale): Promise<Loaded<AcademicIndex>> {
         "/programs",
         {
           "sort[0]": "name:asc",
-          ...selectFields("fields", ["name", "slug", "summary", "level", "durationYears", "semesters", "creditHours", "shift", "isAdmissionOpen"]),
+          ...selectFields("fields", ["name", "slug", "summary", "level", "durationYears", "semesters", "creditHours", "shift", "studyMode", "isAdmissionOpen"]),
           "populate[department][fields][0]": "slug",
         },
         locale,
@@ -282,6 +293,7 @@ async function loadIndex(locale: Locale): Promise<Loaded<AcademicIndex>> {
             semesters: p.en.semesters,
             creditHours: p.en.creditHours,
             shift: p.en.shift,
+            studyMode: p.en.studyMode ?? null,
             isAdmissionOpen: Boolean(p.en.isAdmissionOpen),
             departmentSlug: dept.slug,
             facultySlug: dept.facultySlug,
@@ -363,6 +375,18 @@ async function loadDepartment(slug: string, locale: Locale): Promise<Loaded<Depa
   });
 }
 
+/** An official source link, only over HTTPS. */
+function sourceLink(url: string | null | undefined, title: string | null | undefined): SourceLink | null {
+  return url && /^https:\/\/\S+$/.test(url) ? { href: url, title: title || null } : null;
+}
+
+/** Tag lists (repeatable label components): the Urdu list when it has entries, else English marked as English. */
+function pickList(tr: { label: string }[] | null | undefined, base: { label: string }[] | null | undefined, locale: Locale): Localized<string[]> | null {
+  const labels = (list: { label: string }[] | null | undefined) => (list ?? []).map((t) => t.label.trim()).filter(Boolean);
+  if (locale !== "en" && labels(tr).length) return { value: labels(tr), lang: locale };
+  return labels(base).length ? { value: labels(base), lang: en } : null;
+}
+
 async function loadProgram(slug: string, locale: Locale): Promise<Loaded<ProgramDetail | null>> {
   "use cache";
   cacheTag("academics", `academics:${locale}`);
@@ -373,8 +397,23 @@ async function loadProgram(slug: string, locale: Locale): Promise<Loaded<Program
       "/programs",
       slug,
       {
-        ...selectFields("fields", ["slug", "overview", "eligibility", "seats", "feePerSemester", "admissionFee", "applyUrl"]),
+        ...selectFields("fields", [
+          "slug",
+          "overview",
+          "eligibility",
+          "eligibilitySourceUrl",
+          "seats",
+          "feePerSemester",
+          "admissionFee",
+          "feeSourceUrl",
+          "feeSourceTitle",
+          "schemeSourceUrl",
+          "schemeSourceTitle",
+          "applyUrl",
+        ]),
         "populate[feeBreakdown]": true,
+        "populate[scheme][populate][courses]": true,
+        "populate[keyCourses]": true,
         "populate[campus][fields][0]": "slug",
         "populate[campus][fields][1]": "name",
         "populate[downloads][fields][0]": "title",
@@ -397,6 +436,7 @@ async function loadProgram(slug: string, locale: Locale): Promise<Loaded<Program
       slug: p.slug,
       overview: pick(pair, "overview", locale),
       eligibility: pick(pair, "eligibility", locale),
+      eligibilitySource: sourceLink(p.eligibilitySourceUrl, null),
       seats: p.seats,
       feePerSemester: p.feePerSemester,
       admissionFee: p.admissionFee,
@@ -409,6 +449,16 @@ async function loadProgram(slug: string, locale: Locale): Promise<Loaded<Program
           note: tr?.note ?? item.note,
         };
       }),
+      feeSource: sourceLink(p.feeSourceUrl, p.feeSourceTitle),
+      scheme: (p.scheme ?? [])
+        .map((s) => ({
+          number: s.number,
+          courses: (s.courses ?? []).map((c) => ({ code: c.code || null, title: c.title, creditHours: c.creditHours || null })),
+        }))
+        .filter((s) => s.courses.length > 0)
+        .sort((a, b) => a.number - b.number),
+      schemeSource: sourceLink(p.schemeSourceUrl, p.schemeSourceTitle),
+      keyCourses: pickList(pair.tr?.keyCourses, p.keyCourses, locale),
       apply: applyHref ? { href: applyHref, external: isExternalHref(applyHref) } : null,
       campus: campusOf(pair, locale),
       downloads: (p.downloads ?? []).flatMap((d): ProgramDownload[] => {

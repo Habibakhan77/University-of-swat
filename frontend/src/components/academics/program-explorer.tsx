@@ -2,20 +2,22 @@
 
 import { useDeferredValue, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Rosette } from "@/components/brand/motifs";
 import { Button } from "@/components/ui/button";
 import {
   LEVEL_GROUPS,
   levelGroupOf,
   type FacultyAccent,
+  langAttr,
   type LevelGroup,
   type Localized,
   type ProgramSummary,
 } from "@/lib/strapi/academics-model";
 import { ProgramCard } from "./cards";
 import { accentStyle } from "./faculty-art";
-import { ChipGroup, ResultCount, SearchField, SelectField, matches, useUrlFilters } from "./filters";
+import { CompareBar, CompareToggle, MAX_COMPARE, parseCompare } from "./compare";
+import { ChipGroup, FacultyChip, ResultCount, SearchField, matches, useUrlFilters } from "./filters";
 
 export interface ExplorerFaculty {
   slug: string;
@@ -38,30 +40,46 @@ interface ProgramExplorerProps {
   departments: ExplorerDepartment[];
 }
 
-type Filters = { q: string; level: string; faculty: string };
+type Filters = { q: string; level: string; faculty: string; department: string; compare: string };
+const EMPTY: Filters = { q: "", level: "", faculty: "", department: "", compare: "" };
 
 const PAGE = 24;
 const isGroup = (v: string): v is LevelGroup => v in LEVEL_GROUPS;
 
-/** Reads the filters from the URL. Rendered inside <Suspense>; the fallback is the unfiltered list. */
+/**
+ * Reads the filters from the URL (?q=&level=&faculty=&department=&compare=a,b). A department implies its
+ * faculty, so links from the homepage need only the department. Rendered inside <Suspense>; the fallback is
+ * the unfiltered list.
+ */
 export function ProgramExplorerFromUrl(props: ProgramExplorerProps) {
   const params = useSearchParams();
+  const department = props.departments.find((d) => d.slug === params.get("department"));
+  const faculty = department?.facultySlug ?? (props.faculties.some((f) => f.slug === params.get("faculty")) ? (params.get("faculty") as string) : "");
+  const known = new Set(props.programs.map((p) => p.slug));
   const initial: Filters = {
     q: params.get("q") ?? "",
     level: isGroup(params.get("level") ?? "") ? (params.get("level") as string) : "",
-    faculty: props.faculties.some((f) => f.slug === params.get("faculty")) ? (params.get("faculty") as string) : "",
+    faculty,
+    department: department?.slug ?? "",
+    compare: parseCompare(params.get("compare"), known).join(","),
   };
   return <ProgramExplorer {...props} initial={initial} />;
 }
 
+/**
+ * All programs: search, level chips (undergraduate, postgraduate, doctoral), faculty chips in each faculty's
+ * colour and, once a faculty is chosen, its departments. Up to three programs can be ticked for "Compare".
+ */
 export function ProgramExplorer({ programs, faculties, departments, initial }: ProgramExplorerProps & { initial?: Filters }) {
   const t = useTranslations("academics");
-  const [filters, update] = useUrlFilters<keyof Filters>(initial ?? { q: "", level: "", faculty: "" });
+  const locale = useLocale();
+  const [filters, update] = useUrlFilters<keyof Filters>(initial ?? EMPTY);
   const [limit, setLimit] = useState(PAGE);
   const q = useDeferredValue(filters.q);
 
   const deptBySlug = useMemo(() => new Map(departments.map((d) => [d.slug, d])), [departments]);
   const accentOf = useMemo(() => new Map(faculties.map((f) => [f.slug, f.accent])), [faculties]);
+  const bySlug = useMemo(() => new Map(programs.map((p) => [p.slug, p])), [programs]);
 
   const searchable = useMemo(
     () =>
@@ -72,59 +90,134 @@ export function ProgramExplorer({ programs, faculties, departments, initial }: P
     [programs, deptBySlug, t],
   );
 
-  const byText = searchable.filter((s) => matches(q, s.text) && (!filters.faculty || s.program.facultySlug === filters.faculty));
-  const results = byText.filter((s) => !filters.level || levelGroupOf(s.program.level) === filters.level).map((s) => s.program);
+  const inLevel = (p: ProgramSummary) => !filters.level || levelGroupOf(p.level) === filters.level;
+  const inFaculty = (p: ProgramSummary) => !filters.faculty || p.facultySlug === filters.faculty;
+  const inDepartment = (p: ProgramSummary) => !filters.department || p.departmentSlug === filters.department;
+
+  const byText = searchable.filter((s) => matches(q, s.text)).map((s) => s.program);
+  const results = byText.filter((p) => inLevel(p) && inFaculty(p) && inDepartment(p));
+
+  // Each chip's count follows the other filters, so it says how many programs it would show.
   const groupCounts = (Object.keys(LEVEL_GROUPS) as LevelGroup[])
-    .map((g) => ({ value: g, label: t(`levelGroups.${g}`), count: byText.filter((s) => levelGroupOf(s.program.level) === g).length }))
-    .filter((g) => programs.some((p) => levelGroupOf(p.level) === g.value));
+    .filter((g) => programs.some((p) => levelGroupOf(p.level) === g))
+    .map((g) => ({
+      value: g,
+      label: t(`levelGroups.${g}`),
+      count: byText.filter((p) => levelGroupOf(p.level) === g && inFaculty(p) && inDepartment(p)).length,
+    }));
+  const facultyOptions = faculties
+    .filter((f) => programs.some((p) => p.facultySlug === f.slug))
+    .map((f) => ({ ...f, count: byText.filter((p) => p.facultySlug === f.slug && inLevel(p)).length }));
+  const departmentOptions = filters.faculty
+    ? departments
+        .filter((d) => d.facultySlug === filters.faculty && programs.some((p) => p.departmentSlug === d.slug))
+        .map((d) => ({ ...d, count: byText.filter((p) => p.departmentSlug === d.slug && inLevel(p)).length }))
+    : [];
+
+  const compared = filters.compare ? filters.compare.split(",").filter((s) => bySlug.has(s)) : [];
+  const setCompare = (slugs: string[]) => update({ compare: slugs.slice(0, MAX_COMPARE).join(",") });
 
   const set = (patch: Partial<Filters>) => {
     setLimit(PAGE);
     update(patch);
   };
-  const active = Boolean(filters.q || filters.level || filters.faculty);
+  const active = Boolean(filters.q || filters.level || filters.faculty || filters.department);
 
   return (
     <div className="flex flex-col gap-6">
-      <div role="search" aria-label={t("filters.label")} className="grid gap-4 rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <SearchField
-          id="program-search"
-          label={t("filters.searchPrograms")}
-          placeholder={t("filters.searchProgramsPlaceholder")}
-          value={filters.q}
-          onChange={(value) => set({ q: value })}
-          clearLabel={t("filters.clear")}
-        />
-        <SelectField id="program-faculty" label={t("filters.faculty")} value={filters.faculty} onChange={(value) => set({ faculty: value })}>
-          <option value="">{t("filters.allFaculties")}</option>
-          {faculties.map((f) => (
-            <option key={f.slug} value={f.slug}>
-              {f.name.value}
-            </option>
-          ))}
-        </SelectField>
-        <div className="md:col-span-2">
-          <ChipGroup
-            label={t("filters.level")}
-            value={filters.level}
-            options={[{ value: "", label: t("filters.allLevels"), count: byText.length }, ...groupCounts]}
-            onChange={(value) => set({ level: value })}
+      <div role="search" aria-label={t("filters.label")} className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-6">
+        <div className="max-w-2xl">
+          <SearchField
+            id="program-search"
+            label={t("filters.searchPrograms")}
+            placeholder={t("filters.searchProgramsPlaceholder")}
+            value={filters.q}
+            onChange={(value) => set({ q: value })}
+            clearLabel={t("filters.clear")}
           />
         </div>
+        <ChipGroup
+          label={t("filters.level")}
+          value={filters.level}
+          options={[{ value: "", label: t("filters.allLevels"), count: byText.filter((p) => inFaculty(p) && inDepartment(p)).length }, ...groupCounts]}
+          onChange={(value) => set({ level: value })}
+        />
+        <fieldset className="flex min-w-0 flex-col gap-1.5">
+          <legend className="mb-1.5 text-caption font-semibold text-fg-muted">{t("filters.faculty")}</legend>
+          <div className="flex flex-wrap gap-2">
+            <FacultyChip
+              active={!filters.faculty}
+              onClick={() => set({ faculty: "", department: "" })}
+              label={t("filters.allFaculties")}
+              count={byText.filter(inLevel).length}
+            />
+            {facultyOptions.map((f) => (
+              <FacultyChip
+                key={f.slug}
+                accent={f.accent}
+                active={filters.faculty === f.slug}
+                onClick={() => set({ faculty: filters.faculty === f.slug ? "" : f.slug, department: "" })}
+                label={f.name.value}
+                lang={langAttr(f.name, locale)}
+                count={f.count}
+              />
+            ))}
+          </div>
+        </fieldset>
+        {departmentOptions.length > 1 ? (
+          <fieldset className="flex min-w-0 flex-col gap-1.5" style={accentStyle(accentOf.get(filters.faculty) ?? "green")}>
+            <legend className="mb-1.5 text-caption font-semibold text-fg-muted">{t("filters.department")}</legend>
+            <div className="flex flex-wrap gap-2">
+              <FacultyChip
+                active={!filters.department}
+                onClick={() => set({ department: "" })}
+                label={t("filters.allDepartments")}
+                count={byText.filter((p) => inFaculty(p) && inLevel(p)).length}
+              />
+              {departmentOptions.map((d) => (
+                <FacultyChip
+                  key={d.slug}
+                  accent={accentOf.get(d.facultySlug)}
+                  active={filters.department === d.slug}
+                  onClick={() => set({ department: filters.department === d.slug ? "" : d.slug })}
+                  label={d.name.value}
+                  lang={langAttr(d.name, locale)}
+                  count={d.count}
+                />
+              ))}
+            </div>
+          </fieldset>
+        ) : null}
       </div>
 
-      <ResultCount onClear={() => set({ q: "", level: "", faculty: "" })} clearLabel={t("filters.clear")} showClear={active}>
+      <ResultCount onClear={() => set({ q: "", level: "", faculty: "", department: "" })} clearLabel={t("filters.clear")} showClear={active}>
         {t("filters.programResults", { count: results.length })}
       </ResultCount>
 
       {results.length ? (
         <>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {results.slice(0, limit).map((p) => (
-              <li key={p.id} style={accentStyle(accentOf.get(p.facultySlug) ?? "green")}>
-                <ProgramCard program={p} departmentName={deptBySlug.get(p.departmentSlug)?.name ?? null} />
-              </li>
-            ))}
+            {results.slice(0, limit).map((p) => {
+              const checked = compared.includes(p.slug);
+              return (
+                <li key={p.id} style={accentStyle(accentOf.get(p.facultySlug) ?? "green")}>
+                  <ProgramCard
+                    program={p}
+                    departmentName={deptBySlug.get(p.departmentSlug)?.name ?? null}
+                    compare={
+                      <CompareToggle
+                        checked={checked}
+                        disabled={!checked && compared.length >= MAX_COMPARE}
+                        onChange={(on) => setCompare(on ? [...compared, p.slug] : compared.filter((s) => s !== p.slug))}
+                        label={t("compare.toggle")}
+                        programName={p.name.value}
+                        limitHint={t("compare.limit", { max: MAX_COMPARE })}
+                      />
+                    }
+                  />
+                </li>
+              );
+            })}
           </ul>
           {results.length > limit ? (
             <div className="flex justify-center">
@@ -137,6 +230,22 @@ export function ProgramExplorer({ programs, faculties, departments, initial }: P
       ) : (
         <EmptyState title={t("filters.noResults")} hint={t("filters.noResultsHint")} />
       )}
+
+      <CompareBar
+        selected={compared.flatMap((slug) => {
+          const p = bySlug.get(slug);
+          return p ? [{ slug, name: p.name.value, lang: langAttr(p.name, locale) }] : [];
+        })}
+        onRemove={(slug) => setCompare(compared.filter((s) => s !== slug))}
+        onClear={() => setCompare([])}
+        labels={{
+          title: t("compare.barTitle"),
+          compare: t("compare.go"),
+          clear: t("compare.clear"),
+          remove: t("compare.remove"),
+          pickMore: t("compare.pickMore"),
+        }}
+      />
     </div>
   );
 }

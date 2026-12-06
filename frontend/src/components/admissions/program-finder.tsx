@@ -5,12 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { cn } from "@/lib/cn";
 import { langAttr, programsHref, type ProgramLevel, type ProgramSummary } from "@/lib/strapi/academics-model";
 import { Button } from "@/components/ui/button";
 import { ProgramCard } from "@/components/academics/cards";
 import { accentStyle } from "@/components/academics/faculty-art";
-import { ChipGroup, ResultCount, SearchField, matches, useUrlFilters } from "@/components/academics/filters";
+import { ChipGroup, FacultyChip, ResultCount, SearchField, matches, useUrlFilters } from "@/components/academics/filters";
 import type { ExplorerDepartment, ExplorerFaculty } from "@/components/academics/program-explorer";
 import { EmptyState } from "@/components/academics/program-explorer";
 
@@ -171,49 +170,5 @@ export function ProgramFinder({ programs, faculties, departments, initial }: Pro
         </Link>
       </div>
     </div>
-  );
-}
-
-/** A filter chip in a faculty's accent colour (a dot when idle, filled when chosen). */
-function FacultyChip({
-  accent,
-  active,
-  onClick,
-  label,
-  lang,
-  count,
-}: {
-  accent?: ExplorerFaculty["accent"];
-  active: boolean;
-  onClick: () => void;
-  label: string;
-  lang?: string;
-  count: number;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      style={accent ? accentStyle(accent) : undefined}
-      className={cn(
-        "inline-flex min-h-10 max-w-full items-center gap-2 rounded-full border px-4 py-1.5 text-start text-body-sm font-medium transition-colors",
-        active
-          ? accent
-            ? "border-transparent bg-fac text-white shadow-sm"
-            : "border-primary bg-primary text-primary-fg"
-          : accent
-            ? "border-line-strong bg-surface text-fg hover:border-fac hover:bg-fac-soft"
-            : "border-line-strong bg-surface text-fg-muted hover:border-primary-text/50 hover:text-fg",
-      )}
-    >
-      {accent ? (
-        <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", active ? "bg-grey-25" : "bg-fac dark:bg-(--fac-tint)")} />
-      ) : null}
-      <span lang={lang} className="min-w-0">
-        {label}
-      </span>
-      <span className={cn("tabular text-caption", active ? "text-current" : "text-fg-subtle")}>{count}</span>
-    </button>
   );
 }

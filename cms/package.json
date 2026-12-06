@@ -25,7 +25,8 @@
     "home-partners": "node scripts/home-partners.js",
     "event-facts": "node scripts/event-facts.js",
     "dcst-content": "node scripts/dcst-content.js",
-    "dcst-profiles": "node scripts/dcst-profiles.js"
+    "dcst-profiles": "node scripts/dcst-profiles.js",
+    "program-details": "node scripts/program-details.js"
   },
   "dependencies": {
     "@strapi/database": "5.61.1",

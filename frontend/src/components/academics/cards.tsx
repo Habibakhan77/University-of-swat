@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import { ArrowRight, BookOpenCheck, Clock, GraduationCap, Mail, Phone, UserRound, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -56,11 +57,14 @@ export function ProgramCard({
   program,
   departmentName,
   headingLevel = "h3",
+  compare,
 }: {
   program: ProgramSummary;
   /** Shown on cross-department lists (All programs). */
   departmentName?: Localized<string> | null;
   headingLevel?: "h2" | "h3" | "h4";
+  /** The "Compare" checkbox (program finder), drawn above the card's full-card link. */
+  compare?: ReactNode;
 }) {
   const t = useTranslations("academics");
   const locale = useLocale();
@@ -76,6 +80,7 @@ export function ProgramCard({
               {t("admissionsOpen")}
             </Badge>
           ) : null}
+          {compare ? <span className="ms-auto">{compare}</span> : null}
         </CardMeta>
         <CardTitle as={headingLevel} size="sm" lang={langAttr(program.name, locale)}>
           <CardLink href={program.href}>{program.name.value}</CardLink>
@@ -86,33 +91,25 @@ export function ProgramCard({
           </p>
         ) : null}
       </CardBody>
-      {/* Facts in the footer when Strapi has them; otherwise a small "View program" cue, never an empty strip.
-          Either way the title link covers the whole card. */}
-      {program.durationYears || program.creditHours ? (
-        <CardFooter className="flex-wrap gap-x-4 gap-y-1 py-3 text-caption">
-          {program.durationYears ? (
-            <span className="inline-flex items-center gap-1.5">
-              <Clock aria-hidden className="size-3.5 text-fac" />
-              {t("duration", { years: program.durationYears })}
-            </span>
-          ) : null}
-          {program.creditHours ? (
-            <span className="inline-flex items-center gap-1.5">
-              <BookOpenCheck aria-hidden className="size-3.5 text-fac" />
-              {t("creditHours", { count: program.creditHours })}
-            </span>
-          ) : null}
-          <ArrowRight
-            aria-hidden
-            className="ms-auto size-4 text-fac transition-transform duration-300 group-hover/card:translate-x-1 rtl:-scale-x-100 rtl:group-hover/card:-translate-x-1"
-          />
-        </CardFooter>
-      ) : (
-        <span aria-hidden className="mt-auto inline-flex items-center gap-1.5 px-(--card-pad) pb-(--card-pad) text-body-sm font-semibold text-fac">
+      {/* Facts when Strapi has them, then "View program". The title link covers the whole card. */}
+      <CardFooter className="flex-wrap gap-x-4 gap-y-1 py-3 text-caption">
+        {program.durationYears ? (
+          <span className="inline-flex items-center gap-1.5">
+            <Clock aria-hidden className="size-3.5 text-fac" />
+            {t("duration", { years: program.durationYears })}
+          </span>
+        ) : null}
+        {program.creditHours ? (
+          <span className="inline-flex items-center gap-1.5">
+            <BookOpenCheck aria-hidden className="size-3.5 text-fac" />
+            {t("creditHours", { count: program.creditHours })}
+          </span>
+        ) : null}
+        <span aria-hidden className="ms-auto inline-flex items-center gap-1.5 text-body-sm font-semibold text-fac">
           {t("viewProgram")}
           <ArrowRight className="size-4 transition-transform duration-300 group-hover/card:translate-x-1 rtl:-scale-x-100 rtl:group-hover/card:-translate-x-1" />
         </span>
-      )}
+      </CardFooter>
     </Card>
   );
 }
