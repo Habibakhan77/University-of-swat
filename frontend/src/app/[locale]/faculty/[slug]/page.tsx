@@ -5,7 +5,6 @@ import { ArrowRight, GraduationCap, UserRound, Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
-import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { displaySerif } from "@/lib/hero-font";
 import { parseQualifications } from "@/lib/qualifications";
@@ -28,6 +27,7 @@ import { accentStyle } from "@/components/academics/faculty-art";
 import { EnglishOnlyNote } from "@/components/academics/panels";
 import { HomeSectionHeader } from "@/components/home/home-section-header";
 import { ProfileActions, ProfileChips } from "@/components/academics/profile-actions";
+import { AcademicLinks, AwardList, ExperienceTimeline, ProfileStats, TagList, dirFor } from "@/components/academics/profile-sections";
 import { Badge } from "@/components/ui/badge";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { RichText } from "@/components/ui/rich-text";
@@ -81,9 +81,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     noIndex: member.isPlaceholder,
   });
 }
-
-/** `dir` for a fragment in another language: English names and degrees stay left-to-right on Urdu pages. */
-const dirFor = (lang: Locale | undefined) => (lang === "en" ? "ltr" : lang === "ur" ? "rtl" : undefined);
 
 /**
  * Role pills, coloured by kind: leadership in maroon (Head of department), supervision in blue
@@ -157,6 +154,18 @@ export default async function FacultyProfilePage({ params }: Props) {
   // Only English text is parsed (highest degree first); when parsing is unsafe the original text is shown as written.
   const timeline = member.qualification?.lang === "en" ? parseQualifications(member.qualification.value) : null;
 
+  // Research interests: the first three under the name, all of them in the About section.
+  const interests = profile.researchInterests;
+  const headerInterests = interests?.value.slice(0, 3) ?? [];
+  const moreInterests = (interests?.value.length ?? 0) - headerInterests.length;
+  const stats = [
+    ...(profile.publications.length ? [{ value: profile.publications.length, label: t("stats.publications", { count: profile.publications.length }) }] : []),
+    ...(profile.yearsOfExperience ? [{ value: profile.yearsOfExperience, label: t("stats.years") }] : []),
+  ];
+  const hasQualifications = Boolean(timeline?.length || member.qualification || member.specialization);
+  const hasLinks = Object.values(profile.links).some(Boolean);
+  const links = { ...profile.links, scholar: profile.links.scholar ?? member.scholarUrl, orcid: profile.links.orcid ?? member.orcidUrl };
+
   // Up to six faces for the "all faculty" link, people with a photo first.
   const faces = [...colleagues].sort((a, b) => Number(Boolean(b.photo)) - Number(Boolean(a.photo))).slice(0, 6);
 
@@ -172,7 +181,8 @@ export default async function FacultyProfilePage({ params }: Props) {
         image: member.photo?.src,
         email: member.email ?? undefined,
         telephone: member.phone ?? undefined,
-        sameAs: [member.scholarUrl, member.orcidUrl].filter((u): u is string => Boolean(u)),
+        sameAs: [links.scholar, links.orcid, links.researchGate, links.dblp, links.linkedin].filter((u): u is string => Boolean(u)),
+        knowsAbout: interests?.value.length ? interests.value : undefined,
         worksFor: {
           "@type": "CollegeOrUniversity",
           name: department?.name.value ?? "University of Swat",
@@ -264,31 +274,53 @@ export default async function FacultyProfilePage({ params }: Props) {
               </ul>
             ) : null}
 
+            {headerInterests.length ? (
+              <ul
+                aria-label={t("researchInterests")}
+                lang={langAttr(interests, locale)}
+                dir={dirFor(langAttr(interests, locale))}
+                className="flex max-w-2xl flex-wrap items-center justify-center gap-2"
+              >
+                {headerInterests.map((item) => (
+                  <li key={item} className="inline-flex min-h-8 max-w-full items-center rounded-full bg-fac-soft px-3 py-1 text-body-sm font-medium text-fac">
+                    {item}
+                  </li>
+                ))}
+                {moreInterests > 0 ? (
+                  <li lang={locale} dir={locale === "ur" ? "rtl" : "ltr"}>
+                    <a href="#research-interests" className="inline-flex min-h-8 items-center rounded-full px-2 text-body-sm font-semibold text-fac underline-offset-4 hover:underline">
+                      {t("moreInterests", { count: moreInterests })}
+                    </a>
+                  </li>
+                ) : null}
+              </ul>
+            ) : null}
+
+            <ProfileStats stats={stats} label={t("statsLabel")} />
+
             <ProfileChips
               faculty={faculty ? { value: faculty.name.value, lang: langAttr(faculty.name, locale) } : null}
               campus={detail?.campus ? { value: detail.campus.name.value, lang: langAttr(detail.campus.name, locale) } : null}
+              office={profile.office ? { value: profile.office.value, lang: langAttr(profile.office, locale) } : null}
               email={member.email}
               phone={member.phone}
-              scholarUrl={member.scholarUrl}
-              orcidUrl={member.orcidUrl}
               labels={{
                 faculty: t("faculty"),
                 campus: t("campus"),
+                office: t("office"),
                 email: t("email"),
                 copyEmail: t("copyEmail"),
                 emailCopied: t("emailCopied"),
                 phone: t("phone"),
-                scholar: t("scholarAction"),
-                orcid: t("orcid"),
-                newTab: t("newTab"),
               }}
             />
 
             <ProfileActions
               email={member.email}
+              cvUrl={profile.links.cv}
               url={url}
               title={member.name.value}
-              labels={{ email: t("emailAction"), share: t("share"), linkCopied: t("linkCopied") }}
+              labels={{ email: t("emailAction"), cv: t("downloadCv"), share: t("share"), linkCopied: t("linkCopied"), newTab: t("newTab") }}
             />
           </div>
         </header>
@@ -299,87 +331,135 @@ export default async function FacultyProfilePage({ params }: Props) {
             <p className="rounded-2xl border border-accent-text/20 bg-warning-soft px-5 py-4 text-body-sm text-warning-soft-fg">{t("placeholderNotice")}</p>
           ) : null}
 
-          <section aria-labelledby="qualifications" className="flex flex-col gap-6">
-            <HomeSectionHeader id="qualifications" locale={locale} size="md" eyebrow={t("eyebrows.qualifications")} title={t("qualifications")} />
-            {timeline?.length ? (
-              // English degrees: always a left-to-right timeline, also on Urdu pages. Highest degree first, in maroon.
-              <ol lang={qualificationLang} dir="ltr" className="relative flex flex-col gap-4 text-left">
-                {timeline.length > 1 ? <span aria-hidden className="absolute top-6 bottom-6 left-[1.1875rem] w-px bg-line-strong" /> : null}
-                {timeline.map((q, i) => {
-                  const top = i === 0;
-                  return (
-                    <li key={`${q.degree}-${i}`} className="relative pl-14">
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "absolute top-4 left-0 flex size-10 items-center justify-center rounded-full ring-4 ring-canvas",
-                          top ? "bg-accent text-accent-fg shadow-sm" : "bg-fac-soft text-fac",
-                        )}
-                      >
-                        <GraduationCap className={top ? "size-5" : "size-4"} />
-                      </span>
-                      <div
-                        className={cn(
-                          "rounded-2xl border bg-surface p-5 shadow-xs sm:p-6",
-                          top ? "border-accent/70 shadow-[0_12px_30px_-20px_rgb(150_110_10/0.55)] ring-1 ring-accent/25" : "border-line",
-                        )}
-                      >
-                        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-                          <h3 className={cn("font-bold text-fg", top ? "text-heading-md" : "text-heading-sm")}>{q.degree}</h3>
-                          {q.year ? (
-                            <span
-                              className={cn(
-                                "tabular inline-flex h-7 shrink-0 items-center rounded-full px-3 text-caption font-semibold",
-                                top ? "bg-accent-soft text-accent-soft-fg" : "bg-fac-soft text-fac",
-                              )}
-                            >
-                              {q.year}
-                            </span>
-                          ) : null}
-                        </div>
-                        {q.institution || q.country ? (
-                          <p className="mt-1.5 text-body text-fg-muted">{[q.institution, q.country].filter(Boolean).join(" · ")}</p>
-                        ) : null}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            ) : member.qualification ? (
-              <p
-                lang={qualificationLang}
-                dir={dirFor(qualificationLang)}
-                className="rounded-2xl border border-line bg-surface p-5 text-body text-fg shadow-xs sm:p-6"
-              >
-                {member.qualification.value}
-              </p>
-            ) : (
-              <p className="text-body-sm text-fg-subtle">{t("noQualifications")}</p>
-            )}
-            {member.specialization ? (
-              <p className="text-body-sm text-fg-muted">
-                <span className="font-semibold text-fg">{t("specialization")}:</span>{" "}
-                <span lang={langAttr(member.specialization, locale)}>{member.specialization.value}</span>
-              </p>
-            ) : null}
-          </section>
-
-          {profile.bio ? (
+          {profile.bio || interests ? (
             <section aria-labelledby="biography" className="flex flex-col gap-6">
               <HomeSectionHeader id="biography" locale={locale} size="md" eyebrow={t("eyebrows.biography")} title={t("biography")} />
-              <EnglishOnlyNote content={profile.bio} />
-              <RichText blocks={profile.bio.value} lang={langAttr(profile.bio, locale)} className="max-w-prose text-body-lg" />
+              {profile.bio ? (
+                <>
+                  <EnglishOnlyNote content={profile.bio} />
+                  <RichText blocks={profile.bio.value} lang={langAttr(profile.bio, locale)} className="max-w-prose text-body-lg" />
+                </>
+              ) : null}
+              {interests ? (
+                <div id="research-interests" className="flex scroll-mt-24 flex-col gap-3">
+                  <h3 className="text-heading-sm font-bold text-fg">{t("researchInterests")}</h3>
+                  <TagList items={interests.value} lang={interests.lang} label={t("researchInterests")} />
+                </div>
+              ) : null}
             </section>
           ) : null}
 
-          <section aria-labelledby="publications" className="flex flex-col gap-6">
-            <HomeSectionHeader id="publications" locale={locale} size="md" eyebrow={t("eyebrows.publications")} title={t("publications")} />
-            {profile.publications.length ? (
+          {hasQualifications ? (
+            <section aria-labelledby="qualifications" className="flex flex-col gap-6">
+              <HomeSectionHeader id="qualifications" locale={locale} size="md" eyebrow={t("eyebrows.qualifications")} title={t("qualifications")} />
+              {timeline?.length ? (
+                // English degrees: always a left-to-right timeline, also on Urdu pages. Highest degree first, in maroon.
+                <ol lang={qualificationLang} dir="ltr" className="relative flex flex-col gap-4 text-left">
+                  {timeline.length > 1 ? <span aria-hidden className="absolute top-6 bottom-6 left-[1.1875rem] w-px bg-line-strong" /> : null}
+                  {timeline.map((q, i) => {
+                    const top = i === 0;
+                    return (
+                      <li key={`${q.degree}-${i}`} className="relative pl-14">
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "absolute top-4 left-0 flex size-10 items-center justify-center rounded-full ring-4 ring-canvas",
+                            top ? "bg-accent text-accent-fg shadow-sm" : "bg-fac-soft text-fac",
+                          )}
+                        >
+                          <GraduationCap className={top ? "size-5" : "size-4"} />
+                        </span>
+                        <div
+                          className={cn(
+                            "rounded-2xl border bg-surface p-5 shadow-xs sm:p-6",
+                            top ? "border-accent/70 shadow-[0_12px_30px_-20px_rgb(150_110_10/0.55)] ring-1 ring-accent/25" : "border-line",
+                          )}
+                        >
+                          <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+                            <h3 className={cn("font-bold text-fg", top ? "text-heading-md" : "text-heading-sm")}>{q.degree}</h3>
+                            {q.year ? (
+                              <span
+                                className={cn(
+                                  "tabular inline-flex h-7 shrink-0 items-center rounded-full px-3 text-caption font-semibold",
+                                  top ? "bg-accent-soft text-accent-soft-fg" : "bg-fac-soft text-fac",
+                                )}
+                              >
+                                {q.year}
+                              </span>
+                            ) : null}
+                          </div>
+                          {q.institution || q.country ? (
+                            <p className="mt-1.5 text-body text-fg-muted">{[q.institution, q.country].filter(Boolean).join(" · ")}</p>
+                          ) : null}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              ) : member.qualification ? (
+                <p
+                  lang={qualificationLang}
+                  dir={dirFor(qualificationLang)}
+                  className="rounded-2xl border border-line bg-surface p-5 text-body text-fg shadow-xs sm:p-6"
+                >
+                  {member.qualification.value}
+                </p>
+              ) : null}
+              {member.specialization ? (
+                <p className="text-body-sm text-fg-muted">
+                  <span className="font-semibold text-fg">{t("specialization")}:</span>{" "}
+                  <span lang={langAttr(member.specialization, locale)}>{member.specialization.value}</span>
+                </p>
+              ) : null}
+            </section>
+          ) : null}
+
+          {profile.experience ? (
+            <section aria-labelledby="experience" className="flex flex-col gap-6">
+              <HomeSectionHeader id="experience" locale={locale} size="md" eyebrow={t("eyebrows.experience")} title={t("experience")} />
+              <ExperienceTimeline items={profile.experience.value} lang={profile.experience.lang} present={t("present")} />
+            </section>
+          ) : null}
+
+          {profile.awards ? (
+            <section aria-labelledby="awards" className="flex flex-col gap-6">
+              <HomeSectionHeader id="awards" locale={locale} size="md" eyebrow={t("eyebrows.awards")} title={t("awards")} />
+              <AwardList items={profile.awards.value} lang={profile.awards.lang} sourceLabel={t("awardSource")} newTab={t("newTab")} />
+            </section>
+          ) : null}
+
+          {profile.coursesTaught ? (
+            <section aria-labelledby="courses" className="flex flex-col gap-6">
+              <HomeSectionHeader id="courses" locale={locale} size="md" eyebrow={t("eyebrows.courses")} title={t("coursesTaught")} />
+              <TagList items={profile.coursesTaught.value} lang={profile.coursesTaught.lang} label={t("coursesTaught")} tone="accent" />
+            </section>
+          ) : null}
+
+          {profile.publications.length ? (
+            <section aria-labelledby="publications" className="flex flex-col gap-6">
+              <HomeSectionHeader id="publications" locale={locale} size="md" eyebrow={t("eyebrows.publications")} title={t("publications")} />
               <PublicationList publications={profile.publications} locale={locale} />
-            ) : (
-              <p className="text-body-sm text-fg-subtle">{t("noPublications")}</p>
-            )}
-          </section>
+            </section>
+          ) : null}
+
+          {hasLinks || member.scholarUrl || member.orcidUrl ? (
+            <section aria-labelledby="academic-links" className="flex flex-col gap-6">
+              <HomeSectionHeader id="academic-links" locale={locale} size="md" eyebrow={t("eyebrows.links")} title={t("academicLinks")} />
+              <AcademicLinks
+                links={links}
+                labels={{
+                  scholar: t("scholarAction"),
+                  orcid: t("orcid"),
+                  researchGate: t("researchGate"),
+                  dblp: t("dblp"),
+                  linkedin: t("linkedin"),
+                  cv: t("downloadCv"),
+                  cvHint: t("cvHint"),
+                  newTab: t("newTab"),
+                }}
+              />
+            </section>
+          ) : null}
         </div>
 
         {/* Not a section: close under the last one. */}

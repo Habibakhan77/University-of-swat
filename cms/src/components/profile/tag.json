@@ -1,0 +1,16 @@
+{
+  "collectionName": "components_profile_tags",
+  "info": {
+    "displayName": "Tag",
+    "icon": "hashtag",
+    "description": "A short label: a research interest or a course taught."
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "maxLength": 160
+    }
+  }
+}

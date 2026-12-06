@@ -318,29 +318,165 @@ export const getDepartmentSections = (slug: string, locale: Locale) =>
 
 /* ---------- Faculty member profile ---------- */
 
+export interface ProfileExperience {
+  position: string;
+  institution: string | null;
+  startYear: number | null;
+  endYear: number | null;
+  isCurrent: boolean;
+  /** The dates as the CV writes them, e.g. "September 17, 2025 – to date". */
+  period: string | null;
+}
+
+export interface ProfileAward {
+  title: string;
+  awardedBy: string | null;
+  year: number | null;
+  sourceUrl: string | null;
+}
+
+export interface ProfileLinks {
+  scholar: string | null;
+  orcid: string | null;
+  researchGate: string | null;
+  dblp: string | null;
+  linkedin: string | null;
+  cv: string | null;
+}
+
 export interface MemberProfile {
   bio: Localized<Block[]> | null;
   publications: Publication[];
+  researchInterests: Localized<string[]> | null;
+  /** Newest first: current posts, then by end and start year; entries without years keep their order at the end. */
+  experience: Localized<ProfileExperience[]> | null;
+  awards: Localized<ProfileAward[]> | null;
+  coursesTaught: Localized<string[]> | null;
+  office: Localized<string> | null;
+  links: ProfileLinks;
+  /** From the earliest experience year to the year the profile was loaded; null when no year is known. */
+  yearsOfExperience: number | null;
 }
 
-interface StrapiMemberBio extends Doc {
+interface StrapiTag {
+  label: string | null;
+}
+interface StrapiExperience {
+  position: string | null;
+  institution: string | null;
+  startYear: number | null;
+  endYear: number | null;
+  isCurrent: boolean | null;
+  period: string | null;
+}
+interface StrapiAward {
+  title: string | null;
+  awardedBy: string | null;
+  year: number | null;
+  sourceUrl: string | null;
+}
+interface StrapiMemberProfile extends Doc {
   bio: Block[] | null;
+  office: string | null;
+  googleScholarUrl: string | null;
+  orcidUrl: string | null;
+  researchGateUrl: string | null;
+  dblpUrl: string | null;
+  linkedinUrl: string | null;
+  cvUrl: string | null;
+  researchInterests: StrapiTag[] | null;
+  experience: StrapiExperience[] | null;
+  awards: StrapiAward[] | null;
+  coursesTaught: StrapiTag[] | null;
 }
 
-const EMPTY_PROFILE: MemberProfile = { bio: null, publications: [] };
+const NO_LINKS: ProfileLinks = { scholar: null, orcid: null, researchGate: null, dblp: null, linkedin: null, cv: null };
+const EMPTY_PROFILE: MemberProfile = {
+  bio: null,
+  publications: [],
+  researchInterests: null,
+  experience: null,
+  awards: null,
+  coursesTaught: null,
+  office: null,
+  links: NO_LINKS,
+  yearsOfExperience: null,
+};
 
-/** The parts of a profile page the directory listing doesn't load: the biography and publications. */
+/** Empty strings and incomplete rows dropped; a localized list with nothing left counts as missing. */
+function mapList<T, R>(list: Localized<T[]> | null, map: (item: T) => R | null): Localized<R[]> | null {
+  if (!list) return null;
+  const value = list.value.map(map).filter((item): item is R => item !== null);
+  return value.length ? { value, lang: list.lang } : null;
+}
+
+const label = (tag: StrapiTag) => tag.label?.trim() || null;
+
+const yearOrder = (e: ProfileExperience) => (e.isCurrent ? 9999 : (e.endYear ?? e.startYear ?? -1));
+
+/** The parts of a profile page the directory listing doesn't load: biography, CV details, links and publications. */
 async function loadMemberProfile(slug: string, locale: Locale): Promise<Loaded<MemberProfile>> {
   "use cache";
   cacheTag("academics", `academics:${locale}`);
   cacheLife("max");
 
   return guarded(`member profile ${slug} (${locale})`, async () => {
-    const [bio, publications] = await Promise.all([
-      fetchPairs<StrapiMemberBio>("/faculty-members", { "filters[slug][$eq]": slug, ...selectFields("fields", ["bio"]) }, locale),
+    const [pairs, publications] = await Promise.all([
+      fetchPairs<StrapiMemberProfile>(
+        "/faculty-members",
+        {
+          "filters[slug][$eq]": slug,
+          ...selectFields("fields", ["bio", "office", "googleScholarUrl", "orcidUrl", "researchGateUrl", "dblpUrl", "linkedinUrl", "cvUrl"]),
+          "populate[researchInterests]": true,
+          "populate[experience]": true,
+          "populate[awards]": true,
+          "populate[coursesTaught]": true,
+        },
+        locale,
+      ),
       fetchAll<StrapiPublication>("/publications", { "filters[facultyMember][slug][$eq]": slug, ...PUBLICATION_QUERY }),
     ]);
-    return { bio: bio[0] ? pick(bio[0], "bio", locale) : null, publications: publications.map(toPublication) };
+    const pair = pairs[0];
+    if (!pair) return { ...EMPTY_PROFILE, publications: publications.map(toPublication) };
+
+    const https = (url: string | null) => (url ? normalizeHref(url) : null);
+    const experience = mapList(pick(pair, "experience", locale), (e): ProfileExperience | null =>
+      e.position?.trim()
+        ? {
+            position: e.position.trim(),
+            institution: e.institution?.trim() || null,
+            startYear: e.startYear ?? null,
+            endYear: e.endYear ?? null,
+            isCurrent: Boolean(e.isCurrent),
+            period: e.period?.trim() || null,
+          }
+        : null,
+    );
+    // Stable sort: rows without years keep the editor's order, after the dated ones.
+    if (experience) experience.value = [...experience.value].sort((a, b) => yearOrder(b) - yearOrder(a) || (b.startYear ?? -1) - (a.startYear ?? -1));
+    const firstYear = Math.min(...(experience?.value.map((e) => e.startYear ?? Infinity) ?? []));
+    const thisYear = new Date().getFullYear();
+
+    return {
+      bio: pick(pair, "bio", locale),
+      publications: publications.map(toPublication),
+      researchInterests: mapList(pick(pair, "researchInterests", locale), label),
+      experience,
+      awards: mapList(pick(pair, "awards", locale), (a): ProfileAward | null =>
+        a.title?.trim() ? { title: a.title.trim(), awardedBy: a.awardedBy?.trim() || null, year: a.year ?? null, sourceUrl: https(a.sourceUrl) } : null,
+      ),
+      coursesTaught: mapList(pick(pair, "coursesTaught", locale), label),
+      office: pick(pair, "office", locale),
+      links: {
+        scholar: https(pair.en.googleScholarUrl),
+        orcid: https(pair.en.orcidUrl),
+        researchGate: https(pair.en.researchGateUrl),
+        dblp: https(pair.en.dblpUrl),
+        linkedin: https(pair.en.linkedinUrl),
+        cv: https(pair.en.cvUrl),
+      },
+      yearsOfExperience: Number.isFinite(firstYear) && firstYear <= thisYear ? thisYear - firstYear : null,
+    };
   });
 }
 

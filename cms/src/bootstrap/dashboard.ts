@@ -250,7 +250,7 @@ async function facultyPayload(strapi: Core.Strapi, email: string) {
     { key: 'bio', label: 'Biography', done: hasBlocks(m.bio) && !JSON.stringify(m.bio).includes('PLACEHOLDER') },
     { key: 'email', label: 'Official email', done: Boolean(m.email) },
     { key: 'phone', label: 'Office phone', done: Boolean(m.phone) },
-    { key: 'research', label: 'Google Scholar or ORCID link', done: Boolean(m.googleScholarUrl || m.orcidUrl) },
+    { key: 'research', label: 'Academic profile link (Scholar, ORCID, ResearchGate or DBLP)', done: Boolean(m.googleScholarUrl || m.orcidUrl || m.researchGateUrl || m.dblpUrl) },
     { key: 'publications', label: 'At least one publication', done: publications.length > 0 },
   ];
   const done = checklist.filter((c) => c.done).length;

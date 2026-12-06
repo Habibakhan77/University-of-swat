@@ -1022,8 +1022,31 @@
     "viewAllIn": "<dept>{department}</dept> کے تمام اساتذہ دیکھیں",
     "eyebrows": {
       "qualifications": "تعلیم",
-      "biography": "تعارف",
-      "publications": "تحقیقی کام"
+      "biography": "پروفائل",
+      "publications": "تحقیقی کام",
+      "experience": "پیشہ ورانہ سفر",
+      "awards": "اعتراف",
+      "courses": "تدریس",
+      "links": "آن لائن"
+    },
+    "researchInterests": "تحقیقی دلچسپیاں",
+    "moreInterests": "+{count} مزید",
+    "experience": "تجربہ",
+    "present": "تاحال",
+    "awards": "اعزازات و انعامات",
+    "awardSource": "ماخذ",
+    "coursesTaught": "پڑھائے گئے کورسز",
+    "academicLinks": "علمی پروفائلز",
+    "researchGate": "ResearchGate",
+    "dblp": "DBLP",
+    "linkedin": "LinkedIn",
+    "downloadCv": "سی وی ڈاؤن لوڈ کریں",
+    "cvHint": "پی ڈی ایف، uswat.edu.pk",
+    "office": "دفتر",
+    "statsLabel": "ایک نظر میں",
+    "stats": {
+      "publications": "{count, plural, one {تحقیقی اشاعت} other {تحقیقی اشاعتیں}}",
+      "years": "سال کا تجربہ"
     }
   },
   "assistant": {

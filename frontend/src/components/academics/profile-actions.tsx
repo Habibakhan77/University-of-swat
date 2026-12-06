@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { ArrowUpRight, Award, Building2, Check, Copy, GraduationCap, Mail, MapPin, Phone, Share2 } from "lucide-react";
+import { Building2, Check, Copy, DoorOpen, FileDown, Mail, MapPin, Phone, Share2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const subscribe = () => () => {};
@@ -33,20 +33,17 @@ interface ChipText {
 interface ProfileChipsProps {
   faculty: ChipText | null;
   campus: ChipText | null;
+  office: ChipText | null;
   email: string | null;
   phone: string | null;
-  scholarUrl: string | null;
-  orcidUrl: string | null;
   labels: {
     faculty: string;
     campus: string;
+    office: string;
     email: string;
     copyEmail: string;
     emailCopied: string;
     phone: string;
-    scholar: string;
-    orcid: string;
-    newTab: string;
   };
 }
 
@@ -56,10 +53,10 @@ const chipLink = cn(chip, "transition-colors duration-150 hover:border-fac hover
 const chipIcon = "size-4 shrink-0 text-fac";
 
 /**
- * The compact facts under the name: faculty, campus, email (click to copy), phone and research
- * profiles. Each chip only appears when the profile has that piece of information.
+ * The compact facts under the name: faculty, campus, office, email (click to copy) and phone. Each chip only
+ * appears when the profile has that piece of information; research profiles have their own section.
  */
-export function ProfileChips({ faculty, campus, email, phone, scholarUrl, orcidUrl, labels }: ProfileChipsProps) {
+export function ProfileChips({ faculty, campus, office, email, phone, labels }: ProfileChipsProps) {
   const { status, copy } = useCopy<"email">(() => labels.copyEmail);
 
   return (
@@ -79,6 +76,13 @@ export function ProfileChips({ faculty, campus, email, phone, scholarUrl, orcidU
             <MapPin aria-hidden className={chipIcon} />
             <span className="sr-only">{labels.campus}: </span>
             <span lang={campus.lang}>{campus.value}</span>
+          </li>
+        ) : null}
+        {office ? (
+          <li className={chip}>
+            <DoorOpen aria-hidden className={chipIcon} />
+            <span className="sr-only">{labels.office}: </span>
+            <span lang={office.lang}>{office.value}</span>
           </li>
         ) : null}
         {email ? (
@@ -109,26 +113,6 @@ export function ProfileChips({ faculty, campus, email, phone, scholarUrl, orcidU
             </a>
           </li>
         ) : null}
-        {scholarUrl ? (
-          <li>
-            <a href={scholarUrl} target="_blank" rel="noopener noreferrer" className={chipLink}>
-              <GraduationCap aria-hidden className={chipIcon} />
-              {labels.scholar}
-              <ArrowUpRight aria-hidden className="size-3.5 shrink-0 opacity-60 rtl:-scale-x-100" />
-              <span className="sr-only"> ({labels.newTab})</span>
-            </a>
-          </li>
-        ) : null}
-        {orcidUrl ? (
-          <li>
-            <a href={orcidUrl} target="_blank" rel="noopener noreferrer" className={chipLink}>
-              <Award aria-hidden className={chipIcon} />
-              {labels.orcid}
-              <ArrowUpRight aria-hidden className="size-3.5 shrink-0 opacity-60 rtl:-scale-x-100" />
-              <span className="sr-only"> ({labels.newTab})</span>
-            </a>
-          </li>
-        ) : null}
       </ul>
       <p role="status" aria-live="polite" className={cn("text-caption font-medium text-success-soft-fg", !status && "sr-only")}>
         {status === "email" ? labels.emailCopied : ""}
@@ -141,10 +125,12 @@ export function ProfileChips({ faculty, campus, email, phone, scholarUrl, orcidU
 
 interface ProfileActionsProps {
   email: string | null;
+  /** The official CV (PDF), opened in a new tab. */
+  cvUrl: string | null;
   /** Absolute URL of the profile, for Share. */
   url: string;
   title: string;
-  labels: { email: string; share: string; linkCopied: string };
+  labels: { email: string; cv: string; share: string; linkCopied: string; newTab: string };
 }
 
 const base =
@@ -153,10 +139,10 @@ const primary = cn(base, "bg-fac text-white shadow-sm hover:brightness-110");
 const secondary = cn(base, "border border-line-strong bg-surface text-fg hover:border-fac hover:text-fac");
 
 /**
- * Email (mailto) and Share: the system share sheet where the browser has one, otherwise the profile
- * link is copied. Copying the address and the research profiles live in the chips above.
+ * Email (mailto), Download CV and Share: the system share sheet where the browser has one, otherwise the
+ * profile link is copied. Copying the address lives in the chips above.
  */
-export function ProfileActions({ email, url, title, labels }: ProfileActionsProps) {
+export function ProfileActions({ email, cvUrl, url, title, labels }: ProfileActionsProps) {
   const { status, copy } = useCopy<"link">(() => labels.share);
   const native = useSyncExternalStore(subscribe, canShareNatively, () => false);
 
@@ -173,6 +159,15 @@ export function ProfileActions({ email, url, title, labels }: ProfileActionsProp
             <a href={`mailto:${email}`} className={primary}>
               <Mail aria-hidden className="size-4" />
               {labels.email}
+            </a>
+          </li>
+        ) : null}
+        {cvUrl ? (
+          <li>
+            <a href={cvUrl} target="_blank" rel="noopener noreferrer" className={secondary}>
+              <FileDown aria-hidden className="size-4" />
+              {labels.cv}
+              <span className="sr-only"> ({labels.newTab})</span>
             </a>
           </li>
         ) : null}

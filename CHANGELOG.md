@@ -2085,3 +2085,30 @@ consistency). Content, data and colours unchanged.
   desktop, 64 px on phones, where the text starts below it. New `corner` slot on `PageHero`.
 - Everything else from the previous change stays: publications cards and page, programme row, section order,
   underlined tabs, gear marks, YES Expo, the HEC award photos, the logo in "At a glance" and the footer strip.
+
+## DCST faculty profiles: complete, from real sources only (drafts awaiting review)
+
+- **New profile fields** (Strapi: Faculty Member): research interests, experience (position, institution,
+  start/end year, current, dates as written), awards & honours (title, awarded by, year, source link), courses
+  taught (new components `profile.tag`, `profile.experience`, `profile.award`), ResearchGate, DBLP and LinkedIn
+  links, CV link, office/room, and a private **review note** for editors. The admin form shows them with
+  plain-English labels (edit forms version 2); the faculty dashboard's "research link" check counts the new links.
+- **Profile page**: research-interest chips and quick stats (publications, years of experience) under the
+  name; office in the info chips; a "Download CV" button. Sections in this order, each hidden when empty: About
+  (biography and all research interests), Qualifications, Experience (timeline, current post in gold), Awards &
+  honours, Courses taught, Publications, Academic profiles (Google Scholar, ORCID, ResearchGate, DBLP, LinkedIn,
+  CV). The "nothing listed yet" texts are gone. Structured data adds `knowsAbout` and the new profile links.
+- **Content** (`npm run dcst-profiles`, data in `cms/scripts/seed/data/dcst-profiles.ts`): written as
+  **drafts only**; the live profiles are unchanged until a reviewer approves (`npm run dcst-profiles -- --publish`).
+  - 11 DCST teachers: experience, awards, courses, research interests and links copied from their CVs on
+    uswat.edu.pk; ORCID records used only when their affiliations match (6 accepted, 9 rejected or left for
+    review). DBLP refused automated requests; Google Scholar was not scraped. Personal details in CVs are never used.
+  - Missing qualification lines filled from the CVs (the department's own text is never replaced).
+  - Biographies: 2–3 factual sentences from those sources, English plus an Urdu translation that **needs native
+    review**; every profile's review note says "Generated from CV/official sources – please review", lists the
+    sources and what to check.
+  - 37 publications (drafts): journal articles from 2015 on found in the teachers' ORCID records, 2015–2017
+    articles from the CVs (the first import started at 2018), and co-authored papers linked to each teacher in
+    the department. Matched by DOI and title, so nothing is duplicated.
+- **Security**: the public API no longer serves drafts. Strapi answered `?status=draft` for anyone allowed to read
+  a type; now `/api/...` requests get drafts only with an API token (`src/bootstrap/draft-guard.ts`).
