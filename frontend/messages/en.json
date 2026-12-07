@@ -433,6 +433,8 @@
     "courseCode": "Code",
     "courseTitle": "Course title",
     "creditHoursShort": "Credit hours",
+    "nonCredit": "Non-credit",
+    "schemeCreditNote": "Credit hours are shown as theory–lab, e.g. 3-1 is 3 theory and 1 lab credit hour (4 in all). Non-credit courses are taught but not counted in the total.",
     "readyToApply": "Ready to apply?",
     "readyToApplyOpen": "Admissions to this program are open. Apply online and keep an eye on the admission dates.",
     "readyToApplyText": "Applications are made online through the university portal. Check the dates of the next intake first.",

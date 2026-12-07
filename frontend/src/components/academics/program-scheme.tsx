@@ -1,17 +1,30 @@
 import { ChevronDown } from "lucide-react";
-import type { SchemeSemester } from "@/lib/strapi/academics-model";
+import type { SchemeCourse, SchemeSemester } from "@/lib/strapi/academics-model";
 
-/** The leading number of a credit-hour entry as printed ("3", "3(2-1)", "4 (3+1)"); null when there is none. */
-export function creditValue(text: string | null): number | null {
+/** "NC" in the scheme: taught, but not counted in the credit total. */
+export const isNonCredit = (course: SchemeCourse): boolean => course.category?.trim().toUpperCase() === "NC";
+
+/**
+ * Credit value of a course as printed: theory-lab "3-1" counts 4; otherwise the leading number ("3", "3(2-1)",
+ * "4 (3+1)"). Non-credit courses count 0. Null when there is no readable figure.
+ */
+export function creditValue(course: SchemeCourse): number | null {
+  if (isNonCredit(course)) return 0;
+  const text = course.creditHours;
+  const split = text?.match(/^\s*(\d+)\s*-\s*(\d+)\s*$/);
+  if (split) return Number(split[1]) + Number(split[2]);
   const m = text?.match(/^\s*(\d+(?:\.\d+)?)/);
   return m ? Number(m[1]) : null;
 }
 
-/** Sum of a semester's credit hours, or null when any course has no readable figure (never a partial total). */
-export function semesterCredits(semester: SchemeSemester): number | null {
-  const values = semester.courses.map((c) => creditValue(c.creditHours));
-  return values.every((v): v is number => v !== null) ? values.reduce((a, b) => a + b, 0) : null;
+/** Sum of the credit hours of some courses, or null when any has no readable figure (never a partial total). */
+function sumCredits(courses: SchemeCourse[]): number | null {
+  const values = courses.map(creditValue);
+  return values.length && values.every((v): v is number => v !== null) ? values.reduce((a, b) => a + b, 0) : null;
 }
+
+export const semesterCredits = (semester: SchemeSemester): number | null => sumCredits(semester.courses);
+export const schemeCredits = (scheme: SchemeSemester[]): number | null => sumCredits(scheme.flatMap((s) => s.courses));
 
 interface ProgramSchemeProps {
   semesters: SchemeSemester[];
@@ -22,7 +35,10 @@ interface ProgramSchemeProps {
     code: string;
     title: string;
     creditHours: string;
+    nonCredit: string;
   };
+  /** Language of the labels (the course rows are always English). */
+  labelLang: string;
 }
 
 /**
@@ -30,7 +46,7 @@ interface ProgramSchemeProps {
  * screen readers announce expanded/collapsed). The first semester is open. Course codes and titles are the
  * official English text, so the table is always left to right.
  */
-export function ProgramScheme({ semesters, labels }: ProgramSchemeProps) {
+export function ProgramScheme({ semesters, labels, labelLang }: ProgramSchemeProps) {
   return (
     <div className="flex flex-col gap-3">
       {semesters.map((s, i) => {
@@ -69,6 +85,11 @@ export function ProgramScheme({ semesters, labels }: ProgramSchemeProps) {
                       <td className="tabular px-4 py-2.5 whitespace-nowrap text-fg-muted sm:px-6">{c.code ?? "—"}</td>
                       <th scope="row" className="px-4 py-2.5 font-medium text-fg">
                         {c.title}
+                        {isNonCredit(c) ? (
+                          <span lang={labelLang} className="ms-2 inline-block rounded-full bg-surface-sunken px-2 py-0.5 align-middle text-caption font-semibold text-fg-muted">
+                            {labels.nonCredit}
+                          </span>
+                        ) : null}
                       </th>
                       <td className="tabular px-4 py-2.5 text-right whitespace-nowrap text-fg sm:px-6">{c.creditHours ?? "—"}</td>
                     </tr>

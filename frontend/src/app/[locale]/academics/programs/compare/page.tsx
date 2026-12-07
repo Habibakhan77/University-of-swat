@@ -18,7 +18,7 @@ import {
   type ProgramSummary,
 } from "@/lib/strapi/academics";
 import { AcademicHero } from "@/components/academics/academic-hero";
-import { creditValue } from "@/components/academics/program-scheme";
+import { schemeCredits } from "@/components/academics/program-scheme";
 import { EmptyState } from "@/components/academics/program-explorer";
 import { Container } from "@/components/ui/container";
 
@@ -94,11 +94,7 @@ async function Comparison({ searchParams, locale }: Pick<PageProps<"/[locale]/ac
   const without = (slug: string) => slugs.filter((s) => s !== slug).join(",");
   const dash = <span className="text-fg-subtle">—</span>;
 
-  const credits = ({ summary, detail }: { summary: ProgramSummary; detail: ProgramDetail }) => {
-    if (summary.creditHours) return summary.creditHours;
-    const values = detail.scheme.flatMap((s) => s.courses.map((c) => creditValue(c.creditHours)));
-    return values.length && values.every((v): v is number => v !== null) ? values.reduce((a, b) => a + b, 0) : null;
-  };
+  const credits = ({ summary, detail }: { summary: ProgramSummary; detail: ProgramDetail }) => summary.creditHours ?? schemeCredits(detail.scheme);
 
   const rows: { key: string; label: string; cell: (p: { summary: ProgramSummary; detail: ProgramDetail }) => React.ReactNode }[] = [
     { key: "level", label: t("levelLabel"), cell: ({ summary }) => t(`levels.${summary.level}`) },

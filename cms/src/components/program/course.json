@@ -19,6 +19,10 @@
     "creditHours": {
       "type": "string",
       "maxLength": 32
+    },
+    "category": {
+      "type": "string",
+      "maxLength": 32
     }
   }
 }

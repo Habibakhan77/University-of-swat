@@ -41,7 +41,7 @@ import { AcademicHero, HeroChip } from "@/components/academics/academic-hero";
 import { ProgramCard } from "@/components/academics/cards";
 import { accentStyle } from "@/components/academics/faculty-art";
 import { EnglishOnlyNote, SectionTitle, SidePanel } from "@/components/academics/panels";
-import { ProgramScheme, creditValue } from "@/components/academics/program-scheme";
+import { ProgramScheme, isNonCredit, schemeCredits } from "@/components/academics/program-scheme";
 import { OfficialNotice } from "@/components/admissions/sections";
 import { SmartLink } from "@/components/layout/smart-link";
 import { Badge } from "@/components/ui/badge";
@@ -149,9 +149,11 @@ export default async function ProgramPage({ params }: Props) {
   const newTab = tCommon("opensInNewTab");
 
   // Total credit hours: the program's own figure, else the scheme's sum when every course has a figure.
-  const schemeCredits = detail.scheme.flatMap((s) => s.courses.map((c) => creditValue(c.creditHours)));
-  const schemeTotal = schemeCredits.length && schemeCredits.every((v): v is number => v !== null) ? schemeCredits.reduce((a, b) => a + b, 0) : null;
-  const creditHours = program.creditHours ?? schemeTotal;
+  const creditHours = program.creditHours ?? schemeCredits(detail.scheme);
+  // Theory-lab figures ("3-1") or non-credit courses: explain how the scheme counts.
+  const schemeNeedsNote = detail.scheme.some((s) => s.courses.some((c) => isNonCredit(c) || /^\s*\d+\s*-\s*\d+\s*$/.test(c.creditHours ?? "")));
+  // Key facts in one row: duration, credit hours (when known), department, campus.
+  const factCount = [program.durationYears, creditHours, true, campus].filter(Boolean).length;
 
   const feeTotal = detail.feeBreakdown.reduce((sum, f) => sum + f.amount, 0);
   const departmentLabel = displayName(department, locale);
@@ -164,7 +166,9 @@ export default async function ProgramPage({ params }: Props) {
       : admissions?.apply?.action
         ? { href: admissions.apply.action.href, external: admissions.apply.action.external, label: t("applyOnline") }
         : { href: CMS_PORTAL_FALLBACK, external: true, label: t("applyOnline") };
-  const schemePdf = detail.schemeSource && /\.pdf($|\?)/i.test(detail.schemeSource.href) ? detail.schemeSource : null;
+  // The official scheme file (PDF or spreadsheet) goes in Downloads too.
+  const schemeFileType = detail.schemeSource?.href.match(/\.(pdf|xlsx?|docx?)($|\?)/i)?.[1].toUpperCase() ?? null;
+  const schemeFile = schemeFileType ? detail.schemeSource : null;
 
   const structured = {
     "@context": "https://schema.org",
@@ -207,6 +211,7 @@ export default async function ProgramPage({ params }: Props) {
               </Badge>
             ) : null}
             {program.shift ? <HeroChip icon={Sun}>{t(`shifts.${program.shift}`)}</HeroChip> : null}
+            {program.studyMode ? <HeroChip icon={CalendarDays}>{t(`studyModes.${program.studyMode}`)}</HeroChip> : null}
           </>
         }
         actions={
@@ -221,14 +226,14 @@ export default async function ProgramPage({ params }: Props) {
         }
       />
 
-      <Container size="wide" className="grid gap-10 py-section lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-14">
-        <div className="flex min-w-0 flex-col gap-section-sm">
+      <Container size="wide" className="grid gap-10 py-section lg:grid-cols-3 lg:gap-10">
+        <div className="flex min-w-0 flex-col gap-section-sm lg:col-span-2">
           {/* Key facts: only what is known. */}
           <section aria-labelledby="key-facts">
             <h2 id="key-facts" className="sr-only">
               {t("keyFacts")}
             </h2>
-            <dl className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
+            <dl className={cn("grid grid-cols-2 gap-3 sm:gap-4", factCount === 4 ? "md:grid-cols-4" : factCount === 3 ? "md:grid-cols-3" : null)}>
               {program.durationYears ? (
                 <FactTile icon={Clock} label={t("durationLabel")}>
                   {t("duration", { years: program.durationYears })}
@@ -245,11 +250,6 @@ export default async function ProgramPage({ params }: Props) {
                   {department.name.value}
                 </Link>
               </FactTile>
-              {program.studyMode ? (
-                <FactTile icon={CalendarDays} label={t("studyModeLabel")}>
-                  {t(`studyModes.${program.studyMode}`)}
-                </FactTile>
-              ) : null}
               {campus ? (
                 <FactTile icon={MapPin} label={t("campus")} lang={langAttr(campus.name, locale)}>
                   {campus.name.value}
@@ -262,14 +262,14 @@ export default async function ProgramPage({ params }: Props) {
             <section aria-labelledby="overview">
               <SectionTitle id="overview">{t("overview")}</SectionTitle>
               <EnglishOnlyNote content={detail.overview} />
-              <RichText blocks={overview} lang={langAttr(detail.overview, locale)} className="max-w-prose text-body-lg" />
+              <RichText blocks={overview} lang={langAttr(detail.overview, locale)} className="text-body-lg" />
             </section>
           ) : null}
 
           <section aria-labelledby="eligibility">
             <SectionTitle id="eligibility">{t("eligibility")}</SectionTitle>
             {detail.eligibility ? (
-              <div className="flex max-w-prose flex-col gap-3">
+              <div className="flex flex-col gap-3">
                 <EnglishOnlyNote content={detail.eligibility} />
                 <div className="rounded-2xl border-s-4 border-fac bg-fac-soft p-5 sm:p-6">
                   <RichText blocks={detail.eligibility.value} lang={langAttr(detail.eligibility, locale)} className="text-fg" />
@@ -279,7 +279,7 @@ export default async function ProgramPage({ params }: Props) {
                 ) : null}
               </div>
             ) : (
-              <div className="flex max-w-prose flex-col gap-3">
+              <div className="flex flex-col gap-3">
                 <OfficialNotice {...noticeProps} />
                 <Link href="/admissions#eligibility" className="inline-flex items-center gap-1.5 self-start text-body-sm font-semibold text-primary-text hover:underline">
                   {t("eligibilityAdvertised")}
@@ -292,7 +292,7 @@ export default async function ProgramPage({ params }: Props) {
           <section aria-labelledby="fees">
             <SectionTitle id="fees">{t("feeStructure")}</SectionTitle>
             {detail.feeBreakdown.length ? (
-              <div className="flex max-w-prose flex-col gap-3">
+              <div className="flex flex-col gap-3">
                 <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs">
                   <table className="w-full text-body-sm">
                     <caption className="sr-only">{t("feeCaption", { program: program.name.value })}</caption>
@@ -336,7 +336,7 @@ export default async function ProgramPage({ params }: Props) {
                 </p>
               </div>
             ) : (
-              <div className="flex max-w-prose flex-col gap-3">
+              <div className="flex flex-col gap-3">
                 <p className="text-body-sm text-fg-muted">{t("feesNotListed")}</p>
                 <Link href="/admissions#fees" className="inline-flex items-center gap-1.5 self-start text-body-sm font-semibold text-primary-text hover:underline">
                   {t("feesPending")}
@@ -351,6 +351,7 @@ export default async function ProgramPage({ params }: Props) {
               <SectionTitle id="scheme">{t("schemeOfStudies")}</SectionTitle>
               <ProgramScheme
                 semesters={detail.scheme}
+                labelLang={locale}
                 labels={{
                   semester: (n) => t("semesterN", { n }),
                   courses: (count) => t("courseCount", { count }),
@@ -358,8 +359,15 @@ export default async function ProgramPage({ params }: Props) {
                   code: t("courseCode"),
                   title: t("courseTitle"),
                   creditHours: t("creditHoursShort"),
+                  nonCredit: t("nonCredit"),
                 }}
               />
+              {schemeNeedsNote ? (
+                <p className="mt-3 flex items-start gap-2 text-caption text-fg-muted">
+                  <Info aria-hidden className="mt-0.5 size-3.5 shrink-0 text-fac" />
+                  {t("schemeCreditNote")}
+                </p>
+              ) : null}
               {detail.schemeSource ? (
                 <div className="mt-3">
                   <SourceNote source={detail.schemeSource} label={t("source")} fallbackTitle={t("schemeSourceTitle")} newTab={newTab} />
@@ -389,7 +397,7 @@ export default async function ProgramPage({ params }: Props) {
           ) : null}
         </div>
 
-        <aside className="flex flex-col gap-5 lg:sticky lg:top-28 lg:self-start">
+        <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-28 lg:self-start">
           <section aria-labelledby="ready-to-apply" className="relative isolate overflow-hidden rounded-2xl bg-forest-700 p-6 text-white shadow-sm">
             <h2 id="ready-to-apply" className="text-heading-sm font-bold">
               {t("readyToApply")}
@@ -424,16 +432,16 @@ export default async function ProgramPage({ params }: Props) {
             </div>
           </section>
 
-          {schemePdf || detail.downloads.length ? (
+          {schemeFile || detail.downloads.length ? (
             <SidePanel title={t("downloadsTitle")} id="program-downloads">
               <ul className="flex flex-col gap-2">
-                {schemePdf ? (
+                {schemeFile ? (
                   <li>
-                    <DownloadRow href={schemePdf.href} title={schemePdf.title ?? t("schemeSourceTitle")} meta="PDF" newTab={newTab} titleLang={schemePdf.title ? "en" : undefined} />
+                    <DownloadRow href={schemeFile.href} title={schemeFile.title ?? t("schemeSourceTitle")} meta={schemeFileType ?? "PDF"} newTab={newTab} titleLang={schemeFile.title ? "en" : undefined} />
                   </li>
                 ) : null}
                 {detail.downloads
-                  .filter((d) => d.href !== schemePdf?.href)
+                  .filter((d) => d.href !== schemeFile?.href)
                   .map((d) => (
                     <li key={d.id}>
                       <DownloadRow

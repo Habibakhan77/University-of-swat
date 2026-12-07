@@ -2157,3 +2157,21 @@ consistency). Content, data and colours unchanged.
   credit hours, fee (semester 1 and total, with source), eligibility (with source), key courses and campus.
 - Checked on a production build in English and Urdu, light and dark, desktop and phone: axe (WCAG 2 A/AA) clean,
   no console errors, no horizontal scrolling.
+
+## Programs: DCST schemes of studies and a wider program page
+
+- **Schemes of studies** for BS Computer Science, Software Engineering, Information Technology, Artificial
+  Intelligence and Data Science, from the department's "Board of Studies of entire programs – 2025" spreadsheet
+  (Full-and-final-BOS.xlsx on uswat.edu.pk): 8 semesters, codes, titles, categories and theory-lab credit hours
+  as printed (obvious spelling slips corrected), 134 credit hours each. Every semester total was checked against
+  the sheet's own totals. Key courses for "Compare programs" are the scheme's domain core courses.
+  `npm run program-details` loads them (only into empty fields).
+- **Strapi**: the scheme course component gains an optional `category` (as printed; "NC" = non-credit).
+- **Credit hours**: theory-lab figures count both parts ("3-1" = 4) and non-credit courses count 0, on the program
+  page and in Compare. Non-credit courses carry a badge, with a short note under the scheme. The scheme file shows
+  under Downloads whether it is a PDF or a spreadsheet.
+- **Program page layout**: main column two thirds, sidebar one third; the eligibility box and fee table use the
+  full main column; key facts are one row of four (duration, credit hours when known, department, campus), and
+  study mode moved to the hero chips.
+- Not covered yet: MS and PhD Computer Science (the 2025 file has BS programs only; the 2019 Board of Studies PDF
+  has an MS table that cannot be read reliably from its text layer and only elective slots for the PhD).

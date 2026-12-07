@@ -202,8 +202,10 @@ export interface SourceLink {
 export interface SchemeCourse {
   code: string | null;
   title: string;
-  /** As the scheme prints it, e.g. "3" or "3(2-1)". */
+  /** As the scheme prints it, e.g. "3", "3(2-1)" or theory-lab "3-1". */
   creditHours: string | null;
+  /** Category as printed (GER, Core, Domain Elective…); "NC" marks a non-credit course. */
+  category: string | null;
 }
 
 export interface SchemeSemester {

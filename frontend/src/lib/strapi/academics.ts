@@ -132,7 +132,7 @@ interface StrapiProgramFull extends Doc {
   eligibilitySourceUrl: string | null;
   feeSourceUrl: string | null;
   feeSourceTitle: string | null;
-  scheme: { number: number; courses: { code: string | null; title: string; creditHours: string | null }[] | null }[] | null;
+  scheme: { number: number; courses: { code: string | null; title: string; creditHours: string | null; category?: string | null }[] | null }[] | null;
   schemeSourceUrl: string | null;
   schemeSourceTitle: string | null;
   keyCourses: { label: string }[] | null;
@@ -453,7 +453,7 @@ async function loadProgram(slug: string, locale: Locale): Promise<Loaded<Program
       scheme: (p.scheme ?? [])
         .map((s) => ({
           number: s.number,
-          courses: (s.courses ?? []).map((c) => ({ code: c.code || null, title: c.title, creditHours: c.creditHours || null })),
+          courses: (s.courses ?? []).map((c) => ({ code: c.code || null, title: c.title, creditHours: c.creditHours || null, category: c.category || null })),
         }))
         .filter((s) => s.courses.length > 0)
         .sort((a, b) => a.number - b.number),
