@@ -1049,7 +1049,11 @@
     "noMatchesHint": "Try another year or faculty member, or clear the search.",
     "publicationsPageTitle": "Publications — {department}",
     "publicationsPageIntro": "{count, plural, =0 {No publications listed yet} one {# publication} other {# publications}} by teachers of the {department}, newest first.",
-    "stripLabel": "Department links"
+    "stripLabel": "Department links",
+    "readMore": "Read more",
+    "viewAllPhotos": "View all {count} photos",
+    "galleryPageTitle": "Gallery: {department}",
+    "galleryPageIntro": "Photos from the department's events, visits and achievements. Select a photo to open it."
   },
   "profile": {
     "metaDescription": "{who}. Qualifications, contact details and publications at the University of Swat.",

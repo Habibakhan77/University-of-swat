@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
-import { Award, BookOpen, ExternalLink, FlaskConical, Images, Inbox, Quote, Users } from "lucide-react";
+import { ArrowRight, Award, BookOpen, ExternalLink, FlaskConical, Images, Inbox, Quote, Users } from "lucide-react";
 import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
@@ -9,6 +9,8 @@ import { langAttr } from "@/lib/strapi/academics-model";
 import type { DepartmentDetail } from "@/lib/strapi/academics-model";
 import type { Achievement, AlumniStory, GalleryPhoto, Lab, Publication } from "@/lib/strapi/department";
 import { formatDay, formatMonth, type RelatedUnit } from "@/lib/strapi/notices-model";
+import { PhotoGrid } from "@/components/gallery/photo-grid";
+import { BalancedGrid } from "@/components/ui/balanced-grid";
 import { Badge } from "@/components/ui/badge";
 import { ImageCredit } from "@/components/ui/image-credit";
 import { RichText } from "@/components/ui/rich-text";
@@ -135,57 +137,79 @@ export async function PublicationList({ publications, locale, empty }: { publica
 
 const LAB_TONE = { operational: "success", under_establishment: "warning", planned: "info" } as const;
 
+type LabItem = Lab & { department?: RelatedUnit | null };
+
 interface LabGridProps {
   /** With `department` (Research page) each card links to the department the lab belongs to. */
-  labs: (Lab & { department?: RelatedUnit | null })[];
+  labs: LabItem[];
   locale: Locale;
   className?: string;
+  /**
+   * Department pages: short cards (photo 16:9, name, opening date, a two-line summary) in a balanced grid, and a
+   * single lab as one wide card. Without it (Research page) the cards carry the full description.
+   */
+  compact?: boolean;
 }
 
-export async function LabGrid({ labs, locale, className = "sm:grid-cols-2" }: LabGridProps) {
+export async function LabGrid({ labs, locale, className = "sm:grid-cols-2", compact = false }: LabGridProps) {
   const t = await getTranslations({ locale, namespace: "department" });
   if (!labs.length) return <EmptyState icon={FlaskConical} locale={locale}>{t("empty.labs")}</EmptyState>;
+  const card = (lab: LabItem, horizontal: boolean) => (
+    <article
+      className={cn(
+        "flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xs",
+        horizontal && "md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]",
+      )}
+    >
+      {lab.image ? (
+        <div className={cn("relative aspect-video bg-canvas-subtle", horizontal && "md:aspect-auto md:min-h-56")}>
+          <Image
+            src={lab.image.src}
+            alt={lab.image.alt}
+            fill
+            sizes={horizontal ? "(min-width: 768px) 500px, 100vw" : "(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"}
+            className="object-cover"
+          />
+          <ImageCredit credit={lab.image.credit} className="absolute end-2 bottom-2" />
+        </div>
+      ) : null}
+      <div className={cn("flex flex-1 flex-col", compact ? "gap-2 p-4 sm:p-5" : "gap-2 p-5", horizontal && "md:justify-center md:p-6 lg:p-8")}>
+        <div className="flex flex-wrap items-center gap-2">
+          <FlaskConical aria-hidden className="size-4 text-fac" />
+          <Badge tone={LAB_TONE[lab.state]} size="sm" dot>
+            {t(`labStates.${lab.state}`)}
+          </Badge>
+          {lab.inauguratedOn ? (
+            <span className="text-caption text-fg-subtle">{t("opened", { date: formatDay(lab.inauguratedOn, locale, "long") })}</span>
+          ) : null}
+        </div>
+        <h3 lang={langAttr(lab.name, locale)} className={cn("text-heading-sm text-fg", compact && !horizontal && "line-clamp-2")}>
+          {lab.name.value}
+        </h3>
+        {lab.department?.href ? (
+          <Link href={lab.department.href} lang={langAttr(lab.department.name, locale)} className="text-body-sm font-medium text-fac hover:underline">
+            {lab.department.name.value}
+          </Link>
+        ) : null}
+        {lab.summary ? (
+          <p lang={langAttr(lab.summary, locale)} className={cn("text-body-sm text-fg-muted", compact && (horizontal ? "line-clamp-4" : "line-clamp-2"))}>
+            {lab.summary.value}
+          </p>
+        ) : null}
+        {lab.description && !compact ? <RichText blocks={lab.description.value} lang={langAttr(lab.description, locale)} className="text-body-sm" /> : null}
+        {lab.sourceUrl ? (
+          <div className="mt-auto pt-2">
+            <SourceLink href={lab.sourceUrl}>{t("source")}</SourceLink>
+          </div>
+        ) : null}
+      </div>
+    </article>
+  );
+  if (compact) return <BalancedGrid items={labs} getKey={(lab) => lab.id} render={card} />;
   return (
     <ul className={cn("grid gap-4", className)}>
       {labs.map((lab) => (
-        <li key={lab.id} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface">
-          {lab.image ? (
-            <div className="relative aspect-video bg-canvas-subtle">
-              <Image src={lab.image.src} alt={lab.image.alt} fill sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
-              <ImageCredit credit={lab.image.credit} className="absolute end-2 bottom-2" />
-            </div>
-          ) : null}
-          <div className="flex flex-1 flex-col gap-2 p-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <FlaskConical aria-hidden className="size-4 text-fac" />
-              <Badge tone={LAB_TONE[lab.state]} size="sm" dot>
-                {t(`labStates.${lab.state}`)}
-              </Badge>
-              {lab.inauguratedOn ? (
-                <span className="text-caption text-fg-subtle">{t("opened", { date: formatDay(lab.inauguratedOn, locale, "long") })}</span>
-              ) : null}
-            </div>
-            <h3 lang={langAttr(lab.name, locale)} className="text-heading-sm text-fg">
-              {lab.name.value}
-            </h3>
-            {lab.department?.href ? (
-              <Link href={lab.department.href} lang={langAttr(lab.department.name, locale)} className="text-body-sm font-medium text-fac hover:underline">
-                {lab.department.name.value}
-              </Link>
-            ) : null}
-            {lab.summary ? (
-              <p lang={langAttr(lab.summary, locale)} className="text-body-sm text-fg-muted">
-                {lab.summary.value}
-              </p>
-            ) : null}
-            {lab.description ? <RichText blocks={lab.description.value} lang={langAttr(lab.description, locale)} className="text-body-sm" /> : null}
-            {lab.sourceUrl ? (
-              <div className="mt-auto pt-2">
-                <SourceLink href={lab.sourceUrl}>{t("source")}</SourceLink>
-              </div>
-            ) : null}
-          </div>
-        </li>
+        <li key={lab.id}>{card(lab, false)}</li>
       ))}
     </ul>
   );
@@ -241,126 +265,92 @@ export async function AlumniList({ alumni, locale }: { alumni: AlumniStory[]; lo
   );
 }
 
+/**
+ * Achievements as two columns of horizontal cards (photo on the start side, text beside it), newest first. The
+ * summary stops at three lines; "Read more" opens the official post.
+ */
 export async function AchievementList({ achievements, locale }: { achievements: Achievement[]; locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "department" });
   if (!achievements.length) return <EmptyState icon={Award} locale={locale}>{t("empty.achievements")}</EmptyState>;
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="grid gap-4 lg:grid-cols-2">
       {achievements.map((a) => (
-        <li key={a.id} className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 sm:flex-row-reverse sm:items-start">
-          {a.image ? (
-            // Photos of people: keep faces in frame when a portrait is cut to the card's shape.
-            <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-xl bg-canvas-subtle sm:aspect-[4/3] sm:w-48">
-              <Image src={a.image.src} alt={a.image.alt} fill sizes="(min-width: 640px) 192px, 100vw" className="object-cover object-[50%_30%]" />
-              <ImageCredit credit={a.image.credit} className="absolute end-1.5 bottom-1.5 max-w-[calc(100%-0.75rem)]" />
-            </div>
-          ) : null}
-          <div className="flex min-w-0 flex-1 gap-4">
-            <Award aria-hidden className="mt-0.5 size-5 shrink-0 text-accent-text" />
-            <div className="flex min-w-0 flex-col gap-1">
+        <li key={a.id}>
+          <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xs sm:flex-row">
+            {a.image ? (
+              // Photos of people: keep faces in frame when a portrait is cut to the card's shape.
+              <div className="relative aspect-video shrink-0 bg-canvas-subtle sm:aspect-auto sm:w-44 md:w-52">
+                <Image src={a.image.src} alt={a.image.alt} fill sizes="(min-width: 640px) 208px, 100vw" className="object-cover object-[50%_30%]" />
+                <ImageCredit credit={a.image.credit} className="absolute end-1.5 bottom-1.5 max-w-[calc(100%-0.75rem)]" />
+              </div>
+            ) : null}
+            <div className="flex min-w-0 flex-1 flex-col gap-2 p-4 sm:p-5">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone="accent" size="sm">
+                  <Award aria-hidden className="size-3.5" />
                   {t(`achievementCategories.${a.category}`)}
                 </Badge>
                 {a.date ? <time dateTime={a.date} className="text-caption text-fg-subtle">{formatMonth(a.date, locale)}</time> : null}
               </div>
-              <h3 lang={langAttr(a.title, locale)} className="text-heading-sm text-fg">
+              <h3 lang={langAttr(a.title, locale)} className="line-clamp-3 text-heading-sm text-pretty text-fg">
                 {a.title.value}
               </h3>
               {a.summary ? (
-                <p lang={langAttr(a.summary, locale)} className="text-body-sm text-fg-muted">
+                <p lang={langAttr(a.summary, locale)} className="line-clamp-3 text-body-sm text-fg-muted">
                   {a.summary.value}
                 </p>
               ) : null}
-              {a.photos.length ? <AchievementPhotos photos={a.photos} label={(n) => t("openPhoto", { n, total: a.photos.length })} /> : null}
-              {a.sourceUrl ? <SourceLink href={a.sourceUrl}>{t("source")}</SourceLink> : null}
+              {a.sourceUrl ? (
+                <a
+                  href={a.sourceUrl}
+                  target="_blank"
+                  rel="noopener"
+                  className="mt-auto inline-flex items-center gap-1.5 self-start pt-1 text-body-sm font-semibold text-fac hover:underline"
+                >
+                  {t("readMore")}
+                  <span className="sr-only">
+                    : <span lang={langAttr(a.title, locale)}>{a.title.value}</span> ({t("opensInNewTab")})
+                  </span>
+                  <ExternalLink aria-hidden className="size-3.5" />
+                </a>
+              ) : null}
             </div>
-          </div>
+          </article>
         </li>
       ))}
     </ul>
   );
 }
 
-/** More photos of an achievement: small thumbnails, each opening the full photo; the credit once below. */
-function AchievementPhotos({ photos, label }: { photos: Achievement["photos"]; label: (n: number) => string }) {
-  const credit = photos.find((p) => p.credit)?.credit;
-  return (
-    <div className="mt-1.5 flex flex-col gap-1.5">
-      <ul className="flex flex-wrap gap-2">
-        {photos.map((photo, i) => (
-          <li key={photo.src}>
-            <a
-              href={photo.src}
-              target="_blank"
-              rel="noopener"
-              className="group/thumb relative block size-16 overflow-hidden rounded-lg bg-canvas-subtle ring-1 ring-line transition-shadow hover:ring-2 hover:ring-fac sm:size-[4.5rem]"
-            >
-              <Image
-                src={photo.src}
-                alt={photo.alt}
-                fill
-                sizes="72px"
-                className="object-cover object-[50%_25%] transition-transform duration-300 group-hover/thumb:scale-105 motion-reduce:transition-none"
-              />
-              <span className="sr-only">{label(i + 1)}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      {credit ? (
-        <p className="text-caption text-fg-subtle">
-          <bdi lang="en" dir="ltr">
-            {credit.text}
-          </bdi>
-        </p>
-      ) : null}
-    </div>
-  );
+interface GalleryGridProps {
+  photos: GalleryPhoto[];
+  locale: Locale;
+  /** Album name for the lightbox (the department's name). */
+  album: string;
+  /** Show the first photos only, with a "View all" link to this page. */
+  limit?: number;
+  allHref?: string;
 }
 
-/**
- * How a photo fills a 4:3 tile: very wide photos (group shots) are shown whole, portraits keep the top (faces), the
- * rest fill the tile from the centre.
- */
-function tileFit({ width, height }: { width: number; height: number }): string {
-  const ratio = width / (height || 1);
-  if (ratio > 1.6) return "object-contain";
-  if (ratio < 1) return "object-cover object-[50%_22%]";
-  return "object-cover";
-}
-
-export async function GalleryGrid({ photos, locale }: { photos: GalleryPhoto[]; locale: Locale }) {
+/** Square thumbnails, four to a row on desktop, each opening the lightbox (see PhotoGrid). */
+export async function GalleryGrid({ photos, locale, album, limit, allHref }: GalleryGridProps) {
   const t = await getTranslations({ locale, namespace: "department" });
   if (!photos.length) return <EmptyState icon={Images} locale={locale}>{t("empty.gallery")}</EmptyState>;
+  const shown = limit ? photos.slice(0, limit) : photos;
   return (
-    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      {photos.map((p) => (
-        <li key={p.id}>
-          <figure className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface">
-            <div className="relative aspect-[4/3] bg-canvas-subtle">
-              <Image src={p.image.src} alt={p.image.alt} fill sizes="(min-width: 1280px) 300px, (min-width: 640px) 50vw, 100vw" className={tileFit(p.image)} />
-              <ImageCredit credit={p.image.credit} className="absolute end-2 bottom-2" />
-            </div>
-            <figcaption className="flex flex-col gap-1 p-4">
-              <span lang={langAttr(p.caption, locale)} className="line-clamp-3 text-body-sm font-medium text-fg">
-                {p.sourceUrl ? (
-                  <a href={p.sourceUrl} className="hover:text-fac hover:underline" rel="noopener">
-                    {p.caption.value}
-                  </a>
-                ) : (
-                  p.caption.value
-                )}
-              </span>
-              {p.takenOn ? (
-                <time dateTime={p.takenOn} className="text-caption text-fg-subtle">
-                  {formatDay(p.takenOn, locale, "long")}
-                </time>
-              ) : null}
-            </figcaption>
-          </figure>
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-5">
+      <PhotoGrid
+        album={album}
+        square
+        photos={shown.map((p) => ({ ...p.image, alt: p.caption.value }))}
+        captionLangs={shown.map((p) => langAttr(p.caption, locale) ?? locale)}
+      />
+      {allHref && shown.length < photos.length ? (
+        <Link href={allHref} className="inline-flex items-center gap-1.5 self-start text-body-sm font-semibold text-fac hover:underline">
+          {t("viewAllPhotos", { count: photos.length })}
+          <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+        </Link>
+      ) : null}
+    </div>
   );
 }

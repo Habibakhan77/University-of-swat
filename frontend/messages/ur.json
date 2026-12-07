@@ -1049,7 +1049,11 @@
     "noMatchesHint": "کوئی اور سال یا استاد منتخب کریں، یا تلاش صاف کریں۔",
     "publicationsPageTitle": "تحقیقی اشاعتیں — {department}",
     "publicationsPageIntro": "{department} کے اساتذہ کی {count, plural, =0 {کوئی اشاعت ابھی درج نہیں} other {# تحقیقی اشاعتیں}}، تازہ ترین پہلے۔",
-    "stripLabel": "شعبے کے روابط"
+    "stripLabel": "شعبے کے روابط",
+    "readMore": "مزید پڑھیں",
+    "viewAllPhotos": "تمام {count} تصاویر دیکھیں",
+    "galleryPageTitle": "گیلری: {department}",
+    "galleryPageIntro": "شعبے کی تقریبات، دوروں اور کامیابیوں کی تصاویر۔ کسی تصویر کو بڑا دیکھنے کے لیے اسے منتخب کریں۔"
   },
   "profile": {
     "metaDescription": "{who}۔ جامعہ سوات میں تعلیمی قابلیت، رابطے کی تفصیل اور تحقیقی اشاعتیں۔",

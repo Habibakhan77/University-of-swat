@@ -123,6 +123,11 @@ interface PersonCardProps {
   highlightHead?: boolean;
   /** The head of department, first and full width on the department page: a larger photo and name. */
   featured?: boolean;
+  /**
+   * Department pages: photo, name, designation and email only, in a tighter card. Degrees, phone and research
+   * profiles stay on the member's profile page.
+   */
+  brief?: boolean;
   className?: string;
 }
 
@@ -131,7 +136,7 @@ interface PersonCardProps {
  * "Placeholder" badge and a neutral silhouette instead of a stock photo, so nobody mistakes them for
  * real staff.
  */
-export function PersonCard({ member, department, headingLevel: Heading = "h3", highlightHead = true, featured = false, className }: PersonCardProps) {
+export function PersonCard({ member, department, headingLevel: Heading = "h3", highlightHead = true, featured = false, brief = false, className }: PersonCardProps) {
   const t = useTranslations("academics");
   const locale = useLocale();
   const nameLang = langAttr(member.name, locale);
@@ -141,10 +146,11 @@ export function PersonCard({ member, department, headingLevel: Heading = "h3", h
         "group/card relative isolate flex h-full gap-4 rounded-2xl border border-line bg-surface p-4 shadow-xs transition-[border-color,box-shadow,translate] duration-300 ease-out-expo hover:-translate-y-1 hover:border-fac hover:shadow-lg has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-canvas motion-reduce:hover:translate-y-0 sm:p-5",
         highlightHead && member.isHead && "border-transparent bg-fac-soft",
         featured && "gap-5 sm:p-6",
+        brief && !featured && "items-center sm:p-4",
         className,
       )}
     >
-      <div className={cn("relative shrink-0 overflow-hidden rounded-xl bg-fac-soft", featured ? "size-24 sm:size-32" : "size-18 sm:size-20")}>
+      <div className={cn("relative shrink-0 overflow-hidden rounded-xl bg-fac-soft", featured ? "size-24 sm:size-32" : brief ? "size-16" : "size-18 sm:size-20")}>
         {member.photo ? (
           <Image src={member.photo.src} alt={member.photo.alt || member.name.value} fill sizes={featured ? "128px" : "80px"} className="object-cover" />
         ) : (
@@ -179,7 +185,7 @@ export function PersonCard({ member, department, headingLevel: Heading = "h3", h
             <span lang={langAttr(member.additionalRole, locale)}> · {member.additionalRole.value}</span>
           ) : null}
         </p>
-        {member.specialization || member.qualification ? (
+        {!brief && (member.specialization || member.qualification) ? (
           <p className="text-body-sm text-fg-muted">
             {member.specialization ? <span lang={langAttr(member.specialization, locale)}>{member.specialization.value}</span> : null}
             {member.specialization && member.qualification ? " · " : null}
@@ -196,7 +202,18 @@ export function PersonCard({ member, department, headingLevel: Heading = "h3", h
             {department.name.value}
           </SmartLink>
         ) : null}
-        {member.email || member.phone || member.scholarUrl || member.orcidUrl ? (
+        {brief ? (
+          member.email ? (
+            <a
+              href={`mailto:${member.email}`}
+              className="relative z-20 inline-flex max-w-full min-w-0 items-center gap-1.5 self-start text-body-sm text-primary-text hover:underline"
+              dir="ltr"
+            >
+              <Mail aria-hidden className="size-3.5 shrink-0" />
+              <span className="truncate">{member.email}</span>
+            </a>
+          ) : null
+        ) : member.email || member.phone || member.scholarUrl || member.orcidUrl ? (
           <ul className="relative z-20 mt-1.5 flex w-fit flex-wrap gap-x-4 gap-y-1 text-body-sm">
             {member.email ? (
               <li>

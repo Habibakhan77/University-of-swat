@@ -2195,3 +2195,31 @@ consistency). Content, data and colours unchanged.
   and React 19.3 does not recognise Chrome's new wording, so the rejection went unhandled. The layout's
   `<ViewTransition>` moved into `PageTransition`, which uses class "none" while the tab is hidden, so no view
   transition starts there.
+
+## Department microsites: compact, balanced layout
+
+- **Width**: department pages, their Publications and new Gallery pages, the section tab bar and the footer strip
+  use the site's content width (78rem, ~1250px with gutters, centred).
+- **Hero**: new `detail` size of the page hero: 40px padding, title 28px (phone) to 40px (desktop); logo in the top
+  corner, chips and the latest-achievement badge kept. DCST's hero shows the Main Campus photo (maincampus.jpeg,
+  already the seed's `mainCampus` photo) on the end side under the green fade, set in Strapi by
+  `npm run dcst-content` (replaces only a generated placeholder cover, never an uploaded photo). With a photo the
+  logo sits on it and the credit moves to the bottom, so phones have no empty gap above the title.
+- **Spacing**: 56px between sections on desktop, 40px on phones, 20px between a header and its content.
+- **Structure**: "At a glance" and the admissions card sit beside About and Programs only (sticky within that
+  band); every other section uses the full width.
+- **News, Events, Labs**: compact cards (16:9 photo, two-line title, date, two-line summary) three to a row on
+  desktop, two on tablets, one on phones (`BalancedGrid`). A last row that is not full is centred; a single item
+  is one full-width horizontal card (photo beside the text). The Research page keeps its full lab cards.
+- **Achievements**: two columns of horizontal cards (photo on the start side), summary three lines, "Read more"
+  to the official post.
+- **Faculty members**: the head of department as a wide card, then three compact cards a row (photo, name,
+  designation, email); degrees, phone and research links only on the profile page (`PersonCard brief`).
+- **Gallery**: square thumbnails four to a row, the first eight, opening the existing lightbox (`PhotoGrid square`,
+  captions in the page language), and "View all N photos" to the new department gallery page
+  (`/academics/<faculty>/<department>/gallery`).
+- Headings use the same section header (gold rule, eyebrow, 32px title) as before; cards share the 2xl radius and
+  line borders.
+- Checked: English and Urdu, light and dark, 1440px and 375px; axe (WCAG 2 A/AA) clean on DCST, its gallery page
+  and Physics (a department without its own logo or content), lightbox open, arrow keys and Esc, no console
+  errors, no horizontal scrolling. DCST page height went from about 10,100px to 7,400px on desktop.

@@ -45,12 +45,23 @@ function PostWhen({ post, className }: { post: Post; className?: string }) {
   );
 }
 
+interface PostCardProps {
+  post: Post;
+  headingLevel?: "h2" | "h3";
+  priority?: boolean;
+  /** Smaller card for dense pages (department microsites): tighter padding, title and summary two lines each. */
+  compact?: boolean;
+  /** From 768px the photo sits beside the text (a single card across the full width). */
+  horizontal?: boolean;
+}
+
 /**
  * A news, announcement or event card. With a photo: the photo, then date, title and summary. Without one
  * (most announcements and notices): a text card with a small icon tile in the category's colour instead of
- * a large drawn placeholder. Titles and summaries stop at three lines, so cards in a row line up.
+ * a large drawn placeholder. Titles and summaries stop at three lines (two when compact), so cards in a row
+ * line up.
  */
-export function PostCard({ post, headingLevel = "h2", priority }: { post: Post; headingLevel?: "h2" | "h3"; priority?: boolean }) {
+export function PostCard({ post, headingLevel = "h2", priority, compact = false, horizontal = false }: PostCardProps) {
   const locale = useLocale() as Locale;
   const t = useTranslations("notices.category");
   const Heading = headingLevel;
@@ -59,14 +70,17 @@ export function PostCard({ post, headingLevel = "h2", priority }: { post: Post; 
   const tone = TONE[style.tone];
 
   const title = (
-    <Heading lang={langAttr(post.title, locale)} className="line-clamp-3 text-heading-sm text-pretty text-fg group-hover/post:text-primary-text">
+    <Heading
+      lang={langAttr(post.title, locale)}
+      className={cn(compact && !horizontal ? "line-clamp-2" : "line-clamp-3", "text-heading-sm text-pretty text-fg group-hover/post:text-primary-text")}
+    >
       <Link href={post.href} className={stretched}>
         {post.title.value}
       </Link>
     </Heading>
   );
   const summary = post.excerpt ? (
-    <p lang={langAttr(post.excerpt, locale)} className="line-clamp-3 text-body-sm text-fg-muted">
+    <p lang={langAttr(post.excerpt, locale)} className={cn(compact && !horizontal ? "line-clamp-2" : "line-clamp-3", "text-body-sm text-fg-muted")}>
       {post.excerpt.value}
     </p>
   ) : null;
@@ -75,7 +89,7 @@ export function PostCard({ post, headingLevel = "h2", priority }: { post: Post; 
     return (
       <article className={shell}>
         <span aria-hidden className={cn("absolute inset-x-0 top-0 h-1", tone.bar)} />
-        <div className="flex flex-1 flex-col gap-3 p-5 sm:p-6">
+        <div className={cn("flex flex-1 flex-col", compact ? "gap-2 p-4 sm:p-5" : "gap-3 p-5 sm:p-6")}>
           <div className="flex items-center gap-3">
             <span aria-hidden className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", tone.tile)}>
               <Icon className="size-5" />
@@ -93,12 +107,18 @@ export function PostCard({ post, headingLevel = "h2", priority }: { post: Post; 
   }
 
   return (
-    <article className={shell}>
-      <div className={cn("relative aspect-video shrink-0 overflow-hidden bg-surface-sunken", zoom)}>
-        <PostCover id={post.id} category={post.category} image={post.image} priority={priority} sizes="(min-width: 1280px) 400px, (min-width: 640px) 50vw, 100vw" />
+    <article className={cn(shell, horizontal && "md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]")}>
+      <div className={cn("relative aspect-video shrink-0 overflow-hidden bg-surface-sunken", horizontal && "md:aspect-auto md:min-h-56", zoom)}>
+        <PostCover
+          id={post.id}
+          category={post.category}
+          image={post.image}
+          priority={priority}
+          sizes={horizontal ? "(min-width: 768px) 500px, 100vw" : "(min-width: 1280px) 400px, (min-width: 640px) 50vw, 100vw"}
+        />
         <CategoryBadge category={post.category} className="absolute start-3 top-3 z-20 shadow-sm" />
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-5 sm:p-6">
+      <div className={cn("flex flex-1 flex-col", compact ? "gap-2 p-4 sm:p-5" : "gap-3 p-5 sm:p-6", horizontal && "md:justify-center md:p-6 lg:p-8")}>
         <PostWhen post={post} />
         {title}
         {summary}

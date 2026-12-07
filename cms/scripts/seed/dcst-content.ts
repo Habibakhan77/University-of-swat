@@ -8,12 +8,13 @@
  * source, lab name, gallery caption, or publication title for the same teacher) is left as it is, so editors'
  * changes are never overwritten. Items marked `draft` are created as drafts only. Two later additions are applied
  * to entries already there, once each: an achievement's `addition` sentence (when its summary lacks it) and
- * photos (when it has none), and the department logo (when the department has none).
+ * photos (when it has none), the department logo (when it has none) and the hero photo (Main Campus, Charbagh;
+ * when it has none or only a generated placeholder).
  */
 import type { Core, UID } from '@strapi/strapi';
 import { DCST_ACHIEVEMENTS, DCST_LABS, DCST_POSTS, DCST_PUBLICATIONS, DCST_SLUG } from './data/dcst';
 import { DEPARTMENT_LOGOS, type PhotoKey } from './data/photos';
-import { MediaFactory, PHOTO_PREFIX } from './lib/media';
+import { MediaFactory, PHOTO_PREFIX, PLACEHOLDER_PREFIX } from './lib/media';
 
 type Data = Record<string, unknown>;
 type Status = 'published' | 'draft';
@@ -85,12 +86,12 @@ export async function runDcstContent(strapi: Core.Strapi, options: DcstOptions =
     return existing[0]?.id ?? media.photo(key, ratio);
   };
 
-  const added = { achievements: 0, updated: 0, posts: 0, gallery: 0, labs: 0, published: 0, drafts: 0, skipped: 0, logo: 0 };
+  const added = { achievements: 0, updated: 0, posts: 0, gallery: 0, labs: 0, published: 0, drafts: 0, skipped: 0, logo: 0, image: 0 };
   const joined = (summary: string, addition?: string): string => (addition ? `${summary} ${addition}` : summary);
   try {
     // ---------- Department logo (shared by both languages; set once) ----------
     const logo = DEPARTMENT_LOGOS[DCST_SLUG];
-    const current = await docs(DEPARTMENT).findOne({ documentId: dept, locale: 'en', status: 'draft', fields: ['documentId'], populate: { logo: { fields: ['id'] } } });
+    const current = await docs(DEPARTMENT).findOne({ documentId: dept, locale: 'en', status: 'draft', fields: ['documentId'], populate: { logo: { fields: ['id'] }, image: { fields: ['id', 'name'] } } });
     if (logo && current && !current.logo) {
       const file = await media.brand(logo.file, logo.alt);
       for (const locale of ['en', 'ur']) {
@@ -99,6 +100,18 @@ export async function runDcstContent(strapi: Core.Strapi, options: DcstOptions =
       }
       added.logo = 1;
       log(`department logo: ${logo.file}`);
+    }
+    // ---------- Hero photo: the Main Campus at Charbagh, where the department is (set once) ----------
+    // Replaces only a generated placeholder cover (the website hides those), never a photo an editor uploaded.
+    const image = current?.image as { name?: string } | null | undefined;
+    if (current && (!image || String(image.name ?? '').startsWith(PLACEHOLDER_PREFIX))) {
+      const file = await photo('mainCampus', 'cover');
+      for (const locale of ['en', 'ur']) {
+        const exists = locale === 'en' || (await docs(DEPARTMENT).findOne({ documentId: dept, locale, status: 'draft', fields: ['documentId'] }));
+        if (exists) await docs(DEPARTMENT).update({ documentId: dept, data: { image: file }, locale, status: 'published' });
+      }
+      added.image = 1;
+      log('department hero photo: Main Campus');
     }
 
     // ---------- Gallery order: new photos go after the department's existing ones ----------
@@ -264,7 +277,7 @@ export async function runDcstContent(strapi: Core.Strapi, options: DcstOptions =
 
   log(
     `Added ${added.achievements} achievements (${added.updated} updated), ${added.posts} posts, ${added.gallery} gallery photos, ` +
-      `${added.labs} labs, ${added.published} published and ${added.drafts} draft publications, ${added.logo} logo; ${added.skipped} already there.`,
+      `${added.labs} labs, ${added.published} published and ${added.drafts} draft publications, ${added.logo} logo, ${added.image} hero photo; ${added.skipped} already there.`,
   );
   if (options.revalidate) await revalidate([POST, ACHIEVEMENT, LAB, GALLERY, PUBLICATION, DEPARTMENT]);
 }

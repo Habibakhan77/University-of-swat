@@ -105,7 +105,7 @@ export function AcademicHero({
             <h1
               lang={titleLang}
               className={cn(
-                detail ? "text-[1.75rem] leading-tight font-[650] tracking-tight sm:text-[2.25rem] lg:text-[2.5rem]" : compact ? "text-heading-xl" : "text-display-lg",
+                detail ? "text-[1.75rem] font-[650] not-[:lang(ur)]:leading-tight not-[:lang(ur)]:tracking-tight sm:text-[2.25rem] lg:text-[2.5rem]" : compact ? "text-heading-xl" : "text-display-lg",
                 "text-balance [text-shadow:0_1px_2px_rgb(0_0_0/0.25)]")}
             >
               {title}

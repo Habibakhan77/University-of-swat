@@ -98,6 +98,7 @@ export default async function DepartmentPublicationsPage({ params }: Props) {
       <ContentStatusNote locale={locale} loaded={() => departmentLoaded(department.slug, locale)} />
       <PageHero
         size="compact"
+        width="content"
         locale={locale}
         breadcrumbs={breadcrumbs}
         image={null}
@@ -108,7 +109,7 @@ export default async function DepartmentPublicationsPage({ params }: Props) {
         corner={logo ? <HeroLogo logo={logo} /> : undefined}
       />
 
-      <Container size="wide" className="pt-section-sm pb-6 sm:pb-8">
+      <Container className="pt-8 pb-6 sm:pb-8">
         {/* The explorer's labels (department) and its page buttons (notices.pagination). */}
         <ClientMessages namespaces={["department", "notices"]}>
           <Suspense fallback={<DepartmentPublications publications={publications} members={authors} />}>

@@ -40,7 +40,7 @@ interface DepartmentStripProps {
 export function DepartmentStrip({ logo, name, nameLang, facultyName, facultyLang, links }: DepartmentStripProps) {
   const t = useTranslations("department");
   return (
-    <Container size="wide" className="pt-4 pb-8 sm:pb-10">
+    <Container className="pt-4 pb-8 sm:pb-10">
       <div className="flex flex-col gap-4 rounded-2xl border-b-[3px] border-(--dept-gold) bg-(--dept-hero-bg) px-5 py-4 text-(--dept-hero-fg) shadow-xs ring-1 ring-black/5 sm:flex-row sm:items-center sm:px-6 dark:ring-white/10">
         <div className="flex min-w-0 items-center gap-4">
           <Image src={logo.src} alt="" width={logo.width} height={logo.height} sizes="56px" className="size-14 shrink-0" />

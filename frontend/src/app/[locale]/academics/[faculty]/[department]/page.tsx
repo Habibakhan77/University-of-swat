@@ -40,6 +40,8 @@ import {
 import { DepartmentStrip, HeroLogo } from "@/components/academics/department-logo";
 import { PublicationCard } from "@/components/academics/publication-card";
 import { PostCard } from "@/components/notices/post-card";
+import { BalancedGrid } from "@/components/ui/balanced-grid";
+import { ClientMessages } from "@/i18n/client-messages";
 import { PersonCard, ProgramCard } from "@/components/academics/cards";
 import { accentStyle, FacultyArt } from "@/components/academics/faculty-art";
 import { ContactDetails, EnglishOnlyNote, FactList, SidePanel, type Fact } from "@/components/academics/panels";
@@ -191,6 +193,8 @@ export default async function DepartmentPage({ params }: Props) {
   const achievementTitle = latestAchievement ? { value: latestAchievement.title.value, lang: langAttr(latestAchievement.title, locale) } : null;
   // Postgraduate and doctoral programmes share one row (two columns) from 768px.
   const advanced = groups.filter((g) => g.group === "postgraduate" || g.group === "doctoral");
+  /** Header-to-content spacing inside a section. */
+  const sectionClass = "flex flex-col gap-5";
   const programRows = [
     ...groups.filter((g) => g.group === "undergraduate").map((g) => [g]),
     ...(advanced.length ? [advanced] : []),
@@ -202,6 +206,8 @@ export default async function DepartmentPage({ params }: Props) {
       <ContentStatusNote locale={locale} loaded={() => departmentLoaded(department.slug, locale)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structured)} />
       <PageHero
+        size="detail"
+        width="content"
         locale={locale}
         image={department.image}
         art={<FacultyArt id={`department-${department.slug}`} accent={faculty.accent} icon={iconFor(faculty.icon)} />}
@@ -235,228 +241,223 @@ export default async function DepartmentPage({ params }: Props) {
       />
 
       {/* Sticky tab bar under the header; it marks the section being read. */}
-      <SectionNav label={td("sectionsLabel")} items={nav} variant={logo ? "underline" : "pill"} className="mt-6" />
+      <SectionNav label={td("sectionsLabel")} items={nav} variant={logo ? "underline" : "pill"} width="content" className="mt-6" />
 
-      {/* One even gap between sections; small bottom padding because the footer's apply card adds its own space. */}
-      <Container size="wide" className="grid gap-10 pt-section-sm pb-6 sm:pb-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-14">
-        <div className="flex min-w-0 flex-col gap-section">
-          <section aria-labelledby="overview" className="flex flex-col gap-6">
-            <HomeSectionHeader id="overview" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.overview")} title={td("about")} />
-            {detail.overview && overview ? (
-              <div>
-                <EnglishOnlyNote content={detail.overview} />
-                <RichText blocks={overview} lang={langAttr(detail.overview, locale)} className="max-w-prose text-body-lg" />
-              </div>
-            ) : null}
-            <AboutStatements detail={detail} departmentName={name} locale={locale} />
-            {!overview && !detail.vision && !detail.mission && !detail.headMessage ? (
-              <EmptyState locale={locale}>{td("empty.about")}</EmptyState>
-            ) : null}
-          </section>
-
-          <section aria-labelledby="programs" className="flex flex-col gap-6">
-            <HomeSectionHeader id="programs" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.programs")} title={t("programs")} />
-            {programRows.length ? (
-              <div className="flex flex-col gap-8">
-                {programRows.map((row) =>
-                  row.length === 1 ? (
-                    <div key={row[0].group}>
-                      <h3 className="mb-3 text-heading-sm text-fg-muted">{t(`levelGroups.${row[0].group}`)}</h3>
-                      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                        {row[0].items.map((p) => (
-                          <li key={p.id}>
-                            <ProgramCard program={p} headingLevel="h4" />
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : (
-                    // Two columns, each with its heading; the cards stretch to the same height.
-                    <div key="advanced" className="grid gap-x-4 gap-y-8 md:grid-cols-2">
-                      {row.map(({ group, items }) => (
-                        <div key={group} className="flex flex-col">
-                          <h3 className="mb-3 text-heading-sm text-fg-muted">{t(`levelGroups.${group}`)}</h3>
-                          <ul className="grid flex-1 auto-rows-fr gap-4">
-                            {items.map((p) => (
-                              <li key={p.id}>
-                                <ProgramCard program={p} headingLevel="h4" />
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
-                    </div>
-                  ),
-                )}
-              </div>
-            ) : (
-              <p className="text-body text-fg-muted">{t("noPrograms")}</p>
-            )}
-          </section>
-
-          <section aria-labelledby="achievements" className="flex flex-col gap-6">
-            <HomeSectionHeader id="achievements" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.achievements")} title={td("achievements")} />
-            <AchievementList achievements={sections.achievements} locale={locale} />
-          </section>
-
-          <section aria-labelledby="members" className="flex flex-col gap-6">
-            <HomeSectionHeader
-              id="members"
-              locale={locale}
-              size="md"
-              marker={marker}
-              eyebrow={td("eyebrows.members")}
-              title={t("members")}
-              action={
-                members.length ? (
-                  <Link
-                    href={{ pathname: directoryHref, query: { department: department.slug } }}
-                    className="inline-flex items-center gap-1.5 text-body-sm font-semibold text-fac hover:underline"
-                  >
-                    {t("directoryLink")}
-                    <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
-                  </Link>
-                ) : null
-              }
-            />
-            {hasPlaceholders ? (
-              <p className="rounded-lg border border-accent-text/20 bg-warning-soft px-4 py-3 text-body-sm text-warning-soft-fg">
-                {t("placeholderNotice")}
-              </p>
-            ) : null}
-            {people.length ? (
-              <ul className="grid gap-4 md:grid-cols-2">
-                {people.map((m) => (
-                  <li key={m.id} className={m.isHead ? "md:col-span-2" : undefined}>
-                    <PersonCard member={m} featured={m.isHead} />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-body text-fg-muted">{t("noMembers")}</p>
-            )}
-          </section>
-
-          <section aria-labelledby="news" className="flex flex-col gap-6">
-            <HomeSectionHeader
-              id="news"
-              locale={locale}
-              size="md"
-              marker={marker}
-              eyebrow={td("eyebrows.news")}
-              title={td("news")}
-              action={
-                <Link href={newsHref} className="inline-flex items-center gap-1.5 text-body-sm font-semibold text-fac hover:underline">
-                  {td("allNews")}
-                  <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
-                </Link>
-              }
-            />
-            {news.length ? (
-              <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {news.map((p) => (
-                  <li key={p.id}>
-                    <PostCard post={p} headingLevel="h3" />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <EmptyState icon={Newspaper} locale={locale}>
-                {td("empty.news")}
-              </EmptyState>
-            )}
-          </section>
-
-          <section aria-labelledby="events" className="flex flex-col gap-6">
-            <HomeSectionHeader id="events" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.events")} title={td("events")} />
-            {events.length ? (
-              <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {events.map((p) => (
-                  <li key={p.id}>
-                    <PostCard post={p} headingLevel="h3" />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <EmptyState icon={CalendarRange} locale={locale}>
-                {td("empty.events")}
-              </EmptyState>
-            )}
-          </section>
-
-          <section aria-labelledby="labs" className="flex flex-col gap-6">
-            <HomeSectionHeader id="labs" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.labs")} title={td("labs")} />
-            <LabGrid labs={sections.labs} locale={locale} />
-          </section>
-
-          <section aria-labelledby="publications" className="flex flex-col gap-6">
-            <HomeSectionHeader id="publications" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.publications")} title={td("publications")} />
-            {recentPublications.length ? (
-              <>
-                <ul className="grid gap-4 md:grid-cols-2">
-                  {recentPublications.map((p) => (
-                    <li key={p.id}>
-                      <PublicationCard publication={p} compact />
-                    </li>
-                  ))}
-                </ul>
-                <ButtonLink
-                  href={publicationsHref}
-                  variant="outline"
-                  className="self-start"
-                  trailingIcon={<ArrowRight aria-hidden className="rtl:-scale-x-100" />}
-                >
-                  {td("viewAllPublications", { count: publications.length })}
-                </ButtonLink>
-              </>
-            ) : (
-              <EmptyState icon={BookOpen} locale={locale}>
-                {td("empty.publications")}
-              </EmptyState>
-            )}
-          </section>
-
-          <section aria-labelledby="gallery" className="flex flex-col gap-6">
-            <HomeSectionHeader id="gallery" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.gallery")} title={td("gallery")} />
-            <GalleryGrid photos={sections.gallery} locale={locale} />
-          </section>
-
-          <section aria-labelledby="alumni" className="flex flex-col gap-6">
-            <HomeSectionHeader id="alumni" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.alumni")} title={td("alumni")} />
-            <AlumniList alumni={sections.alumni} locale={locale} />
-          </section>
-
-          {detail.contact ? (
-            <section aria-labelledby="contact" className="flex flex-col gap-6">
-              <HomeSectionHeader id="contact" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.contact")} title={t("contact")} />
-              <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-                <ContactDetails contact={detail.contact} />
-              </div>
+      {/* Sections 56px apart (40px on phones); small bottom padding because the footer's apply card adds its own space. */}
+      <Container className="flex flex-col gap-10 pt-8 pb-6 sm:pb-8 lg:gap-14">
+        {/* About and Programs with "At a glance" beside them; the sidebar stays in view only while they are. */}
+        <div className="grid gap-10 lg:grid-cols-3 lg:gap-8">
+          <div className="flex min-w-0 flex-col gap-10 lg:col-span-2 lg:gap-14">
+            <section aria-labelledby="overview" className={sectionClass}>
+              <HomeSectionHeader id="overview" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.overview")} title={td("about")} />
+              {detail.overview && overview ? (
+                <div>
+                  <EnglishOnlyNote content={detail.overview} />
+                  <RichText blocks={overview} lang={langAttr(detail.overview, locale)} className="text-body-lg" />
+                </div>
+              ) : null}
+              <AboutStatements detail={detail} departmentName={name} locale={locale} />
+              {!overview && !detail.vision && !detail.mission && !detail.headMessage ? (
+                <EmptyState locale={locale}>{td("empty.about")}</EmptyState>
+              ) : null}
             </section>
-          ) : null}
+
+            <section aria-labelledby="programs" className={sectionClass}>
+              <HomeSectionHeader id="programs" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.programs")} title={t("programs")} />
+              {programRows.length ? (
+                <div className="flex flex-col gap-6">
+                  {programRows.map((row) =>
+                    row.length === 1 ? (
+                      <div key={row[0].group}>
+                        <h3 className="mb-3 text-heading-sm text-fg-muted">{t(`levelGroups.${row[0].group}`)}</h3>
+                        <ul className="grid gap-4 sm:grid-cols-2">
+                          {row[0].items.map((p) => (
+                            <li key={p.id}>
+                              <ProgramCard program={p} headingLevel="h4" />
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : (
+                      // Two columns, each with its heading; the cards stretch to the same height.
+                      <div key="advanced" className="grid gap-x-4 gap-y-6 sm:grid-cols-2">
+                        {row.map(({ group, items }) => (
+                          <div key={group} className="flex flex-col">
+                            <h3 className="mb-3 text-heading-sm text-fg-muted">{t(`levelGroups.${group}`)}</h3>
+                            <ul className="grid flex-1 auto-rows-fr gap-4">
+                              {items.map((p) => (
+                                <li key={p.id}>
+                                  <ProgramCard program={p} headingLevel="h4" />
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    ),
+                  )}
+                </div>
+              ) : (
+                <p className="text-body text-fg-muted">{t("noPrograms")}</p>
+              )}
+            </section>
+          </div>
+
+          <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+var(--subnav-h)+1.5rem)] lg:self-start">
+            <SidePanel title={t("atAGlance")} id="glance">
+              {logo ? (
+                <div className="mb-4 flex items-center gap-3 border-b border-line pb-4">
+                  <Image src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} sizes="56px" className="size-14 shrink-0" />
+                  <p lang={langAttr(departmentLabel, locale)} className="text-body-sm font-semibold text-pretty text-fg">
+                    {departmentLabel.value}
+                  </p>
+                </div>
+              ) : null}
+              <FactList facts={facts} />
+            </SidePanel>
+            <div className="rounded-2xl bg-fac-gradient p-5 text-white">
+              <Building2 aria-hidden className="mb-3 size-6 text-forest-100" />
+              <p className="text-heading-sm">{t("admissionsInfo")}</p>
+              <p className="mt-1.5 mb-4 text-body-sm text-white/85">{t("admissionsText")}</p>
+              <ButtonLink href="/admissions" variant="accent" size="sm" trailingIcon={<ArrowRight aria-hidden className="rtl:-scale-x-100" />}>
+                {t("admissionsInfo")}
+              </ButtonLink>
+            </div>
+          </aside>
         </div>
 
-        <aside className="flex flex-col gap-5 lg:sticky lg:top-[calc(var(--header-h)+var(--subnav-h)+1.5rem)] lg:self-start">
-          <SidePanel title={t("atAGlance")} id="glance">
-            {logo ? (
-              <div className="mb-5 flex items-center gap-3 border-b border-line pb-5">
-                <Image src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} sizes="64px" className="size-16 shrink-0" />
-                <p lang={langAttr(departmentLabel, locale)} className="text-body-sm font-semibold text-pretty text-fg">
-                  {departmentLabel.value}
-                </p>
-              </div>
-            ) : null}
-            <FactList facts={facts} />
-          </SidePanel>
-          <div className="rounded-2xl bg-fac-gradient p-5 text-white sm:p-6">
-            <Building2 aria-hidden className="mb-3 size-6 text-forest-100" />
-            <p className="text-heading-sm">{t("admissionsInfo")}</p>
-            <p className="mt-1.5 mb-4 text-body-sm text-white/85">{t("admissionsText")}</p>
-            <ButtonLink href="/admissions" variant="accent" size="sm" trailingIcon={<ArrowRight aria-hidden className="rtl:-scale-x-100" />}>
-              {t("admissionsInfo")}
-            </ButtonLink>
-          </div>
-        </aside>
+        <section aria-labelledby="achievements" className={sectionClass}>
+          <HomeSectionHeader id="achievements" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.achievements")} title={td("achievements")} />
+          <AchievementList achievements={sections.achievements} locale={locale} />
+        </section>
+
+        <section aria-labelledby="members" className={sectionClass}>
+          <HomeSectionHeader
+            id="members"
+            locale={locale}
+            size="md"
+            marker={marker}
+            eyebrow={td("eyebrows.members")}
+            title={t("members")}
+            action={
+              members.length ? (
+                <Link
+                  href={{ pathname: directoryHref, query: { department: department.slug } }}
+                  className="inline-flex items-center gap-1.5 text-body-sm font-semibold text-fac hover:underline"
+                >
+                  {t("directoryLink")}
+                  <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+                </Link>
+              ) : null
+            }
+          />
+          {hasPlaceholders ? (
+            <p className="rounded-lg border border-accent-text/20 bg-warning-soft px-4 py-3 text-body-sm text-warning-soft-fg">
+              {t("placeholderNotice")}
+            </p>
+          ) : null}
+          {people.length ? (
+            // The head of department as one wide card, then everyone else three to a row.
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {people.map((m) => (
+                <li key={m.id} className={m.isHead ? "sm:col-span-2 lg:col-span-3" : undefined}>
+                  <PersonCard member={m} featured={m.isHead} brief />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-body text-fg-muted">{t("noMembers")}</p>
+          )}
+        </section>
+
+        <section aria-labelledby="news" className={sectionClass}>
+          <HomeSectionHeader
+            id="news"
+            locale={locale}
+            size="md"
+            marker={marker}
+            eyebrow={td("eyebrows.news")}
+            title={td("news")}
+            action={
+              <Link href={newsHref} className="inline-flex items-center gap-1.5 text-body-sm font-semibold text-fac hover:underline">
+                {td("allNews")}
+                <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+              </Link>
+            }
+          />
+          {news.length ? (
+            <BalancedGrid items={news} getKey={(p) => p.id} render={(p, horizontal) => <PostCard post={p} headingLevel="h3" compact horizontal={horizontal} />} />
+          ) : (
+            <EmptyState icon={Newspaper} locale={locale}>
+              {td("empty.news")}
+            </EmptyState>
+          )}
+        </section>
+
+        <section aria-labelledby="events" className={sectionClass}>
+          <HomeSectionHeader id="events" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.events")} title={td("events")} />
+          {events.length ? (
+            <BalancedGrid items={events} getKey={(p) => p.id} render={(p, horizontal) => <PostCard post={p} headingLevel="h3" compact horizontal={horizontal} />} />
+          ) : (
+            <EmptyState icon={CalendarRange} locale={locale}>
+              {td("empty.events")}
+            </EmptyState>
+          )}
+        </section>
+
+        <section aria-labelledby="labs" className={sectionClass}>
+          <HomeSectionHeader id="labs" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.labs")} title={td("labs")} />
+          <LabGrid labs={sections.labs} locale={locale} compact />
+        </section>
+
+        <section aria-labelledby="publications" className={sectionClass}>
+          <HomeSectionHeader id="publications" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.publications")} title={td("publications")} />
+          {recentPublications.length ? (
+            <>
+              <ul className="grid gap-4 md:grid-cols-2">
+                {recentPublications.map((p) => (
+                  <li key={p.id}>
+                    <PublicationCard publication={p} compact />
+                  </li>
+                ))}
+              </ul>
+              <ButtonLink
+                href={publicationsHref}
+                variant="outline"
+                className="self-start"
+                trailingIcon={<ArrowRight aria-hidden className="rtl:-scale-x-100" />}
+              >
+                {td("viewAllPublications", { count: publications.length })}
+              </ButtonLink>
+            </>
+          ) : (
+            <EmptyState icon={BookOpen} locale={locale}>
+              {td("empty.publications")}
+            </EmptyState>
+          )}
+        </section>
+
+        <section aria-labelledby="gallery" className={sectionClass}>
+          <HomeSectionHeader id="gallery" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.gallery")} title={td("gallery")} />
+          {/* The lightbox's labels. */}
+          <ClientMessages namespaces={["gallery"]}>
+            <GalleryGrid photos={sections.gallery} locale={locale} album={td("galleryPageTitle", { department: name })} limit={8} allHref={`${department.href}/gallery`} />
+          </ClientMessages>
+        </section>
+
+        <section aria-labelledby="alumni" className={sectionClass}>
+          <HomeSectionHeader id="alumni" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.alumni")} title={td("alumni")} />
+          <AlumniList alumni={sections.alumni} locale={locale} />
+        </section>
+
+        {detail.contact ? (
+          <section aria-labelledby="contact" className={sectionClass}>
+            <HomeSectionHeader id="contact" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.contact")} title={t("contact")} />
+            <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+              <ContactDetails contact={detail.contact} />
+            </div>
+          </section>
+        ) : null}
       </Container>
 
       {logo ? (
