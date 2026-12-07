@@ -2175,3 +2175,23 @@ consistency). Content, data and colours unchanged.
   study mode moved to the hero chips.
 - Not covered yet: MS and PhD Computer Science (the 2025 file has BS programs only; the 2019 Board of Studies PDF
   has an MS table that cannot be read reliably from its text layer and only elective slots for the PhD).
+
+## Program page: compact layout, overlay fix
+
+- **Width and hero**: program pages use the site's content width (78rem, ~1250px with gutters, centred) for the
+  breadcrumbs, hero and body. New `detail` hero variant: 40px padding, title 28px on phones / 40px on desktop,
+  eyebrow, summary and "Compare" kept. 32px between hero and content.
+- **Key facts**: one row of four equal-height tiles (16px padding, 13px label, 18px semibold value); duration and
+  credit hours narrower, department and campus wider. The department shows its short name ("Computer & Software
+  Technology", Urdu without "شعبہ"), with the full name as the tooltip. On phones the two name tiles take a full
+  row. Urdu keeps Nastaliq line heights.
+- **Section headings**: the department pages' header (gold rule, eyebrow, 32px title) for overview, eligibility,
+  fee structure, scheme of studies and related programs, with new eyebrows in English and Urdu. The unused
+  `SectionTitle` is removed.
+- **Sidebar**: "Ready to apply?" card with 20px padding; the sidebar stays in view while scrolling.
+  "Prospectus & scheme" no longer says "(PDF)" (the scheme file can be a spreadsheet).
+- **Dev overlay issue fixed** ("InvalidStateError: Transition was aborted because of invalid state. Document
+  hidden"): a navigation that finished in a background tab started a page view transition, Chrome aborted it,
+  and React 19.3 does not recognise Chrome's new wording, so the rejection went unhandled. The layout's
+  `<ViewTransition>` moved into `PageTransition`, which uses class "none" while the tab is hidden, so no view
+  transition starts there.

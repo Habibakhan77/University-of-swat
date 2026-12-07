@@ -94,16 +94,3 @@ export function EnglishOnlyNote({ content }: { content: Localized<unknown> | nul
     </p>
   );
 }
-
-/** Section heading inside the main column, with an anchor id for the "On this page" links. */
-export function SectionTitle({ id, children, action }: { id: string; children: ReactNode; action?: ReactNode }) {
-  return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-      <h2 id={id} className="text-heading-xl text-fg">
-        <span aria-hidden className="mb-3 block h-1 w-10 rounded-full bg-fac" />
-        {children}
-      </h2>
-      {action}
-    </div>
-  );
-}

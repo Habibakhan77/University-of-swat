@@ -40,7 +40,8 @@ import { CMS_PORTAL_FALLBACK, getAdmissionsPage } from "@/lib/strapi/admissions"
 import { AcademicHero, HeroChip } from "@/components/academics/academic-hero";
 import { ProgramCard } from "@/components/academics/cards";
 import { accentStyle } from "@/components/academics/faculty-art";
-import { EnglishOnlyNote, SectionTitle, SidePanel } from "@/components/academics/panels";
+import { EnglishOnlyNote, SidePanel } from "@/components/academics/panels";
+import { HomeSectionHeader } from "@/components/home/home-section-header";
 import { ProgramScheme, isNonCredit, schemeCredits } from "@/components/academics/program-scheme";
 import { OfficialNotice } from "@/components/admissions/sections";
 import { SmartLink } from "@/components/layout/smart-link";
@@ -108,14 +109,14 @@ function SourceNote({ source, label, fallbackTitle, newTab }: { source: SourceLi
 }
 
 /** A key fact tile. */
-function FactTile({ icon: Icon, label, children, lang }: { icon: LucideIcon; label: string; children: React.ReactNode; lang?: string }) {
+function FactTile({ icon: Icon, label, children, lang, className }: { icon: LucideIcon; label: string; children: React.ReactNode; lang?: string; className?: string }) {
   return (
-    <div className="flex min-w-0 flex-col gap-2 rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5">
-      <dt className="flex items-center gap-2 text-caption font-semibold text-fg-muted">
+    <div className={cn("flex h-full min-w-0 flex-col gap-1.5 rounded-xl border border-line bg-surface p-4 shadow-xs [&:lang(ur)]:gap-3", className)}>
+      <dt className="flex items-center gap-1.5 text-caption font-medium text-fg-muted">
         <Icon aria-hidden className="size-4 shrink-0 text-fac" />
         {label}
       </dt>
-      <dd lang={lang} className="text-body font-semibold text-pretty text-fg">
+      <dd lang={lang} className="text-body-lg font-semibold text-pretty text-fg not-[:lang(ur)]:leading-snug">
         {children}
       </dd>
     </div>
@@ -187,7 +188,7 @@ export default async function ProgramPage({ params }: Props) {
       <ContentStatusNote locale={locale} loaded={() => programLoaded(program.slug, locale)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structured)} />
       <AcademicHero
-        compact
+        detail
         id={`program-${program.slug}`}
         accent={faculty.accent}
         icon={iconFor(faculty.icon)}
@@ -226,14 +227,14 @@ export default async function ProgramPage({ params }: Props) {
         }
       />
 
-      <Container size="wide" className="grid gap-10 py-section lg:grid-cols-3 lg:gap-10">
+      <Container className="grid gap-10 pt-8 pb-section lg:grid-cols-3 lg:gap-8">
         <div className="flex min-w-0 flex-col gap-section-sm lg:col-span-2">
           {/* Key facts: only what is known. */}
           <section aria-labelledby="key-facts">
             <h2 id="key-facts" className="sr-only">
               {t("keyFacts")}
             </h2>
-            <dl className={cn("grid grid-cols-2 gap-3 sm:gap-4", factCount === 4 ? "md:grid-cols-4" : factCount === 3 ? "md:grid-cols-3" : null)}>
+            <dl className={cn("grid grid-cols-2 gap-3", factCount === 4 ? "md:grid-cols-[0.9fr_0.9fr_1.2fr_1fr]" : factCount === 3 ? "md:grid-cols-3" : null)}>
               {program.durationYears ? (
                 <FactTile icon={Clock} label={t("durationLabel")}>
                   {t("duration", { years: program.durationYears })}
@@ -245,13 +246,14 @@ export default async function ProgramPage({ params }: Props) {
                   <span className="tabular">{creditHours}</span>
                 </FactTile>
               ) : null}
-              <FactTile icon={Layers} label={t("department")} lang={langAttr(department.name, locale)}>
-                <Link href={department.href} className="hover:text-fac hover:underline">
-                  {department.name.value}
+              <FactTile icon={Layers} label={t("department")} lang={langAttr(department.name, locale)} className="max-md:col-span-2">
+                {/* Short name so the tile stays at one or two lines; the full name is the tooltip. */}
+                <Link href={department.href} title={department.name.value} className="hover:text-fac hover:underline">
+                  {shortDepartmentName(department.name.value)}
                 </Link>
               </FactTile>
               {campus ? (
-                <FactTile icon={MapPin} label={t("campus")} lang={langAttr(campus.name, locale)}>
+                <FactTile icon={MapPin} label={t("campus")} lang={langAttr(campus.name, locale)} className="max-md:col-span-2">
                   {campus.name.value}
                 </FactTile>
               ) : null}
@@ -260,14 +262,14 @@ export default async function ProgramPage({ params }: Props) {
 
           {detail.overview && overview ? (
             <section aria-labelledby="overview">
-              <SectionTitle id="overview">{t("overview")}</SectionTitle>
+              <ProgramSectionHeader id="overview" locale={locale} eyebrow={t("eyebrows.program")} title={t("overview")} />
               <EnglishOnlyNote content={detail.overview} />
               <RichText blocks={overview} lang={langAttr(detail.overview, locale)} className="text-body-lg" />
             </section>
           ) : null}
 
           <section aria-labelledby="eligibility">
-            <SectionTitle id="eligibility">{t("eligibility")}</SectionTitle>
+            <ProgramSectionHeader id="eligibility" locale={locale} eyebrow={t("eyebrows.eligibility")} title={t("eligibility")} />
             {detail.eligibility ? (
               <div className="flex flex-col gap-3">
                 <EnglishOnlyNote content={detail.eligibility} />
@@ -290,7 +292,7 @@ export default async function ProgramPage({ params }: Props) {
           </section>
 
           <section aria-labelledby="fees">
-            <SectionTitle id="fees">{t("feeStructure")}</SectionTitle>
+            <ProgramSectionHeader id="fees" locale={locale} eyebrow={t("eyebrows.fees")} title={t("feeStructure")} />
             {detail.feeBreakdown.length ? (
               <div className="flex flex-col gap-3">
                 <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs">
@@ -348,7 +350,7 @@ export default async function ProgramPage({ params }: Props) {
 
           {detail.scheme.length ? (
             <section aria-labelledby="scheme" className="flex flex-col">
-              <SectionTitle id="scheme">{t("schemeOfStudies")}</SectionTitle>
+              <ProgramSectionHeader id="scheme" locale={locale} eyebrow={t("eyebrows.scheme")} title={t("schemeOfStudies")} />
               <ProgramScheme
                 semesters={detail.scheme}
                 labelLang={locale}
@@ -378,7 +380,7 @@ export default async function ProgramPage({ params }: Props) {
 
           {siblings.length ? (
             <section aria-labelledby="related">
-              <SectionTitle id="related">{t("relatedPrograms")}</SectionTitle>
+              <ProgramSectionHeader id="related" locale={locale} eyebrow={t("eyebrows.related")} title={t("relatedPrograms")} />
               <ul className="grid gap-4 sm:grid-cols-2">
                 {siblings.slice(0, 4).map((p) => (
                   <li key={p.id}>
@@ -397,13 +399,13 @@ export default async function ProgramPage({ params }: Props) {
           ) : null}
         </div>
 
-        <aside className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-28 lg:self-start">
-          <section aria-labelledby="ready-to-apply" className="relative isolate overflow-hidden rounded-2xl bg-forest-700 p-6 text-white shadow-sm">
+        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
+          <section aria-labelledby="ready-to-apply" className="relative isolate overflow-hidden rounded-2xl bg-forest-700 p-5 text-white shadow-sm">
             <h2 id="ready-to-apply" className="text-heading-sm font-bold">
               {t("readyToApply")}
             </h2>
             <p className="mt-2 text-body-sm text-white/85">{program.isAdmissionOpen ? t("readyToApplyOpen") : t("readyToApplyText")}</p>
-            <div className="mt-5 flex flex-col gap-2">
+            <div className="mt-4 flex flex-col gap-2">
               {applyAction.external ? (
                 <SmartLink
                   href={applyAction.href}
@@ -506,4 +508,25 @@ function DownloadRow({ href, title, titleLang, meta, newTab, sample }: { href: s
       <span className="sr-only">{newTab}</span>
     </a>
   );
+}
+
+/** Section header as on the department pages (gold rule, eyebrow, 32px title), with room before the content. */
+function ProgramSectionHeader(props: { id: string; locale: Locale; eyebrow: string; title: string }) {
+  return (
+    <div className="mb-6">
+      <HomeSectionHeader size="md" {...props} />
+    </div>
+  );
+}
+
+/**
+ * "Department of Computer and Software Technology" → "Computer & Software Technology" (Urdu: drops "شعبہ"),
+ * so the key-facts tile stays short. Names that do not start that way are kept as they are.
+ */
+function shortDepartmentName(name: string): string {
+  const stripped = name
+    .replace(/^(the\s+)?department\s+(of|for)\s+/i, "")
+    .replace(/^شعبہ\s+/, "")
+    .replace(/\s+and\s+/gi, " & ");
+  return stripped || name;
 }

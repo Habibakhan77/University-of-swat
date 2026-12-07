@@ -406,7 +406,12 @@
     "institute": "Institute",
     "eyebrows": {
       "about": "Who we are",
-      "departments": "Study with us"
+      "departments": "Study with us",
+      "program": "About the program",
+      "eligibility": "Who can apply",
+      "fees": "What it costs",
+      "scheme": "What you will study",
+      "related": "Explore more"
     },
     "viewProgram": "View program",
     "relatedPrograms": "Related programs",
@@ -440,7 +445,7 @@
     "readyToApplyText": "Applications are made online through the university portal. Check the dates of the next intake first.",
     "applyOnline": "Apply online",
     "admissionDates": "Admission dates",
-    "downloadsTitle": "Prospectus & scheme (PDF)",
+    "downloadsTitle": "Prospectus & scheme",
     "compare": {
       "toggle": "Compare",
       "limit": "You can compare up to {max} programs.",

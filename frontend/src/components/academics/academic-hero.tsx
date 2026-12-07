@@ -33,6 +33,11 @@ interface AcademicHeroProps {
    * intro, so the filters and the first items are visible without scrolling.
    */
   compact?: boolean;
+  /**
+   * Detail pages with a sidebar (programs): the band in the page's content width, 40px padding and a 28px
+   * (phone) to 40px (desktop) title. Overrides `compact`.
+   */
+  detail?: boolean;
 }
 
 /**
@@ -53,15 +58,18 @@ export function AcademicHero({
   image,
   meta,
   actions,
-  compact = false,
+  compact: compactProp = false,
+  detail = false,
 }: AcademicHeroProps) {
   const t = useTranslations("common");
+  const compact = compactProp && !detail;
+  const width = detail ? "content" : "wide";
   return (
     <div style={accentStyle(accent)}>
-      <Container size="wide" className="pt-5 sm:pt-6">
+      <Container size={width} className="pt-5 sm:pt-6">
         <Breadcrumbs items={breadcrumbs} siteUrl={SITE_URL} label={t("breadcrumb")} backLabel={t("backTo")} />
       </Container>
-      <Container size="wide" className="mt-4 sm:mt-5">
+      <Container size={width} className="mt-4 sm:mt-5">
         <header className="relative isolate overflow-hidden rounded-2xl bg-fac-gradient text-white shadow-lg sm:rounded-3xl">
           {image ? (
             <>
@@ -81,9 +89,13 @@ export function AcademicHero({
           <div
             className={cn(
               "flex flex-col items-start",
-              compact ? "gap-2 px-5 py-6 sm:px-8 sm:py-7 lg:px-12" : "max-w-3xl gap-4 px-5 py-9 sm:px-10 sm:py-12 lg:px-14 lg:py-16",
+              detail
+                ? "gap-2.5 px-5 py-8 sm:px-8 sm:py-10 lg:px-10"
+                : compact
+                  ? "gap-2 px-5 py-6 sm:px-8 sm:py-7 lg:px-12"
+                  : "max-w-3xl gap-4 px-5 py-9 sm:px-10 sm:py-12 lg:px-14 lg:py-16",
               // Narrow screens: keep the photo credit (bottom corner) clear of the wrapped intro.
-              image?.credit && (compact ? "pb-12 sm:pb-7" : "pb-14 sm:pb-12"),
+              image?.credit && (detail ? "pb-12 sm:pb-10" : compact ? "pb-12 sm:pb-7" : "pb-14 sm:pb-12"),
             )}
           >
             <p className="inline-flex items-center gap-3 text-overline text-forest-100 uppercase">
@@ -92,20 +104,22 @@ export function AcademicHero({
             </p>
             <h1
               lang={titleLang}
-              className={cn(compact ? "text-heading-xl" : "text-display-lg", "text-balance [text-shadow:0_1px_2px_rgb(0_0_0/0.25)]")}
+              className={cn(
+                detail ? "text-[1.75rem] leading-tight font-[650] tracking-tight sm:text-[2.25rem] lg:text-[2.5rem]" : compact ? "text-heading-xl" : "text-display-lg",
+                "text-balance [text-shadow:0_1px_2px_rgb(0_0_0/0.25)]")}
             >
               {title}
             </h1>
             {summary ? (
               <p
                 lang={summaryLang}
-                className={cn("text-pretty text-white/90", compact ? "max-w-5xl text-body" : "max-w-2xl text-body-lg")}
+                className={cn("text-pretty text-white/90", detail ? "max-w-3xl text-body" : compact ? "max-w-5xl text-body" : "max-w-2xl text-body-lg")}
               >
                 {summary}
               </p>
             ) : null}
             {meta ? <div className={cn("flex flex-wrap items-center gap-2", compact ? "mt-0.5" : "mt-1")}>{meta}</div> : null}
-            {actions ? <div className="mt-3 flex flex-wrap gap-3">{actions}</div> : null}
+            {actions ? <div className={cn("flex flex-wrap gap-3", detail ? "mt-2" : "mt-3")}>{actions}</div> : null}
           </div>
           {image?.credit ? <ImageCredit credit={image.credit} className="absolute end-3 bottom-3" /> : null}
         </header>
