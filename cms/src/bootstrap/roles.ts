@@ -61,7 +61,7 @@ const FULL = [A.create, A.read, A.update, A.delete, A.publish];
  * Bump when the role definitions below change: on the next boot the three roles are reset to
  * these defaults once (Super Admins' later fine-tuning is kept until the next bump).
  */
-const ROLES_VERSION = 7;
+const ROLES_VERSION = 8;
 /** admin_roles.description is varchar(255). */
 const MAX_DESCRIPTION = 255;
 
@@ -258,6 +258,8 @@ export async function ensureAdminRoles(strapi: Core.Strapi): Promise<void> {
         ...permissionsFor(strapi, all, 'api::faq.faq', FULL),
         // read-only lookups for the page's relation pickers
         ...permissionsFor(strapi, all, 'api::office.office', [A.read]),
+        // Department merit formulas pick a department.
+        ...permissionsFor(strapi, all, 'api::department.department', [A.read]),
         ...UPLOAD_PERMISSIONS,
       ],
     },

@@ -731,6 +731,26 @@ const HOW_TO_APPLY = {
  */
 export const MERIT_FORMULA = { sscWeight: null, hsscWeight: null, testWeight: null, confirmed: false, sourceLabel: null, sourceUrl: null };
 
+/**
+ * Formulas confirmed for one department's undergraduate programs (Admissions Page → Department merit
+ * formulas), used instead of the general one above. By department name as in data/academics.ts.
+ *
+ * DCST: the Chairman (Head of Department) confirmed in December 2026 that merit is based on HSSC (FSc) marks
+ * only and the merit list is ranked by FSc percentage, highest first. Not published on uswat.edu.pk, so no
+ * source link; the website says "As confirmed by the Department of Computer and Software Technology".
+ */
+export const DEPARTMENT_MERIT_FORMULAS = [
+  {
+    department: 'Department of Computer and Software Technology',
+    sscWeight: 0,
+    hsscWeight: 100,
+    testWeight: 0,
+    confirmed: true,
+    confirmedBy: 'department' as const,
+    sourceUrl: null,
+  },
+];
+
 /** Applicants' documents checklist: only what the official Fall 2026 advertisement and admissions page state. */
 export const DOCUMENTS_CHECKLIST = {
   en: [

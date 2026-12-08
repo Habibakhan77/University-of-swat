@@ -1,19 +1,24 @@
 /**
  * Adds the December 2026 features' content to an existing database without a full reseed:
  * the Admissions page's merit-formula settings (empty, unconfirmed) and documents checklist, and the
- * homepage Welcome popup. Leaves anything an editor already entered alone.
+ * homepage Welcome popup, and the department merit formulas confirmed so far (DCST). Leaves anything an
+ * editor already entered alone.
  *
  *   npm run admissions-extras
  */
 import type { Core } from '@strapi/strapi';
-import { DOCUMENTS_CHECKLIST, MERIT_FORMULA, WELCOME_POPUP } from './data/site';
+import { DEPARTMENT_MERIT_FORMULAS, DOCUMENTS_CHECKLIST, MERIT_FORMULA, WELCOME_POPUP } from './data/site';
 
 const log = (msg: string) => console.log(`[extras] ${msg}`);
 
 export async function runAdmissionsExtras(strapi: Core.Strapi): Promise<void> {
   const admissions = strapi.documents('api::admissions-page.admissions-page');
   for (const locale of ['en', 'ur'] as const) {
-    const draft = await admissions.findFirst({ locale, status: 'draft', populate: ['meritFormula', 'documentsChecklist'] });
+    const draft = await admissions.findFirst({
+      locale,
+      status: 'draft',
+      populate: { meritFormula: true, documentsChecklist: true, departmentMeritFormulas: { populate: { department: { fields: ['name'] } } } },
+    });
     const published = await admissions.findFirst({ locale, status: 'published', fields: ['updatedAt'] });
     if (!draft) {
       log(`Admissions page (${locale}) not found; skipped`);
@@ -25,6 +30,22 @@ export async function runAdmissionsExtras(strapi: Core.Strapi): Promise<void> {
     }
     const data: Record<string, unknown> = {};
     if (locale === 'en' && !draft.meritFormula) data.meritFormula = MERIT_FORMULA;
+    if (locale === 'en') {
+      // Shared by both languages: add the confirmed formulas of departments that have none yet, keep the rest.
+      const current = (draft.departmentMeritFormulas ?? []) as Array<Record<string, unknown> & { department?: { name?: string; documentId?: string } | null }>;
+      const have = new Set(current.map((f) => f.department?.name));
+      const missing = DEPARTMENT_MERIT_FORMULAS.filter((f) => !have.has(f.department));
+      if (missing.length) {
+        const added = [];
+        for (const { department, ...formula } of missing) {
+          const dept = await strapi.documents('api::department.department').findFirst({ locale: 'en', filters: { name: department }, fields: ['name'] });
+          if (!dept) throw new Error(`Department merit formula: unknown department ${department}`);
+          added.push({ ...formula, department: dept.documentId });
+        }
+        const kept = current.map(({ id: _id, department, ...rest }) => ({ ...rest, department: department?.documentId ?? null }));
+        data.departmentMeritFormulas = [...kept, ...added];
+      }
+    }
     const list = draft.documentsChecklist as unknown[] | null;
     if (!list?.length) data.documentsChecklist = DOCUMENTS_CHECKLIST[locale];
     if (!Object.keys(data).length) {

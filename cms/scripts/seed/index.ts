@@ -22,7 +22,7 @@ import { POSTS } from './data/posts';
 import { DEPARTMENT_ABOUT, DEPARTMENT_GALLERY, LABS } from './data/department-pages';
 import { FACULTY_LISTS, photoCandidates } from './data/faculty-members';
 import { DOWNLOADS, FAQS, JOBS, TENDERS, uploadMonth, uploadUrl, type SeedDocument } from './data/notices';
-import { ABOUT, ADMISSIONS, HERO_SLIDES, HOMEPAGE, PARTNERS, QUICK_ACTIONS, SITE_SETTINGS, STATS, VC_MESSAGE, WELCOME_POPUP } from './data/site';
+import { ABOUT, ADMISSIONS, DEPARTMENT_MERIT_FORMULAS, HERO_SLIDES, HOMEPAGE, PARTNERS, QUICK_ACTIONS, SITE_SETTINGS, STATS, VC_MESSAGE, WELCOME_POPUP } from './data/site';
 
 /**
  * Real photo for each hero slide (see data/photos.ts) and its focal point (CSS object-position, "x% y%"):
@@ -682,9 +682,14 @@ export async function runSeed(strapi: Core.Strapi, options: SeedOptions): Promis
       if (!id) throw new Error(`Admissions page: unknown office ${slug}`);
       return id;
     });
+    const departmentMeritFormulas = DEPARTMENT_MERIT_FORMULAS.map(({ department, ...formula }) => {
+      const id = departmentIds.get(department);
+      if (!id) throw new Error(`Department merit formula: unknown department ${department}`);
+      return { ...formula, department: id };
+    });
     await w.single(
       'api::admissions-page.admissions-page',
-      { ...ADMISSIONS.en, feeLinks: await withLocalCopies(ADMISSIONS.en.feeLinks, media), heroImage: admissionsHero, contactOffices },
+      { ...ADMISSIONS.en, feeLinks: await withLocalCopies(ADMISSIONS.en.feeLinks, media), heroImage: admissionsHero, contactOffices, departmentMeritFormulas },
       { ...ADMISSIONS.ur, feeLinks: await withLocalCopies(ADMISSIONS.ur.feeLinks, media), contactOffices },
     );
   } finally {

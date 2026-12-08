@@ -1,0 +1,46 @@
+{
+  "collectionName": "components_admissions_department_merit_formulas",
+  "info": {
+    "displayName": "Department merit formula",
+    "icon": "calculator",
+    "description": "Weightages (in %) for one department's undergraduate programs, used by the website's merit calculator instead of the general formula. Enter them only when the department or the Admissions Directorate has confirmed them, then tick Confirmed."
+  },
+  "options": {},
+  "attributes": {
+    "department": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::department.department"
+    },
+    "sscWeight": {
+      "type": "decimal",
+      "min": 0,
+      "max": 100
+    },
+    "hsscWeight": {
+      "type": "decimal",
+      "min": 0,
+      "max": 100
+    },
+    "testWeight": {
+      "type": "decimal",
+      "min": 0,
+      "max": 100
+    },
+    "confirmed": {
+      "type": "boolean",
+      "default": false,
+      "required": true
+    },
+    "confirmedBy": {
+      "type": "enumeration",
+      "enum": ["department", "admissions_directorate"],
+      "default": "department",
+      "required": true
+    },
+    "sourceUrl": {
+      "type": "string",
+      "regex": "^https://\\S+$"
+    }
+  }
+}

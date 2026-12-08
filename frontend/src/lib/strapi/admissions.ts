@@ -69,6 +69,18 @@ export interface MeritFormula {
   source: ActionLink | null;
 }
 
+/**
+ * A formula confirmed for one department's undergraduate programs: the calculator uses it instead of the
+ * general one for that department's programs. Weightages are shared by both languages.
+ */
+export interface DepartmentMeritFormula extends MeritFormula {
+  departmentSlug: string;
+  /** In the page's language when translated. */
+  departmentName: string;
+  /** Who confirmed it: the department itself or the Admissions Directorate. */
+  confirmedBy: "department" | "admissions_directorate";
+}
+
 /** One item of the applicants' documents checklist, with where it is stated. */
 export interface DocumentItem {
   label: string;
@@ -125,6 +137,8 @@ export interface AdmissionsPage {
   eligibilityRules: Localized<EligibilityRule[]>;
   steps: Localized<ApplicationStep[]>;
   meritFormula: MeritFormula;
+  /** Confirmed formulas of single departments (only those ticked Confirmed and linked to a department). */
+  departmentFormulas: DepartmentMeritFormula[];
   documents: Localized<DocumentItem[]>;
   /** The CMS admission portal (Admissions Page → applyUrl). */
   applyUrl: string | null;
@@ -191,6 +205,17 @@ interface StrapiAdmissionsPage extends Doc {
     sourceLabel: string | null;
     sourceUrl: string | null;
   } | null;
+  departmentMeritFormulas:
+    | {
+        sscWeight: number | string | null;
+        hsscWeight: number | string | null;
+        testWeight: number | string | null;
+        confirmed: boolean | null;
+        confirmedBy: "department" | "admissions_directorate" | null;
+        sourceUrl: string | null;
+        department: { documentId: string; slug: string; name: string } | null;
+      }[]
+    | null;
   documentsChecklist: { label: string; detail: string | null; sourceUrl: string | null }[] | null;
   meritLists: StrapiLink[] | null;
   eligibility: Block[] | null;
@@ -234,6 +259,33 @@ function meritFormulaOf(raw: StrapiAdmissionsPage["meritFormula"]): MeritFormula
     confirmed: Boolean(raw?.confirmed && source),
     source,
   };
+}
+
+/**
+ * Confirmed department formulas. Weightages come from the English entry (shared); the department's name from
+ * the page's language when translated. A formula needs at least one weightage to be used.
+ */
+function departmentFormulasOf(base: StrapiAdmissionsPage, translated: StrapiAdmissionsPage | null | undefined): DepartmentMeritFormula[] {
+  const names = new Map((translated?.departmentMeritFormulas ?? []).map((f) => [f.department?.documentId, f.department?.name]));
+  return (base.departmentMeritFormulas ?? []).flatMap((f) => {
+    if (!f.confirmed || !f.department?.slug) return [];
+    const ssc = weight(f.sscWeight);
+    const hssc = weight(f.hsscWeight);
+    const test = weight(f.testWeight);
+    if (!((ssc ?? 0) + (hssc ?? 0) + (test ?? 0))) return [];
+    return [
+      {
+        departmentSlug: f.department.slug,
+        departmentName: names.get(f.department.documentId) || f.department.name,
+        ssc,
+        hssc,
+        test,
+        confirmed: true,
+        confirmedBy: f.confirmedBy === "admissions_directorate" ? "admissions_directorate" : "department",
+        source: f.sourceUrl && /^https:\/\/\S+$/.test(f.sourceUrl) ? toAction(f.sourceUrl, f.sourceUrl) : null,
+      },
+    ];
+  });
 }
 
 /** "#section" stays an in-page anchor; everything else is normalised (https) like other links. */
@@ -296,6 +348,8 @@ const PAGE_QUERY = {
   ...linkPopulate("eligibilityRules"),
   ...linkPopulate("howToApply"),
   ...linkPopulate("meritFormula"),
+  "populate[departmentMeritFormulas][populate][department][fields][0]": "slug",
+  "populate[departmentMeritFormulas][populate][department][fields][1]": "name",
   ...linkPopulate("documentsChecklist"),
   ...linkPopulate("meritLists"),
   // Fee links can carry our copy of the document (Link.file).
@@ -405,6 +459,7 @@ async function loadAdmissions(locale: Locale): Promise<Loaded<AdmissionsPage | n
         locale,
       ),
       meritFormula: meritFormulaOf(base.meritFormula),
+      departmentFormulas: departmentFormulasOf(base, translated),
       documents: pickList(
         pair,
         (d) =>

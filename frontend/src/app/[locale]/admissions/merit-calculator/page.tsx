@@ -5,9 +5,10 @@ import { resolveLocale } from "@/i18n/locale";
 import { routing } from "@/i18n/routing";
 import { pageMetadata } from "@/lib/seo";
 import { getExplorerOptions, langAttr, programHref, programsHref } from "@/lib/strapi/academics";
+import { LEVEL_GROUPS } from "@/lib/strapi/academics-model";
 import { admissionsLoaded, getAdmissionsPage } from "@/lib/strapi/admissions";
 import { FacultyArt, accentStyle } from "@/components/academics/faculty-art";
-import { MeritCalculator, type CalculatorRule } from "@/components/admissions/merit-calculator";
+import { MeritCalculator, type CalculatorProgram, type CalculatorRule } from "@/components/admissions/merit-calculator";
 import { PageHero } from "@/components/layout/page-hero";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -37,10 +38,12 @@ const nameKey = (name: string) =>
  */
 export default async function MeritCalculatorPage() {
   const locale = await resolveLocale();
-  const [page, english, t, tAdmissions, tCommon] = await Promise.all([
+  const [page, english, local, t, tAdmissions, tCommon] = await Promise.all([
     getAdmissionsPage(locale),
     // Advertised program names are English: match them against the English program names.
     getExplorerOptions(routing.defaultLocale),
+    // Program names for the program picker, in the page's language.
+    getExplorerOptions(locale),
     getTranslations({ locale, namespace: "meritCalculator" }),
     getTranslations({ locale, namespace: "admissions" }),
     getTranslations({ locale, namespace: "common" }),
@@ -54,6 +57,13 @@ export default async function MeritCalculatorPage() {
     }),
   }));
   const formula = page?.meritFormula ?? { ssc: null, hssc: null, test: null, confirmed: false, source: null };
+  const departmentFormulas = page?.departmentFormulas ?? [];
+  // Undergraduate programs, so an applicant can pick theirs: a department's confirmed formula then applies.
+  const undergraduate: readonly string[] = LEVEL_GROUPS.undergraduate;
+  const programs: CalculatorProgram[] = local.index.programs
+    .filter((p) => undergraduate.includes(p.level))
+    .map((p) => ({ slug: p.slug, name: p.name.value, lang: langAttr(p.name, locale), departmentSlug: p.departmentSlug }))
+    .sort((a, b) => a.name.localeCompare(b.name, locale));
   const source = page?.eligibilitySource;
 
   return (
@@ -81,6 +91,8 @@ export default async function MeritCalculatorPage() {
         <Container size="wide" className="pt-section-sm pb-6 sm:pb-8">
           <MeritCalculator
             formula={formula}
+            departmentFormulas={departmentFormulas}
+            programs={programs}
             rules={rules}
             rulesLang={langAttr(page?.eligibilityRules, locale)}
             rulesSource={source ? { label: source.label, href: source.href } : null}

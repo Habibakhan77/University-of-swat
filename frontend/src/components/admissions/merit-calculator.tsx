@@ -17,7 +17,16 @@ import {
   type MarksError,
   type RuleCheck,
 } from "@/lib/merit";
-import type { MeritFormula } from "@/lib/strapi/admissions";
+import type { DepartmentMeritFormula, MeritFormula } from "@/lib/strapi/admissions";
+
+/** An undergraduate program the applicant can pick, so their department's confirmed formula applies. */
+export interface CalculatorProgram {
+  slug: string;
+  name: string;
+  /** Language of the name when it differs from the page. */
+  lang?: string;
+  departmentSlug: string;
+}
 
 export interface CalculatorRule {
   programs: { name: string; href: string | null }[];
@@ -26,6 +35,9 @@ export interface CalculatorRule {
 
 interface MeritCalculatorProps {
   formula: MeritFormula;
+  /** Confirmed formulas of single departments, used for their programs instead of `formula`. */
+  departmentFormulas: DepartmentMeritFormula[];
+  programs: CalculatorProgram[];
   rules: CalculatorRule[];
   /** Language of the rules when it differs from the page (English rules on the Urdu page). */
   rulesLang?: string;
@@ -46,6 +58,9 @@ interface Result {
   test: number | null;
 }
 
+/** Merit from HSSC (FSc) marks alone: the HSSC weight is the only one above zero. */
+const hsscOnly = (f: MeritFormula) => (f.hssc ?? 0) > 0 && !((f.ssc ?? 0) > 0) && !((f.test ?? 0) > 0);
+
 const control =
   "h-12 w-full rounded-xl border border-field-line bg-field px-4 text-body text-fg tabular shadow-xs transition-colors outline-none placeholder:text-fg-subtle hover:border-fg-subtle focus-visible:border-primary-text focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-danger aria-invalid:focus-visible:ring-danger/40";
 
@@ -55,10 +70,16 @@ const control =
  * until they are confirmed with a source, the page says "Formula to be confirmed by the Admissions
  * Directorate". Eligibility is checked against the advertised minimum HSSC marks of each program group.
  */
-export function MeritCalculator({ formula, rules, rulesLang, rulesSource, advancedHref }: MeritCalculatorProps) {
+export function MeritCalculator({ formula: general, departmentFormulas, programs, rules, rulesLang, rulesSource, advancedHref }: MeritCalculatorProps) {
   const t = useTranslations("meritCalculator");
   const locale = useLocale();
+  const programId = useId();
   const [level, setLevel] = useState<Level>("undergraduate");
+  const [programSlug, setProgramSlug] = useState("");
+  const program = programs.find((p) => p.slug === programSlug);
+  // The program's department has a confirmed formula of its own: use it, else the general one.
+  const department = program ? departmentFormulas.find((f) => f.departmentSlug === program.departmentSlug) : undefined;
+  const formula: MeritFormula = department ?? general;
   const [values, setValues] = useState<Values>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<Part, MarksError>>>({});
   const [result, setResult] = useState<Result | null>(null);
@@ -146,6 +167,34 @@ export function MeritCalculator({ formula, rules, rulesLang, rulesSource, advanc
           </div>
         ) : (
           <>
+            {programs.length ? (
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor={programId} className="text-body-sm font-semibold text-fg">
+                  {t("program")}
+                  <span className="ms-1.5 font-normal text-fg-subtle">({t("optional")})</span>
+                </label>
+                <div className="relative">
+                  <select
+                    id={programId}
+                    value={programSlug}
+                    onChange={(e) => {
+                      setProgramSlug(e.target.value);
+                      setResult(null);
+                    }}
+                    className={cn(control, "appearance-none pe-10")}
+                  >
+                    <option value="">{t("programAny")}</option>
+                    {programs.map((p) => (
+                      <option key={p.slug} value={p.slug} lang={p.lang}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown aria-hidden className="pointer-events-none absolute end-4 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" />
+                </div>
+                {departmentFormulas.length ? <p className="text-caption text-fg-subtle">{t("programHint")}</p> : null}
+              </div>
+            ) : null}
             {(["ssc", "hssc", "test"] as const).map((part) => (
               <MarksFieldset
                 key={part}
@@ -172,13 +221,13 @@ export function MeritCalculator({ formula, rules, rulesLang, rulesSource, advanc
       </form>
 
       <div className="flex flex-col gap-6">
-        <FormulaCard formula={formula} weighted={weighted} pct={pct} />
+        <FormulaCard formula={formula} department={department} weighted={weighted} pct={pct} />
 
         {/* Results: announced and focused after "Calculate". */}
         <div ref={resultRef} tabIndex={-1} aria-live="polite" className="flex flex-col gap-6 outline-none empty:hidden">
           {result && level === "undergraduate" ? (
             <>
-              <ResultCard result={result} formula={formula} weighted={weighted} pct={pct} />
+              <ResultCard result={result} formula={formula} department={department} weighted={weighted} pct={pct} locale={locale} />
               <Eligibility hssc={result.hssc} rules={rules} rulesLang={rulesLang} rulesSource={rulesSource} pct={pct} />
             </>
           ) : null}
@@ -251,13 +300,28 @@ function MarksFieldset({
   );
 }
 
-function FormulaCard({ formula, weighted, pct }: { formula: MeritFormula; weighted: boolean; pct: (n: number) => string }) {
+function FormulaCard({
+  formula,
+  department,
+  weighted,
+  pct,
+}: {
+  formula: MeritFormula;
+  department?: DepartmentMeritFormula;
+  weighted: boolean;
+  pct: (n: number) => string;
+}) {
   const t = useTranslations("meritCalculator");
   const parts = (["ssc", "hssc", "test"] as const).filter((p) => (formula[p] ?? 0) > 0);
+  const confirmedBy = department
+    ? department.confirmedBy === "admissions_directorate"
+      ? t("confirmedByDirectorate")
+      : t("confirmedByDepartment", { department: department.departmentName })
+    : null;
   return (
     <section aria-labelledby="merit-formula" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6">
       <h2 id="merit-formula" className="text-heading-sm text-fg">
-        {t("formulaTitle")}
+        {department ? t("formulaFor", { department: department.departmentName }) : t("formulaTitle")}
       </h2>
       {weighted ? (
         <p className="rounded-xl bg-canvas-subtle px-4 py-3 text-body text-fg tabular">
@@ -270,7 +334,19 @@ function FormulaCard({ formula, weighted, pct }: { formula: MeritFormula; weight
           ))}
         </p>
       ) : null}
-      {formula.confirmed && formula.source ? (
+      {department && hsscOnly(department) ? <p className="text-body-sm text-fg">{t("hsscOnlyRanking")}</p> : null}
+      {department ? (
+        <p className="flex items-start gap-2 text-body-sm font-semibold text-success-soft-fg">
+          <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0" />
+          {department.source ? (
+            <SmartLink href={department.source.href} external={department.source.external} className="hover:underline">
+              {confirmedBy}
+            </SmartLink>
+          ) : (
+            <span>{confirmedBy}</span>
+          )}
+        </p>
+      ) : formula.confirmed && formula.source ? (
         <SmartLink href={formula.source.href} external={formula.source.external} className="inline-flex w-fit items-center gap-1.5 text-body-sm font-semibold text-primary-text hover:underline">
           {t("source")}: {formula.source.label}
         </SmartLink>
@@ -287,9 +363,25 @@ function FormulaCard({ formula, weighted, pct }: { formula: MeritFormula; weight
   );
 }
 
-function ResultCard({ result, formula, weighted, pct }: { result: Result; formula: MeritFormula; weighted: boolean; pct: (n: number) => string }) {
+function ResultCard({
+  result,
+  formula,
+  department,
+  weighted,
+  pct,
+  locale,
+}: {
+  result: Result;
+  formula: MeritFormula;
+  department?: DepartmentMeritFormula;
+  weighted: boolean;
+  pct: (n: number) => string;
+  locale: string;
+}) {
   const t = useTranslations("meritCalculator");
   const agg = weighted ? aggregate(formula, result) : null;
+  // A department's confirmed formula: "Your merit score", always with two decimals (e.g. 87.45%).
+  const score = (n: number) => new Intl.NumberFormat(locale === "ur" ? "ur-PK" : "en-PK", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
   const rows: { part: Part; value: number | null }[] = [
     { part: "ssc", value: result.ssc },
     { part: "hssc", value: result.hssc },
@@ -300,7 +392,13 @@ function ResultCard({ result, formula, weighted, pct }: { result: Result; formul
       <h2 id="merit-result" className="text-heading-sm">
         {t("resultTitle")}
       </h2>
-      {agg?.value !== null && agg?.value !== undefined ? (
+      {department && agg?.value !== null && agg?.value !== undefined ? (
+        <p className="flex flex-col">
+          <span className="text-body-sm text-white/80">{t("meritScore")}</span>
+          <span className="text-display-lg font-bold tabular">{score(agg.value)}%</span>
+          {hsscOnly(department) ? <span className="text-body-sm text-white/90">{t("basedOnFsc")}</span> : null}
+        </p>
+      ) : agg?.value !== null && agg?.value !== undefined ? (
         <p className="flex flex-col">
           <span className="text-body-sm text-white/80">{formula.confirmed ? t("aggregate") : t("aggregateUnconfirmed")}</span>
           <span className="text-display-lg font-bold tabular">{pct(agg.value)}%</span>
