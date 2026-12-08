@@ -45,11 +45,13 @@ export function contactOf(pair: Pair<{ contact: StrapiContact | null }>, locale:
 }
 
 export function seoOf(pair: Pair<{ seo: StrapiSeo | null }>): SeoInfo {
-  const seo = pair.tr?.seo ?? pair.en.seo;
+  // An Urdu entry uses only its own SEO text: an English meta title on an Urdu page would put English in the
+  // browser tab and search results. Without one, the page falls back to its own (translated) name and summary.
+  const seo = pair.tr ? pair.tr.seo : pair.en.seo;
   const english = pair.en.seo;
   return {
-    title: seo?.metaTitle || english?.metaTitle || null,
-    description: seo?.metaDescription || english?.metaDescription || null,
+    title: seo?.metaTitle || null,
+    description: seo?.metaDescription || null,
     image: toRealImage(english?.ogImage),
     noIndex: Boolean(english?.noIndex),
   };

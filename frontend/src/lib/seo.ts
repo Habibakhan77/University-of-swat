@@ -64,10 +64,13 @@ export function pageMetadata({
   const social = image ?? defaultSocialImage(locale, title);
   const images = [{ url: social.src, width: social.width, height: social.height, alt: social.alt || title }];
   const siteName = SITE_NAME[locale];
-  const ogTitle = absoluteTitle || title === siteName ? title : `${title} · ${siteName}`;
+  // An editor's SEO title often ends in the university's name already ("Department of Urdu — University of
+  // Swat"): don't add it a second time.
+  const named = absoluteTitle || title.includes(siteName);
+  const ogTitle = named ? title : `${title} · ${siteName}`;
   return {
     metadataBase: new URL(SITE_URL),
-    title: absoluteTitle ? { absolute: title } : title,
+    title: named ? { absolute: title } : title,
     description: desc,
     alternates: { canonical: url, languages: languageAlternates(path) },
     openGraph: {
