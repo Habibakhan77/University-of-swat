@@ -2223,3 +2223,28 @@ consistency). Content, data and colours unchanged.
 - Checked: English and Urdu, light and dark, 1440px and 375px; axe (WCAG 2 A/AA) clean on DCST, its gallery page
   and Physics (a department without its own logo or content), lightbox open, arrow keys and Esc, no console
   errors, no horizontal scrolling. DCST page height went from about 10,100px to 7,400px on desktop.
+
+## Pre-competition QA fixes (8 Dec 2026)
+
+From a crawl of 450 English and Urdu pages and a content check against uswat.edu.pk.
+
+- **Robustness**: a Strapi response body cut off mid-transfer is reported as an outage (`StrapiError`, status 0)
+  instead of a bare `SyntaxError` (`frontend/src/lib/strapi/client.ts`). One transient 500 on
+  `/faculty-directory` was seen under memory pressure; it did not repeat and its cause could not be confirmed.
+- **Media links**: Strapi uploads stay relative (`/uploads/...`), served by the site itself (Nginx in production,
+  the existing rewrite in development), so PDFs and images no longer point at `http://localhost:1337` or any
+  build-time host. Structured data gets full URLs through `absoluteUrl()` in `lib/seo.ts`.
+- **Department pages**: a section and its tab appear only when the department has published something for it;
+  no more columns of "No ... yet" boxes. Zero counts are left out of heroes, At a glance and cards. Empty
+  publications and gallery subpages return 404 (only when Strapi answered).
+- **Sample profiles**: departments whose only members are placeholders (Urdu and the four Allied Health
+  departments, which publish no faculty list on uswat.edu.pk) show one line instead of sample cards; counts include
+  real profiles only.
+- **Photos**: initials (titles skipped, English and Urdu) replace the silhouette on faculty cards, profiles,
+  colleague avatars and office heads. All 16 members without a photo have none on their official page.
+- **SEO**: Urdu pages no longer fall back to English meta titles and descriptions; English titles that already
+  end in "University of Swat" don't repeat it. Department gallery pages are in `sitemap.xml`.
+- **Content checked, nothing changed**: Pashto, Urdu, Pakistan Studies, Tourism, Archaeology and Psychological
+  Studies faculty lists match their official pages; the Allied Health faculty page has no department-level text
+  or lists (its three named staff are already listed under Biotechnology), so those overviews stay hidden; none of
+  the 14 untagged posts belongs to one department.
