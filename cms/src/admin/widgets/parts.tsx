@@ -79,3 +79,37 @@ export function ActionLink({ to, children, primary = false }: { to: string; chil
     </LinkButton>
   );
 }
+
+/**
+ * Green / amber / red pill. Fixed colours (the theme's "warning" is grey, not amber), the same fills as
+ * the Excel export, readable in light and dark mode: text 7:1 or better on its own background.
+ */
+const HEALTH_COLOURS = {
+  red: { background: '#fbe4e4', color: '#912018', dot: '#b42318' },
+  amber: { background: '#fdf1d8', color: '#6b4200', dot: '#b97700' },
+  green: { background: '#d9e8dc', color: '#245533', dot: '#2d6a3e' },
+} as const;
+
+export function HealthBadge({ health }: { health: keyof typeof HEALTH_COLOURS }) {
+  const c = HEALTH_COLOURS[health];
+  return (
+    <span
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
+        padding: '2px 10px',
+        borderRadius: 999,
+        background: c.background,
+        color: c.color,
+        fontSize: '1.2rem',
+        fontWeight: 700,
+        lineHeight: 1.6,
+        whiteSpace: 'nowrap',
+      }}
+    >
+      <span aria-hidden style={{ width: 8, height: 8, borderRadius: '50%', background: c.dot }} />
+      {health === 'red' ? 'Red' : health === 'amber' ? 'Amber' : 'Green'}
+    </span>
+  );
+}

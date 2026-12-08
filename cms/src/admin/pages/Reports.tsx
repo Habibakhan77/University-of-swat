@@ -4,6 +4,7 @@ import { styled } from 'styled-components';
 import { Layouts, Page, useFetchClient, useNotification } from '@strapi/strapi/admin';
 import { Box, Button, EmptyStateLayout, Flex, Typography } from '@strapi/design-system';
 import { ArrowClockwise, Download } from '@strapi/icons';
+import { downloadFile } from './download';
 
 /** Shape of GET /uswat/reports/departments (cms/src/bootstrap/reports.ts). */
 interface Column {
@@ -34,12 +35,6 @@ const editUrl = (documentId: string) =>
 const ATTENTION = new Set(['withoutPhoto', 'placeholders', 'pendingDrafts']);
 
 const num = (n: number) => n.toLocaleString('en');
-
-/** Filename from `Content-Disposition: attachment; filename="…"`. */
-function filenameFrom(headers: Headers | undefined, fallback: string) {
-  const match = headers?.get('Content-Disposition')?.match(/filename="([^"]+)"/);
-  return match?.[1] ?? fallback;
-}
 
 function errorStatus(err: unknown) {
   return typeof err === 'object' && err !== null && 'status' in err ? Number((err as { status: unknown }).status) : 0;
@@ -267,15 +262,7 @@ function ReportsPage() {
     setDownloading(format);
     try {
       // The server builds the file from the same scoped data, so it is exactly the table on screen.
-      const res = await get<Blob>(`/uswat/reports/departments/${format}`, { responseType: 'blob' });
-      const url = URL.createObjectURL(res.data);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filenameFrom(res.headers as Headers | undefined, format === 'csv' ? report.csvFilename : report.xlsxFilename);
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      await downloadFile(get, `/uswat/reports/departments/${format}`, format === 'csv' ? report.csvFilename : report.xlsxFilename);
     } catch {
       toggleNotification({ type: 'danger', message: `Could not download the ${format === 'csv' ? 'CSV' : 'Excel'} file. Please try again.` });
     } finally {

@@ -1,5 +1,5 @@
 import type { StrapiApp } from '@strapi/strapi/admin';
-import { Bell, ChartPie, File, Lightning, User } from '@strapi/icons';
+import { Bell, ChartPie, File, Heart, Lightning, User, WarningCircle } from '@strapi/icons';
 import { addLogoGold } from './brand/logo-gold';
 import crest from './extensions/uswat-logo.png';
 import { darkenFieldOutlines } from './fields/field-outlines';
@@ -245,6 +245,15 @@ export default {
       permissions: [{ action: 'plugin::content-manager.explorer.update', subject: 'api::department.department' }],
     });
     app.addMenuLink({
+      to: 'uswat-content-health',
+      icon: Heart,
+      intlLabel: { id: 'uswat.menu.contentHealth', defaultMessage: 'Content health' },
+      Component: () => import('./pages/ContentHealth'),
+      // Super Admins, the Media Cell and Department Editors (everyone who can add a post); not Faculty Members
+      // or the Admissions Editor. GET /uswat/content-health checks the role again and scopes the rows.
+      permissions: [{ action: 'plugin::content-manager.explorer.create', subject: 'api::post.post' }],
+    });
+    app.addMenuLink({
       to: 'uswat-alerts',
       icon: Bell,
       intlLabel: { id: 'uswat.menu.alerts', defaultMessage: 'Alerts' },
@@ -267,6 +276,15 @@ export default {
         icon: ChartPie,
         title: { id: 'uswat.widget.dashboard', defaultMessage: 'University of Swat dashboard' },
         component: async () => (await import('./widgets/Dashboard')).Dashboard,
+      },
+      {
+        id: 'uswat-needs-attention',
+        icon: WarningCircle,
+        title: { id: 'uswat.widget.needsAttention', defaultMessage: 'Needs attention' },
+        component: async () => (await import('./widgets/NeedsAttention')).NeedsAttention,
+        // Super Admins and the Media Cell: the only roles that manage homepage hero slides. Department
+        // Editors see their own health row in their dashboard instead.
+        permissions: [{ action: 'plugin::content-manager.explorer.create', subject: 'api::hero-slide.hero-slide' }],
       },
       {
         id: 'uswat-account-assignments',

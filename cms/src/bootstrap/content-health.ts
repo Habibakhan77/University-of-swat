@@ -32,6 +32,8 @@ export interface HealthRow {
   documentId: string;
   name: string;
   slug: string;
+  /** Public page path on the website (English), e.g. /academics/<faculty>/<department>. */
+  publicPath: string | null;
   faculty: number;
   withoutPhoto: number;
   withoutInterests: number;
@@ -70,7 +72,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
  * The traffic light and its reasons. Red: something a visitor notices at once (no real teachers, no news
  * for a year). Amber: gaps worth fixing. Green: nothing to fix.
  */
-export function assess(row: Omit<HealthRow, 'health' | 'reasons' | 'editUrl'>, now: Date): { health: Health; reasons: string[] } {
+export function assess(row: Omit<HealthRow, 'health' | 'reasons' | 'editUrl' | 'publicPath'>, now: Date): { health: Health; reasons: string[] } {
   const red: string[] = [];
   const amber: string[] = [];
   if (!row.faculty) red.push('no faculty members listed');
@@ -91,9 +93,10 @@ const RANK: Record<Health, number> = { red: 0, amber: 1, green: 2 };
 
 export async function buildHealthReport(strapi: Core.Strapi, scope: { all: true } | { departmentIds: string[] }, now = new Date()): Promise<HealthReport> {
   const departments = (await strapi.db.query(DEPARTMENT).findMany({
-    where: { locale: 'en', publishedAt: { $null: true }, ...('all' in scope ? { isActive: { $ne: false } } : { documentId: { $in: scope.departmentIds } }) },
+    where: { locale: 'en', publishedAt: { $null: true }, ...('all' in scope ? { $or: [{ isActive: true }, { isActive: { $null: true } }] } : { documentId: { $in: scope.departmentIds } }) },
     select: ['documentId', 'name', 'slug', 'updatedAt'],
-  })) as Array<{ documentId: string; name: string; slug: string; updatedAt: string }>;
+    populate: { faculty: { select: ['slug'] } },
+  })) as Array<{ documentId: string; name: string; slug: string; updatedAt: string; faculty: { slug: string | null } | null }>;
   const ids = departments.map((d) => d.documentId);
   const inDepts = { department: { documentId: { $in: ids } } };
   const byDept = <T extends { department?: { documentId: string } | null }>(rows: T[]) => {
@@ -156,7 +159,8 @@ export async function buildHealthReport(strapi: Core.Strapi, scope: { all: true 
       publications: (publicationGroups.get(d.documentId) ?? []).length,
       lastUpdated: lastUpdated.get(d.documentId) ? new Date(lastUpdated.get(d.documentId) as string).toISOString() : null,
     };
-    return { ...base, ...assess(base, now), editUrl: editUrl(d.documentId) };
+    const publicPath = d.faculty?.slug && d.slug ? `/academics/${d.faculty.slug}/${d.slug}` : null;
+    return { ...base, ...assess(base, now), publicPath, editUrl: editUrl(d.documentId) };
   });
   // Worst first: red, then amber, then green; more reasons first; then by name.
   rows.sort((a, b) => RANK[a.health] - RANK[b.health] || b.reasons.length - a.reasons.length || a.name.localeCompare(b.name));
