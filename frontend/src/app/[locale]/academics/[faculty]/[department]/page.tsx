@@ -121,9 +121,13 @@ export default async function DepartmentPage({ params }: Props) {
     .map((group) => ({ group, items: programs.filter((p) => levelGroupOf(p.level) === group) }))
     .filter((g) => g.items.length);
   const hasPlaceholders = members.some((m) => m.isPlaceholder);
+  // Counted and shown as people: real profiles. A department with only sample (placeholder) profiles shows a
+  // one-line note instead of sample cards; mixed lists keep their badged samples so editors still see them.
+  const realMembers = members.filter((m) => !m.isPlaceholder);
+  const onlyPlaceholders = realMembers.length === 0;
   const latestAchievement = sections.achievements[0];
   // The head of department first (featured, full width), then everyone in the department's own order.
-  const people = [...members].sort((a, b) => Number(b.isHead) - Number(a.isHead));
+  const people = onlyPlaceholders ? [] : [...members].sort((a, b) => Number(b.isHead) - Number(a.isHead));
   const publications = [...sections.publications].sort(byNewest);
   const recentPublications = publications.slice(0, 6);
   const publicationsHref = `${department.href}/publications`;
@@ -148,7 +152,7 @@ export default async function DepartmentPage({ params }: Props) {
     overview: Boolean(overview) || Boolean(detail.vision || detail.mission || detail.headMessage),
     programs: programRows.length > 0,
     achievements: sections.achievements.length > 0,
-    members: people.length > 0,
+    members: members.length > 0,
     news: news.length > 0,
     events: events.length > 0,
     labs: sections.labs.length > 0,
@@ -186,7 +190,7 @@ export default async function DepartmentPage({ params }: Props) {
     ...(detail.campus ? [{ icon: MapPin, label: t("campus"), value: detail.campus.name.value, lang: langAttr(detail.campus.name, locale) }] : []),
     ...(detail.establishedYear ? [{ icon: CalendarDays, label: t("established"), value: <span className="tabular">{detail.establishedYear}</span> }] : []),
     ...(programs.length ? [{ icon: GraduationCap, label: t("programs"), value: t("programsCount", { count: programs.length }) }] : []),
-    ...(members.length ? [{ icon: Users, label: t("members"), value: t("membersCount", { count: members.length }) }] : []),
+    ...(realMembers.length ? [{ icon: Users, label: t("members"), value: t("membersCount", { count: realMembers.length }) }] : []),
     ...(publications.length ? [{ icon: BookOpen, label: td("publications"), value: td("publicationsCount", { count: publications.length }) }] : []),
     ...(sections.labs.length ? [{ icon: FlaskConical, label: td("labs"), value: <span className="tabular">{sections.labs.length}</span> }] : []),
   ];
@@ -232,7 +236,7 @@ export default async function DepartmentPage({ params }: Props) {
         meta={
           <>
             {programs.length ? <HeroChip icon={GraduationCap}>{t("programsCount", { count: programs.length })}</HeroChip> : null}
-            {members.length ? <HeroChip icon={Users}>{t("membersCount", { count: members.length })}</HeroChip> : null}
+            {realMembers.length ? <HeroChip icon={Users}>{t("membersCount", { count: realMembers.length })}</HeroChip> : null}
             {detail.establishedYear ? (
               <HeroChip icon={CalendarDays}>
                 {t("established")} <span className="tabular">{detail.establishedYear}</span>
@@ -352,28 +356,34 @@ export default async function DepartmentPage({ params }: Props) {
               eyebrow={td("eyebrows.members")}
               title={t("members")}
               action={
-                <Link
-                  href={{ pathname: directoryHref, query: { department: department.slug } }}
-                  className="inline-flex items-center gap-1.5 text-body-sm font-semibold text-fac hover:underline"
-                >
-                  {t("directoryLink")}
-                  <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
-                </Link>
+                onlyPlaceholders ? null : (
+                  <Link
+                    href={{ pathname: directoryHref, query: { department: department.slug } }}
+                    className="inline-flex items-center gap-1.5 text-body-sm font-semibold text-fac hover:underline"
+                  >
+                    {t("directoryLink")}
+                    <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+                  </Link>
+                )
               }
             />
-            {hasPlaceholders ? (
+            {onlyPlaceholders ? (
+              <p className="text-body text-fg-muted">{t("noMembers")}</p>
+            ) : hasPlaceholders ? (
               <p className="rounded-lg border border-accent-text/20 bg-warning-soft px-4 py-3 text-body-sm text-warning-soft-fg">
                 {t("placeholderNotice")}
               </p>
             ) : null}
-            {/* The head of department as one wide card, then everyone else three to a row. */}
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {people.map((m) => (
-                <li key={m.id} className={m.isHead ? "sm:col-span-2 lg:col-span-3" : undefined}>
-                  <PersonCard member={m} featured={m.isHead} brief />
-                </li>
-              ))}
-            </ul>
+            {people.length ? (
+              // The head of department as one wide card, then everyone else three to a row.
+              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {people.map((m) => (
+                  <li key={m.id} className={m.isHead ? "sm:col-span-2 lg:col-span-3" : undefined}>
+                    <PersonCard member={m} featured={m.isHead} brief />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </section>
         ) : null}
 

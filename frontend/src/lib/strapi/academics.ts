@@ -227,6 +227,8 @@ async function loadIndex(locale: Locale): Promise<Loaded<AcademicIndex>> {
           "populate[faculty][fields][0]": "slug",
           "populate[programs][count]": true,
           "populate[facultyMembers][count]": true,
+          // Real people only: placeholder (sample) profiles are not counted on cards and faculty totals.
+          "populate[facultyMembers][filters][isPlaceholder][$eq]": false,
         },
         locale,
       ),
