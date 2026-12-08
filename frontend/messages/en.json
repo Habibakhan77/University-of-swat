@@ -265,6 +265,13 @@
       "eyebrow": "In pictures",
       "title": "Our campus in photos",
       "all": "Open the gallery"
+    },
+    "welcome": {
+      "title": "Welcome to the University of Swat",
+      "readMessage": "Read message",
+      "continue": "Continue",
+      "close": "Close",
+      "source": "Source"
     }
   },
   "academics": {

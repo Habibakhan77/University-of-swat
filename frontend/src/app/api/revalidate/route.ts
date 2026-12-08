@@ -22,6 +22,7 @@ const TAGS_BY_UID: Record<string, string[]> = {
   "api::stat.stat": ["stats"],
   "api::post.post": ["posts"],
   "api::vc-message.vc-message": ["vc-message"],
+  "api::welcome-popup.welcome-popup": ["welcome-popup"],
   // Department names also label news, tenders and jobs (explicit, so it never depends on nested-cache tags).
   "api::faculty.faculty": ["faculties", "academics", "stats"],
   "api::department.department": ["faculties", "academics", "stats", "posts", "tenders", "jobs"],

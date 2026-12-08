@@ -25,6 +25,8 @@ import { ProgramQuickFinder, type QuickFinderFaculty, type QuickFinderProgram } 
 import { QuickActions } from "@/components/home/quick-actions";
 import { StatsBand } from "@/components/home/stats-band";
 import { VcMessage } from "@/components/home/vc-message";
+import { WelcomePopup } from "@/components/home/welcome-popup";
+import { getWelcomePopup } from "@/lib/strapi/welcome-popup";
 import { ContentStatusNote } from "@/components/layout/content-status-note";
 
 /*
@@ -92,7 +94,7 @@ function structuredData(chrome: SiteChrome | null, locale: Locale) {
 
 export default async function HomePage() {
   const locale = await resolveLocale();
-  const [data, chrome, admissions, downloads, academics, albums, t, tCommon, tPaths, tAcademics] = await Promise.all([
+  const [data, chrome, admissions, downloads, academics, albums, t, tCommon, tPaths, tAcademics, welcome] = await Promise.all([
     getHomepageData(locale),
     getSiteChrome(locale),
     getAdmissionsPage(locale),
@@ -103,6 +105,7 @@ export default async function HomePage() {
     getTranslations({ locale, namespace: "common" }),
     getTranslations({ locale, namespace: "home.pathways" }),
     getTranslations({ locale, namespace: "academics" }),
+    getWelcomePopup(locale),
   ]);
   const { home, slides, stats, news, events, announcements, vc, faculties, campuses } = data;
   // "Find your program": every program and faculty from Strapi, names in the page language where written.
@@ -300,6 +303,13 @@ export default async function HomePage() {
           }}
         />
       </div>
+      {welcome ? (
+        <WelcomePopup
+          popup={welcome}
+          messageHref="/about/vice-chancellor"
+          labels={{ title: t("welcome.title"), readMessage: t("welcome.readMessage"), continue: t("welcome.continue"), close: t("welcome.close"), source: t("welcome.source") }}
+        />
+      ) : null}
     </>
   );
 }
