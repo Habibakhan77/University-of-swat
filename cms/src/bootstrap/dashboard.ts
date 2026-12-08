@@ -145,10 +145,12 @@ async function departmentCard(strapi: Core.Strapi, documentId: string) {
   for (const uid of DEPARTMENT_SCOPED_TYPES) drafts += await pendingDrafts(strapi, uid, where);
   const awaitingApproval = await publicationsAwaitingApproval(strapi, documentId);
   const contact = d.contact as { email?: string | null; phone?: string | null } | null;
+  // Vision and mission are optional: many departments publish none on uswat.edu.pk, and the website never
+  // invents one. An empty one shows as "optional" (grey), not missing; content health ignores both.
   const checklist = [
     { key: 'overview', label: 'Overview', done: hasBlocks(d.overview) },
-    { key: 'vision', label: 'Vision', done: Boolean(d.vision) },
-    { key: 'mission', label: 'Mission', done: hasBlocks(d.mission) },
+    { key: 'vision', label: 'Vision', done: Boolean(d.vision), optional: true },
+    { key: 'mission', label: 'Mission', done: hasBlocks(d.mission), optional: true },
     { key: 'headMessage', label: "Head's message (verbatim, with source)", done: hasBlocks(d.headMessage) && Boolean(d.aboutSourceUrl) },
     { key: 'photo', label: 'Department photo', done: isRealMedia(d.image) },
     { key: 'contact', label: 'Contact email or phone', done: Boolean(contact?.email || contact?.phone) },

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { createGlobalStyle } from 'styled-components';
 import { Box, Flex, LinkButton, Typography } from '@strapi/design-system';
-import { CheckCircle, WarningCircle } from '@strapi/icons';
+import { CheckCircle, MinusCircle, WarningCircle } from '@strapi/icons';
 import type { CheckItem } from './api';
 
 /**
@@ -40,26 +40,43 @@ export function StatGrid({ children, columns = 3 }: { children: ReactNode; colum
   );
 }
 
-/** Done / missing list, missing items first. */
+/** Missing first, then optional items not added, then done. */
+const checkRank = (item: CheckItem) => (item.done ? 2 : item.optional ? 1 : 0);
+
+/**
+ * Done / missing list. An optional item that is empty (e.g. a vision the department never published) is grey
+ * with a dash and "optional", never a warning.
+ */
 export function Checklist({ items }: { items: CheckItem[] }) {
-  const sorted = [...items].sort((a, b) => Number(a.done) - Number(b.done));
+  const sorted = [...items].sort((a, b) => checkRank(a) - checkRank(b));
   return (
     <Flex tag="ul" direction="column" alignItems="stretch" gap={1}>
-      {sorted.map((item) => (
-        <Flex tag="li" key={item.key} gap={2}>
-          {item.done ? (
-            <CheckCircle fill="success600" aria-hidden width="1.4rem" height="1.4rem" />
-          ) : (
-            <WarningCircle fill="warning600" aria-hidden width="1.4rem" height="1.4rem" />
-          )}
-          <Typography variant="omega" textColor={item.done ? 'neutral600' : 'neutral800'}>
-            {item.label}
-            <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
-              {item.done ? ' (done)' : ' (missing)'}
-            </span>
-          </Typography>
-        </Flex>
-      ))}
+      {sorted.map((item) => {
+        const optionalEmpty = !item.done && Boolean(item.optional);
+        return (
+          <Flex tag="li" key={item.key} gap={2}>
+            {item.done ? (
+              <CheckCircle fill="success600" aria-hidden width="1.4rem" height="1.4rem" />
+            ) : optionalEmpty ? (
+              <MinusCircle fill="neutral500" aria-hidden width="1.4rem" height="1.4rem" />
+            ) : (
+              <WarningCircle fill="warning600" aria-hidden width="1.4rem" height="1.4rem" />
+            )}
+            <Typography variant="omega" textColor={item.done || optionalEmpty ? 'neutral600' : 'neutral800'}>
+              {item.label}
+              {optionalEmpty ? (
+                <Typography variant="pi" textColor="neutral600">
+                  {' '}
+                  · optional, only if the department publishes one
+                </Typography>
+              ) : null}
+              <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
+                {item.done ? ' (done)' : optionalEmpty ? ' (not added)' : ' (missing)'}
+              </span>
+            </Typography>
+          </Flex>
+        );
+      })}
     </Flex>
   );
 }

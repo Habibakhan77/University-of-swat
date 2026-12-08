@@ -70,7 +70,8 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 
 /**
  * The traffic light and its reasons. Red: something a visitor notices at once (no real teachers, no news
- * for a year). Amber: gaps worth fixing. Green: nothing to fix.
+ * for a year). Amber: gaps worth fixing. Green: nothing to fix. Vision, mission (and objectives) are
+ * deliberately not scored: they appear only when the department publishes them officially.
  */
 export function assess(row: Omit<HealthRow, 'health' | 'reasons' | 'editUrl' | 'publicPath'>, now: Date): { health: Health; reasons: string[] } {
   const red: string[] = [];

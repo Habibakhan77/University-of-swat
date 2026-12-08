@@ -7,6 +7,8 @@ export interface CheckItem {
   key: string;
   label: string;
   done: boolean;
+  /** Only if the department has one officially: empty is fine, shown grey as "optional", never "missing". */
+  optional?: boolean;
 }
 
 export interface SuperAdminData {
