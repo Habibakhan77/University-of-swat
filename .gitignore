@@ -82,6 +82,7 @@ desktop.ini
 # ...except the submission documents and the README screenshots
 !/docs/*.md
 !/docs/screenshots/
+!/docs/migration/
 
 # ---------- Nginx TLS (Cloudflare Origin Certificate) ----------
 nginx/certs/*
