@@ -1891,6 +1891,10 @@ consistency). Content, data and colours unchanged.
 - **Alerts on the homepage:** a "Get alerts" pill at the start of the notices bar (in place of the "Notices" label) and a short strip under the latest news
 - **Strapi sign-in page:** split screen with the real main gate photo and the staff form (`cms/src/admin/login/`, no patch to
   Strapi); form only under 900px; light and dark
+- **Strapi sign-in page, polished:** live totals (`GET /uswat/login-stats`), floating card, icons, slow photo zoom and
+  fade-up that respect reduced motion
+  (merged 8 Dec 2026; its light colours updated to the admin theme's brand greys: page #DFE3E2, card and fields
+  #EEF0EF, borders #C9CDCC, field outlines #727A78; the thin logo-gold line under the name is kept)
 
 ### HOD feedback
 

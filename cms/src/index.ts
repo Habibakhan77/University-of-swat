@@ -7,6 +7,7 @@ import { applyEditorLayouts } from './bootstrap/editor-layouts';
 import { registerDraftGuard } from './bootstrap/draft-guard';
 import { renameFacultyAccents } from './bootstrap/faculty-accents';
 import { registerFacultyLoginRoutes } from './bootstrap/faculty-logins';
+import { registerLoginStatsRoute } from './bootstrap/login-stats';
 import { registerReportRoutes } from './bootstrap/reports';
 import { ensurePublicPermissions } from './bootstrap/public-permissions';
 import { ensureAdminRoles, registerConditions } from './bootstrap/roles';
@@ -28,6 +29,7 @@ export default {
     registerDashboardRoutes(strapi);
     registerFacultyLoginRoutes(strapi);
     registerReportRoutes(strapi);
+    registerLoginStatsRoute(strapi);
   },
 
   /**
