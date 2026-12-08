@@ -1439,5 +1439,41 @@
     "noRules": "The eligibility table for the current intake has not been published here yet.",
     "closingMerit": "Last year's closing merit is not shown: the University has not published it.",
     "disclaimer": "Estimate only. Final merit is decided by the University."
+  },
+  "admissionGuide": {
+    "title": "Admission guide",
+    "eyebrow": "How to apply",
+    "intro": "Five steps from checking your eligibility to applying on the CMS Portal. Applications are made on the CMS Portal only; this website collects nothing.",
+    "steps": {
+      "eligibility": "Check eligibility",
+      "merit": "Calculate your merit",
+      "documents": "Get your documents ready",
+      "dates": "Note the important dates",
+      "apply": "Apply on the CMS Portal"
+    },
+    "progressLabel": "Admission guide progress",
+    "stepOf": "Step {n} of {total}",
+    "done": "done",
+    "back": "Back",
+    "next": "Next: {step}",
+    "eligibilityIntro": "Find your program and check the minimum marks and subjects the official advertisement asks for.",
+    "missingEligibility": "The eligibility table for the current intake is not on this website yet. Check the official advertisement:",
+    "browsePrograms": "Browse programs",
+    "meritIntro": "Enter your SSC and HSSC marks to see your percentages and which programs your marks qualify for. Merit lists are published on the CMS Portal.",
+    "openCalculator": "Open the merit calculator",
+    "documentsIntro": "Tick each item as you get it ready. Your ticks are saved in this browser only.",
+    "missingDocuments": "The documents list for the current intake is not on this website yet. Check the official advertisement:",
+    "ready": "{done} of {total} ready",
+    "clearTicks": "Clear ticks",
+    "source": "Source",
+    "savedLocally": "Saved only on this device, in this browser. Nothing is sent to the University.",
+    "missingDates": "The dates for the next intake have not been announced yet. Check the official advertisement:",
+    "portalTitle": "Apply online on the CMS Portal",
+    "portalText": "Register, fill in the form, upload your documents and pay the processing fee there.",
+    "applyOnPortal": "Apply on the CMS Portal",
+    "onThePortal": "On the CMS Portal, step by step",
+    "noData": "No application data is collected on this website: everything is submitted on the CMS Portal.",
+    "overview": "Five steps, from eligibility to applying on the CMS Portal.",
+    "openGuide": "Open the admission guide"
   }
 }

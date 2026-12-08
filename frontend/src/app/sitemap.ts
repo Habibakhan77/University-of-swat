@@ -25,6 +25,8 @@ const STATIC_PATHS: { path: string; priority: number; changeFrequency: MetadataR
   { path: "/faculty-directory", priority: 0.7, changeFrequency: "weekly" },
   { path: "/research", priority: 0.6, changeFrequency: "monthly" },
   { path: "/research/experts", priority: 0.5, changeFrequency: "weekly" },
+  { path: "/admissions/how-to-apply", priority: 0.8, changeFrequency: "weekly" },
+  { path: "/admissions/merit-calculator", priority: 0.7, changeFrequency: "monthly" },
   { path: "/tenders", priority: 0.6, changeFrequency: "weekly" },
   { path: "/jobs", priority: 0.6, changeFrequency: "weekly" },
   { path: "/downloads", priority: 0.6, changeFrequency: "weekly" },

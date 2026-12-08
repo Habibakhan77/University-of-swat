@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ArrowRight, Building2, ExternalLink, GraduationCap, ListChecks } from "lucide-react";
+import { ArrowRight, Building2, Calculator, ExternalLink, GraduationCap, ListChecks } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@/i18n/locale";
 import type { Locale } from "@/i18n/routing";
@@ -15,7 +16,6 @@ import { AdmissionDates } from "@/components/admissions/dates-timeline";
 import { ProgramFinder, ProgramFinderFromUrl } from "@/components/admissions/program-finder";
 import {
   ActionAnchor,
-  ApplySteps,
   EligibilityGroups,
   FaqAccordion,
   HubNav,
@@ -31,13 +31,46 @@ import {
 } from "@/components/admissions/sections";
 import { PageHero } from "@/components/layout/page-hero";
 import { SmartLink } from "@/components/layout/smart-link";
-import { buttonVariants } from "@/components/ui/button";
+import { ButtonLink, buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { RichText } from "@/components/ui/rich-text";
 import { ClientMessages } from "@/i18n/client-messages";
 import { ContentStatusNote } from "@/components/layout/content-status-note";
 
 const PATH = "/admissions";
+const GUIDE_STEPS = ["eligibility", "merit", "documents", "dates", "apply"] as const;
+
+/** The admission guide's five steps as numbered links into it, with the guide and calculator buttons. */
+function GuideOverview({ intro, steps, open, calculator }: { intro: string; steps: string[]; open: string; calculator: string }) {
+  return (
+    <div className="flex flex-col gap-5">
+      <p className="max-w-prose text-body text-fg-muted">{intro}</p>
+      <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        {steps.map((title, i) => (
+          <li key={title}>
+            <Link
+              href={`/admissions/how-to-apply#step-${i + 1}`}
+              className="flex h-full items-center gap-3 rounded-2xl border border-line bg-surface p-4 text-body-sm font-semibold text-fg shadow-xs transition-colors hover:border-primary-text/40 hover:text-primary-text xl:flex-col xl:items-start"
+            >
+              <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-fg tabular">
+                {i + 1}
+              </span>
+              {title}
+            </Link>
+          </li>
+        ))}
+      </ol>
+      <div className="flex flex-wrap gap-3">
+        <ButtonLink href="/admissions/how-to-apply" size="lg" leadingIcon={<ListChecks aria-hidden />}>
+          {open}
+        </ButtonLink>
+        <ButtonLink href="/admissions/merit-calculator" size="lg" variant="outline" leadingIcon={<Calculator aria-hidden />}>
+          {calculator}
+        </ButtonLink>
+      </div>
+    </div>
+  );
+}
 const intlLocale: Record<Locale, string> = { en: "en-PK", ur: "ur-PK" };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -60,11 +93,13 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function AdmissionsHubPage() {
   const locale = await resolveLocale();
-  const [page, { index, faculties, departments }, t, tCommon] = await Promise.all([
+  const [page, { index, faculties, departments }, t, tCommon, tGuide, tCalc] = await Promise.all([
     getAdmissionsPage(locale),
     getExplorerOptions(locale),
     getTranslations({ locale, namespace: "admissions" }),
     getTranslations({ locale, namespace: "common" }),
+    getTranslations({ locale, namespace: "admissionGuide" }),
+    getTranslations({ locale, namespace: "meritCalculator" }),
   ]);
 
   const hasEligibility = Boolean(page?.eligibilityRules.value.length || page?.eligibility);
@@ -73,7 +108,7 @@ export default async function AdmissionsHubPage() {
     ...(hasEligibility ? [{ id: "eligibility", label: t("sections.eligibility") }] : []),
     { id: "fees", label: t("sections.fees") },
     ...(page?.schedules.value.length ? [{ id: "dates", label: t("sections.dates") }] : []),
-    ...(page?.steps.value.length ? [{ id: "how-to-apply", label: t("sections.howToApply") }] : []),
+    { id: "how-to-apply", label: t("sections.howToApply") },
     ...(page?.meritLists.value.length ? [{ id: "merit-lists", label: t("sections.meritLists") }] : []),
     ...(page?.scholarships ? [{ id: "scholarships", label: t("sections.scholarships") }] : []),
     ...(page?.faqs.length ? [{ id: "faqs", label: t("sections.faqs") }] : []),
@@ -232,14 +267,14 @@ export default async function AdmissionsHubPage() {
               </HubSection>
             ) : null}
 
-            {page?.steps.value.length ? (
-              <HubSection id="how-to-apply" eyebrow={e("howToApply")} title={t("sections.howToApply")}>
-                <div className="flex flex-col gap-5">
-                  {page.stepsSource ? <SourceTag link={page.stepsSource} locale={locale} /> : null}
-                  <ApplySteps steps={page.steps.value} lang={langAttr(page.steps, locale)} />
-                </div>
-              </HubSection>
-            ) : null}
+            <HubSection id="how-to-apply" eyebrow={e("howToApply")} title={t("sections.howToApply")}>
+              <GuideOverview
+                intro={tGuide("overview")}
+                steps={GUIDE_STEPS.map((s) => tGuide(`steps.${s}`))}
+                open={tGuide("openGuide")}
+                calculator={tCalc("title")}
+              />
+            </HubSection>
 
             {page?.meritLists.value.length ? (
               <HubSection id="merit-lists" eyebrow={e("meritLists")} title={t("sections.meritLists")}>
