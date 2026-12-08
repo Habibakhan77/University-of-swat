@@ -69,6 +69,9 @@ export interface FacultyData {
     name: string;
     department: string | null;
     isPlaceholder: boolean;
+    researchInterests: string[];
+    /** Public profile on the website (English), or null while the profile is unpublished. */
+    publicPath: string | null;
     completeness: number;
     checklist: CheckItem[];
     editUrl: string;
@@ -81,6 +84,8 @@ export interface FacultyData {
     createUrl: string;
     listUrl: string;
   };
+  /** Latest published notices of the teacher's department. */
+  notices?: Array<{ title: string; date: string | null; publicPath: string | null }>;
 }
 
 export type DashboardData = SuperAdminData | DepartmentEditorData | FacultyData | { role: 'other' };

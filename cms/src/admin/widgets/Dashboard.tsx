@@ -1,7 +1,7 @@
 import { Widget } from '@strapi/strapi/admin';
 import { useDashboard, type DepartmentEditorData, type FacultyData, type SuperAdminData } from './api';
 import { MyDepartment } from './MyDepartment';
-import { MyProfile } from './MyProfile';
+import { MyPortal } from './MyPortal';
 import { SuperAdminOverview } from './SuperAdminOverview';
 import { fullWidthWidget } from './parts';
 
@@ -27,7 +27,12 @@ export function Dashboard() {
         </>
       );
     case 'faculty':
-      return <MyProfile data={data as FacultyData} />;
+      return (
+        <>
+          <FullWidth />
+          <MyPortal data={data as FacultyData} />
+        </>
+      );
     default:
       return <Widget.NoData>No dashboard for your role. Use the Content Manager on the left.</Widget.NoData>;
   }

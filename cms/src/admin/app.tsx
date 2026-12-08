@@ -3,8 +3,10 @@ import { Bell, ChartPie, File, Heart, Lightning, User, WarningCircle } from '@st
 import { addLogoGold } from './brand/logo-gold';
 import crest from './extensions/uswat-logo.png';
 import { darkenFieldOutlines } from './fields/field-outlines';
+import { FieldFocus } from './fields/field-focus';
 import { PostCategoryPrefill } from './fields/post-category-prefill';
 import { brandLoginPage } from './login/login';
+import { roleMenu } from './role-menu';
 
 /** Shown in the browser tab; Strapi's own pages set "<page> | Strapi", rewritten in bootstrap(). */
 const ADMIN_TITLE = 'University of Swat — Admin';
@@ -245,6 +247,14 @@ export default {
       permissions: [{ action: 'plugin::content-manager.explorer.update', subject: 'api::department.department' }],
     });
     app.addMenuLink({
+      to: 'uswat-my-portal',
+      icon: User,
+      intlLabel: { id: 'uswat.menu.myPortal', defaultMessage: 'My portal' },
+      Component: () => import('./pages/MyPortal'),
+      // Everyone who can add a publication; role-menu.ts shows it to Faculty Members only.
+      permissions: [{ action: 'plugin::content-manager.explorer.create', subject: 'api::publication.publication' }],
+    });
+    app.addMenuLink({
       to: 'uswat-content-health',
       icon: Heart,
       intlLabel: { id: 'uswat.menu.contentHealth', defaultMessage: 'Content health' },
@@ -309,9 +319,11 @@ export default {
   bootstrap(app: StrapiApp) {
     // "Add event" / "Add notice" on the dashboard open a new post with that category chosen.
     const contentManager = app.getPlugin('content-manager') as unknown as {
-      apis: { addEditViewSidePanel: (panels: Array<typeof PostCategoryPrefill>) => void };
+      apis: { addEditViewSidePanel: (panels: Array<typeof PostCategoryPrefill | typeof FieldFocus>) => void };
     };
-    contentManager.apis.addEditViewSidePanel([PostCategoryPrefill]);
+    // "Add my research interests" on the faculty portal opens the profile at that field.
+    contentManager.apis.addEditViewSidePanel([PostCategoryPrefill, FieldFocus]);
+    roleMenu();
     brandDocumentTitle();
     brandFavicon();
     brandLoginPage();

@@ -11,7 +11,7 @@ import { fullWidthWidget } from './parts';
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
-interface Action {
+export interface Action {
   key: string;
   label: string;
   icon: Icon;
@@ -83,9 +83,18 @@ export function QuickActions() {
   actions.push({ key: 'site', label: 'View website', icon: ExternalLink, to: websiteUrl(), external: true });
 
   return (
-    <Fit>
+    <>
       <FullWidthWidget />
-      <Grid style={{ '--count': actions.length } as CSSProperties}>
+      <ActionTiles actions={actions} label="Quick actions" />
+    </>
+  );
+}
+
+/** Big icon buttons, all in one row when there is room, wrapping evenly when not. */
+export function ActionTiles({ actions, label }: { actions: Action[]; label: string }) {
+  return (
+    <Fit>
+      <Grid aria-label={label} style={{ '--count': actions.length } as CSSProperties}>
         {actions.map((a) => (
           <li key={a.key}>
             <Tile action={a} />

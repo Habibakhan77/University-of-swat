@@ -238,9 +238,23 @@ async function facultyPayload(strapi: Core.Strapi, email: string) {
   if (!documentId) return { role: 'faculty' as const, profile: null };
   const m = (await strapi.db.query(MEMBER).findOne({
     where: { documentId, locale: 'en', publishedAt: { $null: true } },
-    populate: { photo: true, department: { select: ['name'] } },
+    populate: { photo: true, department: { select: ['documentId', 'name'] }, researchInterests: true },
   })) as (Row & Record<string, unknown>) | null;
   if (!m) return { role: 'faculty' as const, profile: null };
+  const department = m.department as { documentId?: string; name?: string } | null;
+  const interests = ((m.researchInterests as Array<{ label?: string | null }> | null) ?? [])
+    .map((t) => t.label?.trim())
+    .filter((t): t is string => Boolean(t));
+
+  // The latest published notices (announcements) of the teacher's department, newest first.
+  const notices = department?.documentId
+    ? ((await strapi.db.query('api::post.post').findMany({
+        where: { department: { documentId: department.documentId }, category: 'announcement', publishedAt: { $notNull: true }, locale: 'en' },
+        select: ['title', 'slug', 'date'],
+        orderBy: [{ date: 'desc' }, { id: 'desc' }],
+        limit: 5,
+      })) as Array<{ title: string; slug: string | null; date: string | null }>)
+    : [];
 
   const where = { facultyMember: { documentId } };
   const publications = (await strapi.db.query(PUBLICATION).findMany({
@@ -266,8 +280,11 @@ async function facultyPayload(strapi: Core.Strapi, email: string) {
     profile: {
       documentId,
       name: String(m.name),
-      department: (m.department as { name?: string } | null)?.name ?? null,
+      department: department?.name ?? null,
       isPlaceholder: m.isPlaceholder !== false,
+      researchInterests: interests,
+      /** Public profile on the website (English); only published profiles have one. */
+      publicPath: m.slug && (await countPublished(strapi, MEMBER, { documentId })) ? `/faculty/${String(m.slug)}` : null,
       completeness: Math.round((done / checklist.length) * 100),
       checklist,
       editUrl: editUrl(MEMBER, documentId),
@@ -280,6 +297,7 @@ async function facultyPayload(strapi: Core.Strapi, email: string) {
       createUrl: `/content-manager/collection-types/${PUBLICATION}/create`,
       listUrl: listUrl(PUBLICATION),
     },
+    notices: notices.map((n) => ({ title: n.title, date: n.date, publicPath: n.slug ? `/news/${n.slug}` : null })),
   };
 }
 
