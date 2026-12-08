@@ -99,8 +99,8 @@ export default async function FacultyPage({ params }: PageProps<"/[locale]/acade
           faculty.departments.length ? (
             <>
               <HeroChip icon={Building2}>{t("departmentsCount", { count: faculty.departments.length })}</HeroChip>
-              <HeroChip icon={GraduationCap}>{t("programsCount", { count: programs.length })}</HeroChip>
-              <HeroChip icon={Users}>{t("membersCount", { count: members })}</HeroChip>
+              {programs.length ? <HeroChip icon={GraduationCap}>{t("programsCount", { count: programs.length })}</HeroChip> : null}
+              {members ? <HeroChip icon={Users}>{t("membersCount", { count: members })}</HeroChip> : null}
             </>
           ) : null
         }

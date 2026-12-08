@@ -315,6 +315,25 @@ async function loadSections(slug: string, locale: Locale): Promise<Loaded<Depart
 
 export const getDepartmentSections = (slug: string, locale: Locale) =>
   safely(`department sections ${slug} (${locale})`, EMPTY, () => loadSections(slug, locale));
+/** Whether Strapi answered: an empty list is then really empty, not an outage. */
+export const departmentSectionsLoaded = (slug: string, locale: Locale) => loads(() => loadSections(slug, locale));
+
+/** Slugs of the departments with at least one gallery photo (the sitemap lists only their gallery pages). */
+export async function loadDepartmentsWithGallery(): Promise<Loaded<string[]>> {
+  "use cache";
+  cacheTag("academics");
+  cacheLife("max");
+
+  return guarded("departments with gallery photos", async () => {
+    const items = await fetchAll<{ image: StrapiMedia | null; department: { slug: string } | null }>("/gallery-items", {
+      "filters[department][slug][$notNull]": true,
+      "fields[0]": "documentId",
+      ...populateImage("image"),
+      "populate[department][fields][0]": "slug",
+    });
+    return [...new Set(items.flatMap((i) => (i.department && toRealImage(i.image) ? [i.department.slug] : [])))];
+  });
+}
 
 /* ---------- Faculty member profile ---------- */
 

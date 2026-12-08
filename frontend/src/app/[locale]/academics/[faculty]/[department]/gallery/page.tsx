@@ -10,7 +10,7 @@ import { departmentThemeClass } from "@/lib/department-themes";
 import { iconFor } from "@/lib/icons";
 import { pageMetadata } from "@/lib/seo";
 import { OFFLINE_SLUG, academicsHref, departmentLoaded, displayName, getAcademicIndex, getDepartmentDetail, langAttr } from "@/lib/strapi/academics";
-import { getDepartmentSections } from "@/lib/strapi/department";
+import { departmentSectionsLoaded, getDepartmentSections } from "@/lib/strapi/department";
 import { GalleryGrid } from "@/components/academics/department-sections";
 import { DepartmentStrip, HeroLogo } from "@/components/academics/department-logo";
 import { accentStyle, FacultyArt } from "@/components/academics/faculty-art";
@@ -41,6 +41,9 @@ async function load(params: Props["params"]) {
   if (department.facultySlug !== facultySlug) redirect({ href, locale });
   const faculty = index.faculties.find((f) => f.slug === department.facultySlug);
   if (!faculty) notFound();
+  // No page for a department without photos (its page has no Gallery section either); while Strapi is
+  // down the page stays, with the "temporarily unavailable" note.
+  if (!sections.gallery.length && (await departmentSectionsLoaded(slug, locale))) notFound();
   return { locale, department, detail, faculty, href, photos: sections.gallery };
 }
 

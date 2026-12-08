@@ -33,14 +33,19 @@ export function DepartmentCard({ department, headingLevel = "h3" }: { department
       </CardBody>
       <CardFooter className="flex-wrap justify-between gap-y-1">
         <span className="inline-flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span className="inline-flex items-center gap-1.5">
-            <GraduationCap aria-hidden className="size-4 text-fac" />
-            {t("programsCount", { count: department.programCount })}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Users aria-hidden className="size-4 text-fac" />
-            {t("membersCount", { count: department.memberCount })}
-          </span>
+          {/* Counts only once there is something to count: no "No programs yet" on a card. */}
+          {department.programCount ? (
+            <span className="inline-flex items-center gap-1.5">
+              <GraduationCap aria-hidden className="size-4 text-fac" />
+              {t("programsCount", { count: department.programCount })}
+            </span>
+          ) : null}
+          {department.memberCount ? (
+            <span className="inline-flex items-center gap-1.5">
+              <Users aria-hidden className="size-4 text-fac" />
+              {t("membersCount", { count: department.memberCount })}
+            </span>
+          ) : null}
         </span>
         <ArrowRight
           aria-hidden

@@ -21,7 +21,7 @@ import {
   getDepartmentMembers,
   langAttr,
 } from "@/lib/strapi/academics";
-import { getDepartmentSections } from "@/lib/strapi/department";
+import { departmentSectionsLoaded, getDepartmentSections } from "@/lib/strapi/department";
 import { DepartmentPublications, DepartmentPublicationsFromUrl, type PublicationAuthor } from "@/components/academics/department-publications";
 import { DepartmentStrip, HeroLogo } from "@/components/academics/department-logo";
 import { accentStyle, FacultyArt } from "@/components/academics/faculty-art";
@@ -57,6 +57,9 @@ async function load(params: Props["params"]) {
   if (department.facultySlug !== facultySlug) redirect({ href, locale });
   const faculty = index.faculties.find((f) => f.slug === department.facultySlug);
   if (!faculty) notFound();
+  // No page for a department without publications (its page has no Publications section either);
+  // while Strapi is down the page stays, with the "temporarily unavailable" note.
+  if (!sections.publications.length && (await departmentSectionsLoaded(slug, locale))) notFound();
   return { locale, department, detail, members, faculty, href, publications: [...sections.publications].sort(byNewest) };
 }
 

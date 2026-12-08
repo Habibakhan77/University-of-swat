@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ArrowRight, BookOpen, Building2, CalendarDays, CalendarRange, Cog, FlaskConical, GraduationCap, Layers, MapPin, Newspaper, Trophy, Users } from "lucide-react";
+import { ArrowRight, BookOpen, Building2, CalendarDays, Cog, FlaskConical, GraduationCap, Layers, MapPin, Trophy, Users } from "lucide-react";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@/i18n/locale";
@@ -33,7 +33,6 @@ import {
   AboutStatements,
   AchievementList,
   AlumniList,
-  EmptyState,
   GalleryGrid,
   LabGrid,
 } from "@/components/academics/department-sections";
@@ -132,10 +131,32 @@ export default async function DepartmentPage({ params }: Props) {
   const logo = detail.logo;
   const marker = logo ? <Cog aria-hidden className="size-3.5 text-(--dept-silver)" /> : undefined;
 
+  // Postgraduate and doctoral programmes share one row (two columns) from 768px.
+  const advanced = groups.filter((g) => g.group === "postgraduate" || g.group === "doctoral");
+  /** Header-to-content spacing inside a section. */
+  const sectionClass = "flex flex-col gap-5";
+  const programRows = [
+    ...groups.filter((g) => g.group === "undergraduate").map((g) => [g]),
+    ...(advanced.length ? [advanced] : []),
+    ...groups.filter((g) => g.group === "short").map((g) => [g]),
+  ];
   // The hero already shows the summary: never open the overview with the same sentence.
   const overview = detail.overview ? withoutLead(detail.overview.value, department.summary?.value) : null;
-  // Every section is always there (with an empty state when the department has published nothing),
-  // so visitors and editors see the same structure on every department page.
+  // A section (and its tab) appears only once the department has published something for it, so no page is
+  // a column of "nothing yet" boxes. Editors add entries in Strapi and the section appears on publish.
+  const has = {
+    overview: Boolean(overview) || Boolean(detail.vision || detail.mission || detail.headMessage),
+    programs: programRows.length > 0,
+    achievements: sections.achievements.length > 0,
+    members: people.length > 0,
+    news: news.length > 0,
+    events: events.length > 0,
+    labs: sections.labs.length > 0,
+    publications: publications.length > 0,
+    gallery: sections.gallery.length > 0,
+    alumni: sections.alumni.length > 0,
+    contact: Boolean(detail.contact),
+  };
   // The same order as the sections below.
   const nav = [
     { id: "overview", label: td("about") },
@@ -148,8 +169,8 @@ export default async function DepartmentPage({ params }: Props) {
     { id: "publications", label: td("publications") },
     { id: "gallery", label: td("gallery") },
     { id: "alumni", label: td("alumni") },
-    ...(detail.contact ? [{ id: "contact", label: t("contact") }] : []),
-  ];
+    { id: "contact", label: t("contact") },
+  ].filter((item) => has[item.id as keyof typeof has]);
 
   const facts: Fact[] = [
     {
@@ -164,8 +185,8 @@ export default async function DepartmentPage({ params }: Props) {
     },
     ...(detail.campus ? [{ icon: MapPin, label: t("campus"), value: detail.campus.name.value, lang: langAttr(detail.campus.name, locale) }] : []),
     ...(detail.establishedYear ? [{ icon: CalendarDays, label: t("established"), value: <span className="tabular">{detail.establishedYear}</span> }] : []),
-    { icon: GraduationCap, label: t("programs"), value: t("programsCount", { count: programs.length }) },
-    { icon: Users, label: t("members"), value: t("membersCount", { count: members.length }) },
+    ...(programs.length ? [{ icon: GraduationCap, label: t("programs"), value: t("programsCount", { count: programs.length }) }] : []),
+    ...(members.length ? [{ icon: Users, label: t("members"), value: t("membersCount", { count: members.length }) }] : []),
     ...(publications.length ? [{ icon: BookOpen, label: td("publications"), value: td("publicationsCount", { count: publications.length }) }] : []),
     ...(sections.labs.length ? [{ icon: FlaskConical, label: td("labs"), value: <span className="tabular">{sections.labs.length}</span> }] : []),
   ];
@@ -191,15 +212,6 @@ export default async function DepartmentPage({ params }: Props) {
     { label: departmentLabel.value, lang: langAttr(departmentLabel, locale) },
   ];
   const achievementTitle = latestAchievement ? { value: latestAchievement.title.value, lang: langAttr(latestAchievement.title, locale) } : null;
-  // Postgraduate and doctoral programmes share one row (two columns) from 768px.
-  const advanced = groups.filter((g) => g.group === "postgraduate" || g.group === "doctoral");
-  /** Header-to-content spacing inside a section. */
-  const sectionClass = "flex flex-col gap-5";
-  const programRows = [
-    ...groups.filter((g) => g.group === "undergraduate").map((g) => [g]),
-    ...(advanced.length ? [advanced] : []),
-    ...groups.filter((g) => g.group === "short").map((g) => [g]),
-  ];
 
   return (
     <div style={accentStyle(faculty.accent)} className={logo ? departmentThemeClass(department.slug) : undefined}>
@@ -219,8 +231,8 @@ export default async function DepartmentPage({ params }: Props) {
         introLang={langAttr(department.summary, locale)}
         meta={
           <>
-            <HeroChip icon={GraduationCap}>{t("programsCount", { count: programs.length })}</HeroChip>
-            <HeroChip icon={Users}>{t("membersCount", { count: members.length })}</HeroChip>
+            {programs.length ? <HeroChip icon={GraduationCap}>{t("programsCount", { count: programs.length })}</HeroChip> : null}
+            {members.length ? <HeroChip icon={Users}>{t("membersCount", { count: members.length })}</HeroChip> : null}
             {detail.establishedYear ? (
               <HeroChip icon={CalendarDays}>
                 {t("established")} <span className="tabular">{detail.establishedYear}</span>
@@ -248,23 +260,22 @@ export default async function DepartmentPage({ params }: Props) {
         {/* About and Programs with "At a glance" beside them; the sidebar stays in view only while they are. */}
         <div className="grid gap-10 lg:grid-cols-3 lg:gap-8">
           <div className="flex min-w-0 flex-col gap-10 lg:col-span-2 lg:gap-14">
-            <section aria-labelledby="overview" className={sectionClass}>
-              <HomeSectionHeader id="overview" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.overview")} title={td("about")} />
-              {detail.overview && overview ? (
-                <div>
-                  <EnglishOnlyNote content={detail.overview} />
-                  <RichText blocks={overview} lang={langAttr(detail.overview, locale)} className="text-body-lg" />
-                </div>
-              ) : null}
-              <AboutStatements detail={detail} departmentName={name} locale={locale} />
-              {!overview && !detail.vision && !detail.mission && !detail.headMessage ? (
-                <EmptyState locale={locale}>{td("empty.about")}</EmptyState>
-              ) : null}
-            </section>
+            {has.overview ? (
+              <section aria-labelledby="overview" className={sectionClass}>
+                <HomeSectionHeader id="overview" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.overview")} title={td("about")} />
+                {detail.overview && overview ? (
+                  <div>
+                    <EnglishOnlyNote content={detail.overview} />
+                    <RichText blocks={overview} lang={langAttr(detail.overview, locale)} className="text-body-lg" />
+                  </div>
+                ) : null}
+                <AboutStatements detail={detail} departmentName={name} locale={locale} />
+              </section>
+            ) : null}
 
-            <section aria-labelledby="programs" className={sectionClass}>
-              <HomeSectionHeader id="programs" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.programs")} title={t("programs")} />
-              {programRows.length ? (
+            {has.programs ? (
+              <section aria-labelledby="programs" className={sectionClass}>
+                <HomeSectionHeader id="programs" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.programs")} title={t("programs")} />
                 <div className="flex flex-col gap-6">
                   {programRows.map((row) =>
                     row.length === 1 ? (
@@ -297,10 +308,8 @@ export default async function DepartmentPage({ params }: Props) {
                     ),
                   )}
                 </div>
-              ) : (
-                <p className="text-body text-fg-muted">{t("noPrograms")}</p>
-              )}
-            </section>
+              </section>
+            ) : null}
           </div>
 
           <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--header-h)+var(--subnav-h)+1.5rem)] lg:self-start">
@@ -326,21 +335,23 @@ export default async function DepartmentPage({ params }: Props) {
           </aside>
         </div>
 
-        <section aria-labelledby="achievements" className={sectionClass}>
-          <HomeSectionHeader id="achievements" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.achievements")} title={td("achievements")} />
-          <AchievementList achievements={sections.achievements} locale={locale} />
-        </section>
+        {has.achievements ? (
+          <section aria-labelledby="achievements" className={sectionClass}>
+            <HomeSectionHeader id="achievements" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.achievements")} title={td("achievements")} />
+            <AchievementList achievements={sections.achievements} locale={locale} />
+          </section>
+        ) : null}
 
-        <section aria-labelledby="members" className={sectionClass}>
-          <HomeSectionHeader
-            id="members"
-            locale={locale}
-            size="md"
-            marker={marker}
-            eyebrow={td("eyebrows.members")}
-            title={t("members")}
-            action={
-              members.length ? (
+        {has.members ? (
+          <section aria-labelledby="members" className={sectionClass}>
+            <HomeSectionHeader
+              id="members"
+              locale={locale}
+              size="md"
+              marker={marker}
+              eyebrow={td("eyebrows.members")}
+              title={t("members")}
+              action={
                 <Link
                   href={{ pathname: directoryHref, query: { department: department.slug } }}
                   className="inline-flex items-center gap-1.5 text-body-sm font-semibold text-fac hover:underline"
@@ -348,16 +359,14 @@ export default async function DepartmentPage({ params }: Props) {
                   {t("directoryLink")}
                   <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
                 </Link>
-              ) : null
-            }
-          />
-          {hasPlaceholders ? (
-            <p className="rounded-lg border border-accent-text/20 bg-warning-soft px-4 py-3 text-body-sm text-warning-soft-fg">
-              {t("placeholderNotice")}
-            </p>
-          ) : null}
-          {people.length ? (
-            // The head of department as one wide card, then everyone else three to a row.
+              }
+            />
+            {hasPlaceholders ? (
+              <p className="rounded-lg border border-accent-text/20 bg-warning-soft px-4 py-3 text-body-sm text-warning-soft-fg">
+                {t("placeholderNotice")}
+              </p>
+            ) : null}
+            {/* The head of department as one wide card, then everyone else three to a row. */}
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {people.map((m) => (
                 <li key={m.id} className={m.isHead ? "sm:col-span-2 lg:col-span-3" : undefined}>
@@ -365,55 +374,46 @@ export default async function DepartmentPage({ params }: Props) {
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="text-body text-fg-muted">{t("noMembers")}</p>
-          )}
-        </section>
+          </section>
+        ) : null}
 
-        <section aria-labelledby="news" className={sectionClass}>
-          <HomeSectionHeader
-            id="news"
-            locale={locale}
-            size="md"
-            marker={marker}
-            eyebrow={td("eyebrows.news")}
-            title={td("news")}
-            action={
-              <Link href={newsHref} className="inline-flex items-center gap-1.5 text-body-sm font-semibold text-fac hover:underline">
-                {td("allNews")}
-                <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
-              </Link>
-            }
-          />
-          {news.length ? (
+        {has.news ? (
+          <section aria-labelledby="news" className={sectionClass}>
+            <HomeSectionHeader
+              id="news"
+              locale={locale}
+              size="md"
+              marker={marker}
+              eyebrow={td("eyebrows.news")}
+              title={td("news")}
+              action={
+                <Link href={newsHref} className="inline-flex items-center gap-1.5 text-body-sm font-semibold text-fac hover:underline">
+                  {td("allNews")}
+                  <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
+                </Link>
+              }
+            />
             <BalancedGrid items={news} getKey={(p) => p.id} render={(p, horizontal) => <PostCard post={p} headingLevel="h3" compact horizontal={horizontal} />} />
-          ) : (
-            <EmptyState icon={Newspaper} locale={locale}>
-              {td("empty.news")}
-            </EmptyState>
-          )}
-        </section>
+          </section>
+        ) : null}
 
-        <section aria-labelledby="events" className={sectionClass}>
-          <HomeSectionHeader id="events" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.events")} title={td("events")} />
-          {events.length ? (
+        {has.events ? (
+          <section aria-labelledby="events" className={sectionClass}>
+            <HomeSectionHeader id="events" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.events")} title={td("events")} />
             <BalancedGrid items={events} getKey={(p) => p.id} render={(p, horizontal) => <PostCard post={p} headingLevel="h3" compact horizontal={horizontal} />} />
-          ) : (
-            <EmptyState icon={CalendarRange} locale={locale}>
-              {td("empty.events")}
-            </EmptyState>
-          )}
-        </section>
+          </section>
+        ) : null}
 
-        <section aria-labelledby="labs" className={sectionClass}>
-          <HomeSectionHeader id="labs" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.labs")} title={td("labs")} />
-          <LabGrid labs={sections.labs} locale={locale} compact />
-        </section>
+        {has.labs ? (
+          <section aria-labelledby="labs" className={sectionClass}>
+            <HomeSectionHeader id="labs" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.labs")} title={td("labs")} />
+            <LabGrid labs={sections.labs} locale={locale} compact />
+          </section>
+        ) : null}
 
-        <section aria-labelledby="publications" className={sectionClass}>
-          <HomeSectionHeader id="publications" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.publications")} title={td("publications")} />
-          {recentPublications.length ? (
-            <>
+        {has.publications ? (
+          <section aria-labelledby="publications" className={sectionClass}>
+            <HomeSectionHeader id="publications" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.publications")} title={td("publications")} />
               <ul className="grid gap-4 md:grid-cols-2">
                 {recentPublications.map((p) => (
                   <li key={p.id}>
@@ -429,26 +429,25 @@ export default async function DepartmentPage({ params }: Props) {
               >
                 {td("viewAllPublications", { count: publications.length })}
               </ButtonLink>
-            </>
-          ) : (
-            <EmptyState icon={BookOpen} locale={locale}>
-              {td("empty.publications")}
-            </EmptyState>
-          )}
-        </section>
+          </section>
+        ) : null}
 
-        <section aria-labelledby="gallery" className={sectionClass}>
-          <HomeSectionHeader id="gallery" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.gallery")} title={td("gallery")} />
-          {/* The lightbox's labels. */}
-          <ClientMessages namespaces={["gallery"]}>
-            <GalleryGrid photos={sections.gallery} locale={locale} album={td("galleryPageTitle", { department: name })} limit={8} allHref={`${department.href}/gallery`} />
-          </ClientMessages>
-        </section>
+        {has.gallery ? (
+          <section aria-labelledby="gallery" className={sectionClass}>
+            <HomeSectionHeader id="gallery" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.gallery")} title={td("gallery")} />
+            {/* The lightbox's labels. */}
+            <ClientMessages namespaces={["gallery"]}>
+              <GalleryGrid photos={sections.gallery} locale={locale} album={td("galleryPageTitle", { department: name })} limit={8} allHref={`${department.href}/gallery`} />
+            </ClientMessages>
+          </section>
+        ) : null}
 
-        <section aria-labelledby="alumni" className={sectionClass}>
-          <HomeSectionHeader id="alumni" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.alumni")} title={td("alumni")} />
-          <AlumniList alumni={sections.alumni} locale={locale} />
-        </section>
+        {has.alumni ? (
+          <section aria-labelledby="alumni" className={sectionClass}>
+            <HomeSectionHeader id="alumni" locale={locale} size="md" marker={marker} eyebrow={td("eyebrows.alumni")} title={td("alumni")} />
+            <AlumniList alumni={sections.alumni} locale={locale} />
+          </section>
+        ) : null}
 
         {detail.contact ? (
           <section aria-labelledby="contact" className={sectionClass}>
@@ -468,9 +467,9 @@ export default async function DepartmentPage({ params }: Props) {
           facultyName={faculty.name.value}
           facultyLang={langAttr(faculty.name, locale)}
           links={[
-            { href: `${department.href}#programs`, label: t("programs") },
-            { href: `${department.href}#members`, label: t("members") },
-            { href: publicationsHref, label: td("publications") },
+            ...(has.programs ? [{ href: `${department.href}#programs`, label: t("programs") }] : []),
+            ...(has.members ? [{ href: `${department.href}#members`, label: t("members") }] : []),
+            ...(has.publications ? [{ href: publicationsHref, label: td("publications") }] : []),
             ...(detail.contact ? [{ href: `${department.href}#contact`, label: t("contact") }] : []),
           ]}
         />
