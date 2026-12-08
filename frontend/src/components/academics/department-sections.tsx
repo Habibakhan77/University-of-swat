@@ -72,10 +72,11 @@ export async function AboutStatements({ detail, departmentName, locale }: { deta
 
       {objectives ? (
         <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-          <h3 className="mb-2 text-overline text-fac uppercase">{t("objectivesTitle")}</h3>
+          <h3 className="mb-3 text-overline text-fac uppercase">{t("objectivesTitle")}</h3>
           {locale !== "en" ? <p className="mb-3 text-body-sm text-fg-muted">{t("objectivesUrduNote")}</p> : null}
-          {/* Word for word from the department's page, so always the English original, left to right. */}
-          <div lang="en" dir="ltr" className="max-w-prose">
+          {/* Word for word from the department's page, so always the English original, left to right; on Urdu
+              pages the block keeps to the left edge (mr-auto) like any English text. */}
+          <div lang="en" dir="ltr" className="mr-auto max-w-prose">
             <RichText blocks={objectives.blocks} minHeading={4} className="text-body text-fg" />
           </div>
           {objectives.sourceUrl ? (
@@ -91,7 +92,7 @@ export async function AboutStatements({ detail, departmentName, locale }: { deta
           <Quote aria-hidden className="absolute end-5 top-5 size-8 text-fac opacity-25" />
           <h3 className="mb-3 text-heading-sm text-fg">{t("headMessageTitle")}</h3>
           {locale !== "en" ? <p className="mb-3 text-body-sm text-fg-muted">{t("headMessageUrduNote")}</p> : null}
-          <blockquote cite={headMessage.sourceUrl ?? undefined} lang="en" dir="ltr" className="max-w-prose">
+          <blockquote cite={headMessage.sourceUrl ?? undefined} lang="en" dir="ltr" className="mr-auto max-w-prose">
             <RichText blocks={headMessage.blocks} className="text-body text-fg" />
           </blockquote>
           <figcaption className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-body-sm text-fg-muted">
