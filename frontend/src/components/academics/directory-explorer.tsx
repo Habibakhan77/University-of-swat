@@ -58,6 +58,7 @@ export function DirectoryExplorer({ members, faculties, departments, initial }: 
           m.name.value,
           m.specialization?.value,
           m.qualification?.value,
+          m.researchInterests?.value.join(" "),
           m.additionalRole?.value,
           m.designationTitle,
           t(`designations.${m.designation}`),

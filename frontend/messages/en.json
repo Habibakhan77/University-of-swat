@@ -1365,5 +1365,24 @@
     "labsEyebrow": "Facilities",
     "labsTitle": "Labs & facilities",
     "labsIntro": "Laboratories in our departments, including those being set up or planned."
+  },
+  "experts": {
+    "title": "Find an expert",
+    "eyebrow": "Research expertise",
+    "intro": "Search the university's teachers by name, department or research area, and open their profile to get in touch.",
+    "count": "{count, plural, one {# teacher} other {# teachers}}",
+    "directory": "Faculty directory",
+    "searchLabel": "Search experts",
+    "searchPlaceholder": "e.g. Machine Learning, Physics, Islamic Studies",
+    "areas": "Common areas",
+    "allAreas": "All",
+    "sourceNote": "Areas come from published research interests and the subject of each teacher's highest degree, as listed on department pages ({count} of {total} teachers so far).",
+    "expertise": "Areas",
+    "degreeSubject": "Subject of highest degree",
+    "noAreas": "No research areas published yet.",
+    "viewProfile": "View profile",
+    "noResultsHint": "Try a broader word, or search the faculty directory.",
+    "cta": "Find an expert",
+    "ctaHint": "Search teachers by research area"
   }
 }

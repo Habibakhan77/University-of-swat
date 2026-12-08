@@ -12,6 +12,7 @@ export const aboutHref = "/about";
 export const administrationHref = "/administration";
 export const officeHref = (slug: string) => `${administrationHref}/${slug}`;
 export const researchHref = "/research";
+export const expertsHref = "/research/experts";
 export const campusLifeHref = "/campus-life";
 export const facilityHref = (slug: string) => `${campusLifeHref}/${slug}`;
 export const contactHref = "/contact";

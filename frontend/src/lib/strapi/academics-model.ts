@@ -250,6 +250,10 @@ export interface FacultyMember {
   phone: string | null;
   scholarUrl: string | null;
   orcidUrl: string | null;
+  /** Published research interests (only some profiles have them). */
+  researchInterests: Localized<string[]> | null;
+  /** Subject of the highest degree, read from the English qualification text ("PhD in Physics" → "Physics"). */
+  degreeSubject: string | null;
   departmentSlug: string | null;
   order: number;
 }

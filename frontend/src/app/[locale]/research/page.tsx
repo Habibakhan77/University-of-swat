@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { ArrowRight, BadgeCheck, BookOpen, CalendarDays, FolderKanban } from "lucide-react";
+import { ArrowRight, BadgeCheck, BookOpen, CalendarDays, FolderKanban, Lightbulb } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import { pageMetadata } from "@/lib/seo";
 import { getPosts, newsHref } from "@/lib/strapi/notices";
 import { getResearchPage, getResearchProjects, researchHref, researchPageLoaded } from "@/lib/strapi/organisation";
+import { expertsHref } from "@/lib/strapi/organisation-model";
+import { ButtonLink } from "@/components/ui/button";
 import { getResearchOutput } from "@/lib/strapi/research-output";
 import { HeroChip } from "@/components/academics/academic-hero";
 import { accentStyle } from "@/components/academics/faculty-art";
@@ -51,7 +53,7 @@ const CENTRE_ODD_LAST_MD =
  */
 export default async function ResearchPage() {
   const locale = await resolveLocale();
-  const [page, projects, posts, output, t, tOutput, tCommon] = await Promise.all([
+  const [page, projects, posts, output, t, tOutput, tCommon, tExperts] = await Promise.all([
     getResearchPage(locale),
     getResearchProjects(locale),
     getPosts(locale),
@@ -59,6 +61,7 @@ export default async function ResearchPage() {
     getTranslations({ locale, namespace: "organisation" }),
     getTranslations({ locale, namespace: "researchOutput" }),
     getTranslations({ locale, namespace: "common" }),
+    getTranslations({ locale, namespace: "experts" }),
   ]);
   const lang = page && page.lang !== locale ? page.lang : undefined;
   const researchEvents = posts.filter((p) => p.category === "event" && RESEARCH_EVENT.test(p.title.value));
@@ -92,6 +95,16 @@ export default async function ResearchPage() {
           intro={page?.intro ?? t("researchIntro")}
           introLang={lang}
           meta={projects.length ? <HeroChip icon={FolderKanban}>{t("projectsCount", { count: projects.length })}</HeroChip> : null}
+          actions={
+            <ButtonLink
+              href={expertsHref}
+              variant="outline"
+              leadingIcon={<Lightbulb aria-hidden />}
+              className="border-white/40 bg-white/5 text-white hover:border-white hover:bg-white/15 hover:text-white"
+            >
+              {tExperts("cta")}
+            </ButtonLink>
+          }
         />
 
         {sections.length > 1 ? <SectionNav label={t("onThisPage")} items={sections} className="mt-6" /> : null}

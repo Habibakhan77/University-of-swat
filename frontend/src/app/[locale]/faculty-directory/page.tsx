@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Building2, GraduationCap, Users } from "lucide-react";
+import { Building2, GraduationCap, Lightbulb, Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@/i18n/locale";
 import { pageMetadata } from "@/lib/seo";
@@ -11,6 +11,7 @@ import { HomeSectionHeader } from "@/components/home/home-section-header";
 import { PageHero } from "@/components/layout/page-hero";
 import { DirectoryExplorer, DirectoryExplorerFromUrl } from "@/components/academics/directory-explorer";
 import { ButtonLink } from "@/components/ui/button";
+import { expertsHref } from "@/lib/strapi/organisation-model";
 import { Container } from "@/components/ui/container";
 import { ClientMessages } from "@/i18n/client-messages";
 import { ContentStatusNote } from "@/components/layout/content-status-note";
@@ -24,11 +25,12 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Searchable, filterable faculty directory (by faculty, department and designation; ?department=… deep links). */
 export default async function FacultyDirectoryPage() {
   const locale = await resolveLocale();
-  const [{ index, faculties, departments }, members, t, tCommon] = await Promise.all([
+  const [{ index, faculties, departments }, members, t, tCommon, tExperts] = await Promise.all([
     getExplorerOptions(locale),
     getFacultyMembers(locale),
     getTranslations({ locale, namespace: "academics" }),
     getTranslations({ locale, namespace: "common" }),
+    getTranslations({ locale, namespace: "experts" }),
   ]);
   const props = { members, faculties, departments };
   const withMembers = new Set(members.map((m) => m.departmentSlug)).size;
@@ -53,16 +55,26 @@ export default async function FacultyDirectoryPage() {
             ) : null
           }
           actions={
-            index.programs.length ? (
+            <>
               <ButtonLink
-                href={programsHref}
+                href={expertsHref}
                 variant="outline"
-                leadingIcon={<GraduationCap aria-hidden />}
+                leadingIcon={<Lightbulb aria-hidden />}
                 className="border-white/40 bg-white/5 text-white hover:border-white hover:bg-white/15 hover:text-white"
               >
-                {t("browsePrograms")}
+                {tExperts("cta")}
               </ButtonLink>
-            ) : null
+              {index.programs.length ? (
+                <ButtonLink
+                  href={programsHref}
+                  variant="outline"
+                  leadingIcon={<GraduationCap aria-hidden />}
+                  className="border-white/40 bg-white/5 text-white hover:border-white hover:bg-white/15 hover:text-white"
+                >
+                  {t("browsePrograms")}
+                </ButtonLink>
+              ) : null}
+            </>
           }
         />
         {/* Small bottom padding: with the footer's apply card above it, about one section gap. */}

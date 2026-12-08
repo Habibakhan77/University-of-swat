@@ -32,6 +32,7 @@ import { fetchPairs, guarded, unwrap, isPlaceholderMedia, loads, safely, pick, p
 export * from "./academics-model";
 import { normalizeHref, isExternalHref } from "./site";
 import { strapiMediaUrl } from "./client";
+import { degreeSubject } from "@/lib/degree-subject";
 import type { StrapiContact, StrapiMedia } from "./types";
 
 /*
@@ -159,11 +160,20 @@ interface StrapiMember extends Doc {
   orcidUrl: string | null;
   order: number | null;
   department: SlugRef | null;
+  researchInterests: { label: string | null }[] | null;
 }
 
 /* ---------- Mapping helpers ---------- */
 
 const en = routing.defaultLocale;
+
+/** Research interests as the profile publishes them (Urdu entry's own list on Urdu pages, else English). */
+function interestsOf(pair: Pair<StrapiMember>, locale: Locale): Localized<string[]> | null {
+  const list = pick(pair, "researchInterests", locale);
+  if (!list) return null;
+  const labels = list.value.map((t) => t.label?.trim()).filter((l): l is string => Boolean(l));
+  return labels.length ? { value: labels, lang: list.lang } : null;
+}
 
 function campusOf(pair: Pair<{ campus: StrapiCampusRef | null }>, locale: Locale) {
   const base = pair.en.campus;
@@ -511,6 +521,7 @@ async function loadMembers(locale: Locale): Promise<Loaded<FacultyMember[]>> {
         ]),
         ...populateImage("photo"),
         "populate[department][fields][0]": "slug",
+        "populate[researchInterests][fields][0]": "label",
       },
       locale,
     );
@@ -534,6 +545,8 @@ async function loadMembers(locale: Locale): Promise<Loaded<FacultyMember[]>> {
         phone: p.en.phone,
         scholarUrl: httpsOnly(p.en.googleScholarUrl),
         orcidUrl: httpsOnly(p.en.orcidUrl),
+        researchInterests: interestsOf(p, locale),
+        degreeSubject: degreeSubject(p.en.qualification),
         departmentSlug: p.en.department?.slug ?? null,
         order: p.en.order ?? 0,
       }))
