@@ -55,6 +55,17 @@ export function registerDemoAccountsRoute(strapi: Core.Strapi): void {
   strapi.log.warn(
     `[demo] DEMO_MODE is on: the sign-in page shows ${accounts.length} demo login(s) with their passwords. Never enable it on the live server.`,
   );
+  // Names only, never values: which roles are missing half of their pair (one variable per line in .env).
+  const incomplete = ROLES.map((r) => `DEMO_${r.key.toUpperCase()}`).filter((p) => {
+    const email = process.env[`${p}_EMAIL`]?.trim();
+    const password = process.env[`${p}_PASSWORD`];
+    return Boolean(email) !== Boolean(password) || /\sDEMO_/.test(email ?? '');
+  });
+  if (incomplete.length) {
+    strapi.log.warn(
+      `[demo] Left out, set ${incomplete.map((p) => `${p}_EMAIL and ${p}_PASSWORD`).join(', ')} on separate lines in cms/.env.`,
+    );
+  }
   const handler = (ctx: { body: unknown; set(field: string, value: string): void }) => {
     ctx.set('Cache-Control', 'no-store');
     ctx.body = { accounts };
