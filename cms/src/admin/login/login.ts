@@ -1,5 +1,6 @@
 import crest from '../extensions/uswat-logo.png';
 import photo from '../extensions/login-gate.webp';
+import { demoCss, demoPanel, loadDemoAccounts } from './demo';
 import { loginCss } from './styles';
 
 /*
@@ -134,6 +135,21 @@ export function brandLoginPage(): void {
   root.after(footer());
 
   let statsAsked = false;
+  // "Demo access" under the card, only when the server is in demo mode (DEMO_MODE=true).
+  let demo: HTMLElement | null = null;
+  const placeDemo = () => {
+    const main = root.querySelector('main');
+    const onLogin = /\/auth\/login\/?$/.test(window.location.pathname);
+    if (demo && main && onLogin && demo.parentElement !== main) main.append(demo);
+  };
+  void loadDemoAccounts().then((accounts) => {
+    if (!accounts) return;
+    const css = document.createElement('style');
+    css.textContent = demoCss;
+    document.head.append(css);
+    demo = demoPanel(accounts);
+    placeDemo();
+  });
   const sync = () => {
     const onLogin = /\/auth\/login\/?$/.test(window.location.pathname);
     const { classList } = document.documentElement;
@@ -145,6 +161,7 @@ export function brandLoginPage(): void {
       void addStats();
     }
     decorateCard(root);
+    placeDemo();
     // Strapi uses one title for sign-in and registration, so it can't be changed for sign-in alone in app.tsx.
     const heading = root.querySelector('main h1');
     if (heading && heading.textContent !== 'Staff sign-in') heading.textContent = 'Staff sign-in';

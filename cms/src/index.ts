@@ -8,6 +8,7 @@ import { registerDraftGuard } from './bootstrap/draft-guard';
 import { renameFacultyAccents } from './bootstrap/faculty-accents';
 import { registerFacultyLoginRoutes } from './bootstrap/faculty-logins';
 import { registerLoginStatsRoute } from './bootstrap/login-stats';
+import { registerDemoAccountsRoute } from './bootstrap/demo-accounts';
 import { registerReportRoutes } from './bootstrap/reports';
 import { registerContentHealthRoutes } from './bootstrap/content-health';
 import { ensurePublicPermissions } from './bootstrap/public-permissions';
@@ -32,6 +33,8 @@ export default {
     registerReportRoutes(strapi);
     registerContentHealthRoutes(strapi);
     registerLoginStatsRoute(strapi);
+    // Only when DEMO_MODE=true (never on the live server).
+    registerDemoAccountsRoute(strapi);
   },
 
   /**
