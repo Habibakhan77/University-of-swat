@@ -1,12 +1,13 @@
 import type { ComponentType, CSSProperties, ReactNode, SVGProps } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import { createGlobalStyle, styled } from 'styled-components';
+import { styled } from 'styled-components';
 import { useAuth } from '@strapi/strapi/admin';
 import { Typography } from '@strapi/design-system';
 import { Bell, Book, Calendar, ExternalLink, FilePdf, Feather, House, Images, Message, Pencil, User, CheckCircle } from '@strapi/icons';
 import { websiteUrl } from '../login/login';
 import { POST_CATEGORY_PARAM } from '../fields/post-category-prefill';
 import { useDashboard } from './api';
+import { fullWidthWidget } from './parts';
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -95,32 +96,8 @@ export function QuickActions() {
   );
 }
 
-/** Strapi's id for this widget: `global::` + the id registered in app.tsx. */
-const WIDGET_UID = 'global::uswat-quick-actions';
-const widget = `[data-strapi-widget-id="${WIDGET_UID}"]`;
-/** The widget's cell in the dashboard grid (a direct child of the grid). */
-const cell = `[data-strapi-grid-container] > div > div:has(${widget})`;
-
-/**
- * Strapi gives every widget a fixed-height (261px) scrolling body and a half-width cell by default. This
- * one is always full width and only as tall as its buttons, whatever layout the user saved. Strapi's
- * drag-to-resize handle beside it is hidden: the handle is the next sibling in the grid that is not a
- * widget. Loaded only while the widget is on the page.
- */
-const FullWidthWidget = createGlobalStyle`
-  ${cell} {
-    grid-column: 1 / -1 !important;
-  }
-
-  ${cell} + div:not(:has([data-strapi-widget-id])) {
-    display: none !important;
-  }
-
-  ${widget} main {
-    height: auto !important;
-    overflow: visible !important;
-  }
-`;
+/** Always full width and only as tall as its buttons, whatever layout the user saved. */
+const FullWidthWidget = fullWidthWidget('global::uswat-quick-actions');
 
 function Tile({ action }: { action: Action }) {
   const { icon: Glyph, label, primary = false } = action;

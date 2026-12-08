@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
+import { createGlobalStyle } from 'styled-components';
 import { Box, Flex, LinkButton, Typography } from '@strapi/design-system';
 import { CheckCircle, WarningCircle } from '@strapi/icons';
 import type { CheckItem } from './api';
@@ -112,4 +113,40 @@ export function HealthBadge({ health }: { health: keyof typeof HEALTH_COLOURS })
       {health === 'red' ? 'Red' : health === 'amber' ? 'Amber' : 'Green'}
     </span>
   );
+}
+
+/** A small button that opens a page of the public website in a new tab. */
+export function ExternalAction({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <LinkButton href={href} isExternal target="_blank" rel="noopener noreferrer" size="S" variant="secondary">
+      {children}
+      <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}> (opens in a new tab)</span>
+    </LinkButton>
+  );
+}
+
+/**
+ * Strapi gives every widget a fixed-height (261px) scrolling body and a half-width cell by default. The
+ * returned global style makes one widget (Strapi's id: `global::` + the id registered in app.tsx) full
+ * width and as tall as its content, whatever layout the user saved, and hides Strapi's drag-to-resize
+ * handle beside it (the next sibling in the grid that is not a widget). Render it inside the widget, so it
+ * only applies while the widget is on the page.
+ */
+export function fullWidthWidget(uid: string) {
+  const widget = `[data-strapi-widget-id="${uid}"]`;
+  const cell = `[data-strapi-grid-container] > div > div:has(${widget})`;
+  return createGlobalStyle`
+    ${cell} {
+      grid-column: 1 / -1 !important;
+    }
+
+    ${cell} + div:not(:has([data-strapi-widget-id])) {
+      display: none !important;
+    }
+
+    ${widget} main {
+      height: auto !important;
+      overflow: visible !important;
+    }
+  `;
 }

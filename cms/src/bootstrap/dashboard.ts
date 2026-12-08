@@ -129,7 +129,7 @@ async function publicationsAwaitingApproval(strapi: Core.Strapi, departmentId: s
 async function departmentCard(strapi: Core.Strapi, documentId: string) {
   const d = (await strapi.db.query(DEPARTMENT).findOne({
     where: { documentId, locale: 'en', publishedAt: { $null: true } },
-    populate: { image: true, faculty: { select: ['name'] }, contact: true },
+    populate: { image: true, faculty: { select: ['name', 'slug'] }, contact: true },
   })) as (Row & Record<string, unknown>) | null;
   if (!d) return null;
   const where = { department: { documentId } };
@@ -138,6 +138,9 @@ async function departmentCard(strapi: Core.Strapi, documentId: string) {
   for (const [key, uid] of Object.entries(DEPARTMENT_CONTENT) as Array<[ContentKey, UID.ContentType]>) {
     counts[key] = await countPublished(strapi, uid, where);
   }
+  // The posts count split by category, for the Department Editor's "News" and "Events" figures.
+  const news = await countPublished(strapi, 'api::post.post', { ...where, category: 'news' });
+  const events = await countPublished(strapi, 'api::post.post', { ...where, category: 'event' });
   // Over everything the editor manages (downloads and research projects too), like the Reports page.
   for (const uid of DEPARTMENT_SCOPED_TYPES) drafts += await pendingDrafts(strapi, uid, where);
   const awaitingApproval = await publicationsAwaitingApproval(strapi, documentId);
@@ -156,6 +159,10 @@ async function departmentCard(strapi: Core.Strapi, documentId: string) {
     documentId,
     name: String(d.name),
     faculty: (d.faculty as { name?: string } | null)?.name ?? null,
+    /** The department's public page (English), e.g. /academics/<faculty>/<department>. */
+    publicPath: (d.faculty as { slug?: string } | null)?.slug && d.slug ? `/academics/${(d.faculty as { slug: string }).slug}/${String(d.slug)}` : null,
+    news,
+    events,
     isActive: d.isActive !== false,
     editors: parseEmails(d.editorEmails),
     counts,

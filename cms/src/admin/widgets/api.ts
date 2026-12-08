@@ -41,6 +41,11 @@ export interface DepartmentCard {
   documentId: string;
   name: string;
   faculty: string | null;
+  /** Public page on the website (English), or null when the faculty has no slug. */
+  publicPath: string | null;
+  /** Published news posts and events (the posts count split by category). */
+  news: number;
+  events: number;
   isActive: boolean;
   editors: string[];
   counts: Record<ContentKey, number>;

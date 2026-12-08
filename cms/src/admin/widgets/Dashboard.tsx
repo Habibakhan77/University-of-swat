@@ -3,6 +3,10 @@ import { useDashboard, type DepartmentEditorData, type FacultyData, type SuperAd
 import { MyDepartment } from './MyDepartment';
 import { MyProfile } from './MyProfile';
 import { SuperAdminOverview } from './SuperAdminOverview';
+import { fullWidthWidget } from './parts';
+
+/** Department Editors and Faculty Members get their whole dashboard here: full width, no inner scrolling. */
+const FullWidth = fullWidthWidget('global::uswat-dashboard');
 
 /**
  * One dashboard widget for every role. The server decides what the signed-in user sees
@@ -16,7 +20,12 @@ export function Dashboard() {
     case 'super-admin':
       return <SuperAdminOverview data={data as SuperAdminData} />;
     case 'department-editor':
-      return <MyDepartment data={data as DepartmentEditorData} />;
+      return (
+        <>
+          <FullWidth />
+          <MyDepartment data={data as DepartmentEditorData} />
+        </>
+      );
     case 'faculty':
       return <MyProfile data={data as FacultyData} />;
     default:
