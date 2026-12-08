@@ -33,6 +33,7 @@ export const PUBLIC_READ_TYPES = [
   'api::achievement.achievement',
   'api::gallery-item.gallery-item',
   'api::gallery-album.gallery-album',
+  'api::welcome-popup.welcome-popup',
 ] as const satisfies readonly UID.ContentType[];
 
 export const SINGLE_TYPES: ReadonlySet<string> = new Set([
@@ -43,6 +44,7 @@ export const SINGLE_TYPES: ReadonlySet<string> = new Set([
   'api::admissions-page.admissions-page',
   'api::research-page.research-page',
   'api::contact-page.contact-page',
+  'api::welcome-popup.welcome-popup',
 ]);
 
 /** Types a Department Editor manages through their `department` relation. */
@@ -63,6 +65,7 @@ export const ROLE_CODES = {
   mediaCell: 'uswat-media-cell-editor',
   department: 'uswat-department-editor',
   faculty: 'uswat-faculty-member',
+  admissions: 'uswat-admissions-editor',
 } as const;
 
 /** Condition ids as computed by Strapi for app-level conditions (`api::<name>`). */

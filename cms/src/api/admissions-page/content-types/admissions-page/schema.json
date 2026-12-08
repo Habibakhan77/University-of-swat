@@ -24,6 +24,8 @@
     "eligibilitySource": { "type": "component", "component": "shared.link", "repeatable": false, "pluginOptions": { "i18n": { "localized": true } } },
     "eligibilityRules": { "type": "component", "component": "admissions.eligibility-rule", "repeatable": true, "pluginOptions": { "i18n": { "localized": true } } },
     "eligibility": { "type": "blocks", "pluginOptions": { "i18n": { "localized": true } } },
+    "meritFormula": { "type": "component", "component": "admissions.merit-formula", "repeatable": false, "pluginOptions": { "i18n": { "localized": false } } },
+    "documentsChecklist": { "type": "component", "component": "admissions.document-item", "repeatable": true, "pluginOptions": { "i18n": { "localized": true } } },
     "feeNote": { "type": "blocks", "pluginOptions": { "i18n": { "localized": true } } },
     "feeLinks": { "type": "component", "component": "shared.link", "repeatable": true, "pluginOptions": { "i18n": { "localized": true } } },
     "scholarships": { "type": "blocks", "pluginOptions": { "i18n": { "localized": true } } },

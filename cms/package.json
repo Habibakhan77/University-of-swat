@@ -26,7 +26,8 @@
     "event-facts": "node scripts/event-facts.js",
     "dcst-content": "node scripts/dcst-content.js",
     "dcst-profiles": "node scripts/dcst-profiles.js",
-    "program-details": "node scripts/program-details.js"
+    "program-details": "node scripts/program-details.js",
+    "admissions-extras": "node scripts/admissions-extras.js"
   },
   "dependencies": {
     "@strapi/database": "5.61.1",

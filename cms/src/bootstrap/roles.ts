@@ -61,7 +61,7 @@ const FULL = [A.create, A.read, A.update, A.delete, A.publish];
  * Bump when the role definitions below change: on the next boot the three roles are reset to
  * these defaults once (Super Admins' later fine-tuning is kept until the next bump).
  */
-const ROLES_VERSION = 5;
+const ROLES_VERSION = 6;
 /** admin_roles.description is varchar(255). */
 const MAX_DESCRIPTION = 255;
 
@@ -222,6 +222,8 @@ export async function ensureAdminRoles(strapi: Core.Strapi): Promise<void> {
         ...permissionsFor(strapi, all, 'api::post.post', FULL),
         ...permissionsFor(strapi, all, 'api::hero-slide.hero-slide', FULL),
         ...permissionsFor(strapi, all, 'api::gallery-album.gallery-album', FULL),
+        // The homepage welcome popup (a single type: no delete).
+        ...permissionsFor(strapi, all, 'api::welcome-popup.welcome-popup', [A.create, A.read, A.update, A.publish]),
         // read-only so posts can be linked to a department
         ...permissionsFor(strapi, all, 'api::department.department', [A.read]),
         ...UPLOAD_PERMISSIONS,
@@ -243,6 +245,19 @@ export async function ensureAdminRoles(strapi: Core.Strapi): Promise<void> {
         // read-only lookups for relation pickers
         ...permissionsFor(strapi, all, 'api::faculty.faculty', [A.read]),
         ...permissionsFor(strapi, all, 'api::campus.campus', [A.read]),
+        ...UPLOAD_PERMISSIONS,
+      ],
+    },
+    {
+      code: ROLE_CODES.admissions,
+      name: 'Admissions Editor',
+      description:
+        'Directorate of Admissions: edits the Admissions page (dates, eligibility, how to apply, documents checklist, merit calculator weightages) and the admissions FAQs.',
+      permissions: [
+        ...permissionsFor(strapi, all, 'api::admissions-page.admissions-page', [A.create, A.read, A.update, A.publish]),
+        ...permissionsFor(strapi, all, 'api::faq.faq', FULL),
+        // read-only lookups for the page's relation pickers
+        ...permissionsFor(strapi, all, 'api::office.office', [A.read]),
         ...UPLOAD_PERMISSIONS,
       ],
     },

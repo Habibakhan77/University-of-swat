@@ -723,6 +723,78 @@ const HOW_TO_APPLY = {
  * Eligibility and dates are transcribed from the Fall 2026 advertisement images (see ELIGIBILITY_RULES and
  * SCHEDULES above); fee amounts are not, so the Fee structure section points to the advertisement.
  */
+/**
+ * Merit calculator weightages. No official formula is published on uswat.edu.pk (checked: the Fall 2026
+ * and Phase II advertisements and posts, the Directorate of Admissions page, site search, December 2026),
+ * so the weightages stay empty and unconfirmed: the website shows percentages only, with "Formula to be
+ * confirmed by the Admissions Directorate". The Directorate fills them in from an official source.
+ */
+export const MERIT_FORMULA = { sscWeight: null, hsscWeight: null, testWeight: null, confirmed: false, sourceLabel: null, sourceUrl: null };
+
+/** Applicants' documents checklist: only what the official Fall 2026 advertisement and admissions page state. */
+export const DOCUMENTS_CHECKLIST = {
+  en: [
+    {
+      label: 'Scanned documents for the online form',
+      detail: 'Scan your documents to attach them to the online application form: at most 3 MB each.',
+      sourceUrl: EXTERNAL.fall2026Admissions,
+    },
+    {
+      label: 'Matriculation DMC / Certificate',
+      detail: 'Your name and father’s name on the form must strictly match your Matriculation DMC/Certificate.',
+      sourceUrl: EXTERNAL.fall2026Admissions,
+    },
+    {
+      label: 'Admission processing fee paid',
+      detail: 'Fee voucher printed from your online application and paid at the bank named on it, or paid online (note the transaction ID).',
+      sourceUrl: EXTERNAL.fall2026Admissions,
+    },
+    {
+      label: 'Bank slip or payment screenshot',
+      detail: 'Scanned bank slip or screenshot of the online payment, uploaded to the form within the stipulated time.',
+      sourceUrl: EXTERNAL.fall2026Admissions,
+    },
+  ],
+  // Needs native review.
+  ur: [
+    {
+      label: 'آن لائن فارم کے لیے اسکین شدہ دستاویزات',
+      detail: 'آن لائن درخواست فارم کے ساتھ لگانے کے لیے اپنی دستاویزات اسکین کریں: ہر ایک زیادہ سے زیادہ ۳ ایم بی۔',
+      sourceUrl: EXTERNAL.fall2026Admissions,
+    },
+    {
+      label: 'میٹرک ڈی ایم سی / سرٹیفکیٹ',
+      detail: 'فارم پر آپ کا نام اور والد کا نام میٹرک ڈی ایم سی/سرٹیفکیٹ کے بالکل مطابق ہونا چاہیے۔',
+      sourceUrl: EXTERNAL.fall2026Admissions,
+    },
+    {
+      label: 'داخلہ پروسیسنگ فیس کی ادائیگی',
+      detail: 'آن لائن درخواست سے پرنٹ کیا گیا فیس واؤچر اس پر درج بینک میں جمع کریں، یا آن لائن ادائیگی کریں (ٹرانزیکشن آئی ڈی نوٹ کریں)۔',
+      sourceUrl: EXTERNAL.fall2026Admissions,
+    },
+    {
+      label: 'بینک سلپ یا ادائیگی کا اسکرین شاٹ',
+      detail: 'بینک سلپ کی اسکین کاپی یا آن لائن ادائیگی کا اسکرین شاٹ، مقررہ وقت کے اندر فارم پر اپ لوڈ کریں۔',
+      sourceUrl: EXTERNAL.fall2026Admissions,
+    },
+  ],
+};
+
+/**
+ * Homepage welcome popup. The quote is one sentence copied exactly from the Vice Chancellor's published
+ * message (checked against the page, December 2026) and is not translated. Photo, name and designation
+ * are left empty, so the website takes them from the VC Message.
+ */
+export const WELCOME_POPUP = {
+  en: {
+    isActive: true,
+    quote:
+      'I warmly welcome you to the University of Swat and invite you to be part of this exciting journey of growth, discovery, and transformation.',
+    quoteSourceUrl: 'https://uswat.edu.pk/vice-chancellors-message-2/',
+  },
+  ur: {},
+};
+
 export const ADMISSIONS = {
   en: {
     title: 'Admissions',
@@ -759,6 +831,8 @@ export const ADMISSIONS = {
       true,
     ),
     eligibilityRules: ELIGIBILITY_RULES.en,
+    meritFormula: MERIT_FORMULA,
+    documentsChecklist: DOCUMENTS_CHECKLIST.en,
     // The "HOW TO APPLY" panel of the Fall 2026 advertisement, step by step. No fee amounts.
     howToApply: HOW_TO_APPLY.en,
     howToApplySource: link(
@@ -831,6 +905,7 @@ export const ADMISSIONS = {
       true,
     ),
     eligibilityRules: ELIGIBILITY_RULES.ur,
+    documentsChecklist: DOCUMENTS_CHECKLIST.ur,
     howToApply: HOW_TO_APPLY.ur,
     howToApplySource: link(
       'خزاں ۲۰۲۶ (اشتہار کے مطابق)',

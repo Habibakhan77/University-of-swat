@@ -1,0 +1,37 @@
+{
+  "collectionName": "components_admissions_merit_formulas",
+  "info": {
+    "displayName": "Merit formula",
+    "icon": "calculator",
+    "description": "Weightages (in %) of the undergraduate merit calculator on the website. Enter them only from an official advertisement or policy, link it, and tick Confirmed; until then the website shows 'Formula to be confirmed by the Admissions Directorate'."
+  },
+  "options": {},
+  "attributes": {
+    "sscWeight": {
+      "type": "decimal",
+      "min": 0,
+      "max": 100
+    },
+    "hsscWeight": {
+      "type": "decimal",
+      "min": 0,
+      "max": 100
+    },
+    "testWeight": {
+      "type": "decimal",
+      "min": 0,
+      "max": 100
+    },
+    "confirmed": {
+      "type": "boolean",
+      "default": false,
+      "required": true
+    },
+    "sourceLabel": {
+      "type": "string"
+    },
+    "sourceUrl": {
+      "type": "string"
+    }
+  }
+}

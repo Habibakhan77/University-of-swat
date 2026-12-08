@@ -1,0 +1,21 @@
+{
+  "collectionName": "components_admissions_document_items",
+  "info": {
+    "displayName": "Document",
+    "icon": "file",
+    "description": "One item of the applicants' documents checklist, as the official advertisement states it, with its source."
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "detail": {
+      "type": "string"
+    },
+    "sourceUrl": {
+      "type": "string"
+    }
+  }
+}

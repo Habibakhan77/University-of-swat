@@ -22,7 +22,7 @@ import { POSTS } from './data/posts';
 import { DEPARTMENT_ABOUT, DEPARTMENT_GALLERY, LABS } from './data/department-pages';
 import { FACULTY_LISTS, photoCandidates } from './data/faculty-members';
 import { DOWNLOADS, FAQS, JOBS, TENDERS, uploadMonth, uploadUrl, type SeedDocument } from './data/notices';
-import { ABOUT, ADMISSIONS, HERO_SLIDES, HOMEPAGE, PARTNERS, QUICK_ACTIONS, SITE_SETTINGS, STATS, VC_MESSAGE } from './data/site';
+import { ABOUT, ADMISSIONS, HERO_SLIDES, HOMEPAGE, PARTNERS, QUICK_ACTIONS, SITE_SETTINGS, STATS, VC_MESSAGE, WELCOME_POPUP } from './data/site';
 
 /**
  * Real photo for each hero slide (see data/photos.ts) and its focal point (CSS object-position, "x% y%"):
@@ -102,6 +102,7 @@ const CONTENT_TYPES: UID.ContentType[] = [
   'api::homepage.homepage',
   'api::about.about',
   'api::vc-message.vc-message',
+  'api::welcome-popup.welcome-popup',
   'api::admissions-page.admissions-page',
   'api::site-setting.site-setting',
 ];
@@ -665,6 +666,7 @@ export async function runSeed(strapi: Core.Strapi, options: SeedOptions): Promis
     );
 
     await w.single('api::vc-message.vc-message', { ...VC_MESSAGE.en, photo: vcPhoto }, VC_MESSAGE.ur);
+    await w.single('api::welcome-popup.welcome-popup', WELCOME_POPUP.en, WELCOME_POPUP.ur);
 
     // Principal officers on the About page come from the offices marked isPrincipal.
     const aboutHero = await media.photo('mainCampus', 'cover');

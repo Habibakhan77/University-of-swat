@@ -3,7 +3,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import { createGlobalStyle, styled } from 'styled-components';
 import { useAuth } from '@strapi/strapi/admin';
 import { Typography } from '@strapi/design-system';
-import { Bell, Book, Calendar, ExternalLink, FilePdf, Feather, House, Images, Pencil, User } from '@strapi/icons';
+import { Bell, Book, Calendar, ExternalLink, FilePdf, Feather, House, Images, Message, Pencil, User, CheckCircle } from '@strapi/icons';
 import { websiteUrl } from '../login/login';
 import { POST_CATEGORY_PARAM } from '../fields/post-category-prefill';
 import { useDashboard } from './api';
@@ -68,6 +68,12 @@ export function QuickActions() {
     }
     if (can('update', 'api::homepage.homepage')) {
       actions.push({ key: 'homepage', label: 'Edit homepage', icon: House, to: `/content-manager/single-types/api::homepage.homepage?${LOCALE}` });
+    }
+    if (can('update', 'api::welcome-popup.welcome-popup')) {
+      actions.push({ key: 'welcome', label: 'Welcome popup', icon: Message, to: `/content-manager/single-types/api::welcome-popup.welcome-popup?${LOCALE}` });
+    }
+    if (can('update', 'api::admissions-page.admissions-page')) {
+      actions.push({ key: 'admissions', label: 'Edit admissions page', icon: CheckCircle, to: `/content-manager/single-types/api::admissions-page.admissions-page?${LOCALE}` });
     }
     if (data && data.role === 'department-editor' && data.departments.length === 1) {
       actions.push({ key: 'department', label: 'Edit my department', icon: Pencil, to: data.departments[0].editUrl });
