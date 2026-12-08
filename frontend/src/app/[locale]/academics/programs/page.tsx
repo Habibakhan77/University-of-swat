@@ -6,7 +6,8 @@ import { resolveLocale } from "@/i18n/locale";
 import { pageMetadata } from "@/lib/seo";
 import { academicsHref, directoryHref, getExplorerOptions, programsHref, academicIndexLoaded } from "@/lib/strapi/academics";
 import { AcademicHero, HeroChip } from "@/components/academics/academic-hero";
-import { ProgramExplorer, ProgramExplorerFromUrl } from "@/components/academics/program-explorer";
+import { ProgramExplorer, ProgramExplorerFromUrl, type LevelCard } from "@/components/academics/program-explorer";
+import { getCampuses, getFacilities } from "@/lib/strapi/organisation";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { ClientMessages } from "@/i18n/client-messages";
@@ -24,12 +25,20 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function ProgramsPage() {
   const locale = await resolveLocale();
-  const [{ index, faculties, departments }, t, tCommon] = await Promise.all([
+  const [{ index, faculties, departments }, campuses, facilities, t, tCommon] = await Promise.all([
     getExplorerOptions(locale),
+    getCampuses(locale),
+    getFacilities(locale),
     getTranslations({ locale, namespace: "academics" }),
     getTranslations({ locale, namespace: "common" }),
   ]);
-  const props = { programs: index.programs, faculties, departments };
+  // Real, credited photos from Strapi: the Main Campus for undergraduate study, the Central Library hall for
+  // postgraduate and doctoral study. A missing photo leaves a plain green card.
+  const levelCards: LevelCard[] = [
+    { band: "undergraduate", image: campuses.find((c) => c.slug === "main-campus-charbagh")?.image ?? null },
+    { band: "advanced", image: facilities.find((f) => f.slug === "library")?.image ?? null },
+  ];
+  const props = { programs: index.programs, faculties, departments, levelCards };
 
   return (
     <ClientMessages namespaces={["academics"]}>

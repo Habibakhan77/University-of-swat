@@ -469,6 +469,13 @@
       "comparing": "{count, plural, other {Comparing # programs}}",
       "change": "Change selection",
       "caption": "The chosen programs, one per column; each row is one fact."
+    },
+    "levelCards": {
+      "label": "Browse by level",
+      "undergraduate": "Undergraduate programs",
+      "advanced": "Postgraduate & doctoral programs",
+      "show": "Show these",
+      "showAll": "Showing these · press again for all levels"
     }
   },
   "vcMessage": {

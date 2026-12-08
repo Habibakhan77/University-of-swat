@@ -1,10 +1,14 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState } from "react";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Rosette } from "@/components/brand/motifs";
 import { Button } from "@/components/ui/button";
+import { ImageCredit } from "@/components/ui/image-credit";
+import { cn } from "@/lib/cn";
+import type { SiteImage } from "@/lib/strapi/site";
 import {
   LEVEL_GROUPS,
   levelGroupOf,
@@ -34,17 +38,30 @@ export interface ExplorerDepartment {
   href: string;
 }
 
+/** The two photo cards above the filters: a level band and a real campus photo (credited). */
+export type LevelBand = "undergraduate" | "advanced";
+export interface LevelCard {
+  band: LevelBand;
+  image: SiteImage | null;
+}
+
 interface ProgramExplorerProps {
   programs: ProgramSummary[];
   faculties: ExplorerFaculty[];
   departments: ExplorerDepartment[];
+  levelCards?: LevelCard[];
 }
 
 type Filters = { q: string; level: string; faculty: string; department: string; compare: string };
 const EMPTY: Filters = { q: "", level: "", faculty: "", department: "", compare: "" };
 
 const PAGE = 24;
+/** "advanced" is postgraduate and doctoral together (the second photo card); not a chip of its own. */
+const ADVANCED: readonly LevelGroup[] = ["postgraduate", "doctoral"];
 const isGroup = (v: string): v is LevelGroup => v in LEVEL_GROUPS;
+const isLevel = (v: string) => isGroup(v) || v === "advanced";
+const inBand = (level: string, p: ProgramSummary) =>
+  !level || (level === "advanced" ? ADVANCED.includes(levelGroupOf(p.level)) : levelGroupOf(p.level) === level);
 
 /**
  * Reads the filters from the URL (?q=&level=&faculty=&department=&compare=a,b). A department implies its
@@ -58,7 +75,7 @@ export function ProgramExplorerFromUrl(props: ProgramExplorerProps) {
   const known = new Set(props.programs.map((p) => p.slug));
   const initial: Filters = {
     q: params.get("q") ?? "",
-    level: isGroup(params.get("level") ?? "") ? (params.get("level") as string) : "",
+    level: isLevel(params.get("level") ?? "") ? (params.get("level") as string) : "",
     faculty,
     department: department?.slug ?? "",
     compare: parseCompare(params.get("compare"), known).join(","),
@@ -70,7 +87,7 @@ export function ProgramExplorerFromUrl(props: ProgramExplorerProps) {
  * All programs: search, level chips (undergraduate, postgraduate, doctoral), faculty chips in each faculty's
  * colour and, once a faculty is chosen, its departments. Up to three programs can be ticked for "Compare".
  */
-export function ProgramExplorer({ programs, faculties, departments, initial }: ProgramExplorerProps & { initial?: Filters }) {
+export function ProgramExplorer({ programs, faculties, departments, levelCards = [], initial }: ProgramExplorerProps & { initial?: Filters }) {
   const t = useTranslations("academics");
   const locale = useLocale();
   const [filters, update] = useUrlFilters<keyof Filters>(initial ?? EMPTY);
@@ -90,7 +107,7 @@ export function ProgramExplorer({ programs, faculties, departments, initial }: P
     [programs, deptBySlug, t],
   );
 
-  const inLevel = (p: ProgramSummary) => !filters.level || levelGroupOf(p.level) === filters.level;
+  const inLevel = (p: ProgramSummary) => inBand(filters.level, p);
   const inFaculty = (p: ProgramSummary) => !filters.faculty || p.facultySlug === filters.faculty;
   const inDepartment = (p: ProgramSummary) => !filters.department || p.departmentSlug === filters.department;
 
@@ -125,6 +142,14 @@ export function ProgramExplorer({ programs, faculties, departments, initial }: P
 
   return (
     <div className="flex flex-col gap-6">
+      {levelCards.length ? (
+        <LevelCards
+          cards={levelCards}
+          active={filters.level}
+          count={(band) => programs.filter((p) => inBand(band, p)).length}
+          onSelect={(band) => set({ level: filters.level === band ? "" : band })}
+        />
+      ) : null}
       <div role="search" aria-label={t("filters.label")} className="flex flex-col gap-5 rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-6">
         <div className="max-w-2xl">
           <SearchField
@@ -256,6 +281,67 @@ export function EmptyState({ title, hint }: { title: string; hint: string }) {
       <Rosette className="size-10 text-accent-text" />
       <p className="text-heading-sm text-fg">{title}</p>
       <p className="text-body-sm text-fg-muted">{hint}</p>
+    </div>
+  );
+}
+
+/**
+ * Two large photo cards that filter the list by level band; pressing the active one again shows every level.
+ * Toggle buttons (aria-pressed); the photo credit is a sibling link, never inside the button.
+ */
+function LevelCards({
+  cards,
+  active,
+  count,
+  onSelect,
+}: {
+  cards: LevelCard[];
+  active: string;
+  count: (band: LevelBand) => number;
+  onSelect: (band: LevelBand) => void;
+}) {
+  const t = useTranslations("academics");
+  return (
+    <div role="group" aria-label={t("levelCards.label")} className="grid gap-4 sm:grid-cols-2">
+      {cards.map(({ band, image }) => {
+        const pressed = active === band;
+        const n = count(band);
+        return (
+          <div
+            key={band}
+            className={cn(
+              "group/level relative isolate flex min-h-44 flex-col justify-end overflow-hidden rounded-2xl bg-forest-800 text-white shadow-sm ring-offset-2 ring-offset-canvas transition-shadow sm:min-h-56",
+              pressed ? "ring-4 ring-[var(--logo-gold,var(--color-accent))]" : "hover:shadow-lg",
+            )}
+          >
+            {image ? (
+              <Image
+                src={image.src}
+                alt=""
+                fill
+                sizes="(min-width: 640px) 50vw, 100vw"
+                className="-z-10 object-cover transition-transform duration-700 group-hover/level:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover/level:scale-100"
+              />
+            ) : null}
+            {/* Green fade so the white text keeps AA contrast on any photo. */}
+            <span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-forest-900/95 via-forest-900/70 to-forest-900/15" />
+            <button
+              type="button"
+              aria-pressed={pressed}
+              onClick={() => onSelect(band)}
+              className="flex flex-col items-start gap-1 p-5 text-start outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-4 focus-visible:after:ring-white sm:p-6"
+            >
+              <span className="text-heading-lg font-bold text-balance">{t(`levelCards.${band}`)}</span>
+              <span className="text-body-sm text-white/90">
+                {t("programsCount", { count: n })}
+                <span aria-hidden> · </span>
+                {pressed ? t("levelCards.showAll") : t("levelCards.show")}
+              </span>
+            </button>
+            {image?.credit ? <ImageCredit credit={image.credit} className="absolute end-3 top-3" /> : null}
+          </div>
+        );
+      })}
     </div>
   );
 }
