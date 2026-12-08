@@ -1,0 +1,43 @@
+{
+  "kind": "collectionType",
+  "collectionName": "legacy_redirects",
+  "info": {
+    "singularName": "legacy-redirect",
+    "pluralName": "legacy-redirects",
+    "displayName": "Old Website Redirect",
+    "description": "An address on the old WordPress site (uswat.edu.pk) and the page that replaces it. Visitors and search engines following the old link get a permanent (301) redirect."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {
+    "i18n": {
+      "localized": false
+    }
+  },
+  "attributes": {
+    "oldPath": {
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "maxLength": 1000
+    },
+    "newPath": {
+      "type": "string",
+      "required": true,
+      "maxLength": 1000
+    },
+    "source": {
+      "type": "enumeration",
+      "enum": [
+        "import",
+        "manual"
+      ],
+      "default": "manual",
+      "required": true
+    },
+    "note": {
+      "type": "text"
+    }
+  }
+}

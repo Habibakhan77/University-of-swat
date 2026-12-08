@@ -34,6 +34,7 @@ export const PUBLIC_READ_TYPES = [
   'api::gallery-item.gallery-item',
   'api::gallery-album.gallery-album',
   'api::welcome-popup.welcome-popup',
+  'api::legacy-redirect.legacy-redirect',
 ] as const satisfies readonly UID.ContentType[];
 
 export const SINGLE_TYPES: ReadonlySet<string> = new Set([

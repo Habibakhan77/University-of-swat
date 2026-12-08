@@ -124,6 +124,15 @@
       "relation": "manyToOne",
       "target": "api::office.office",
       "inversedBy": "tenders"
+    },
+    "importNote": {
+      "type": "text",
+      "private": true,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
     }
   }
 }

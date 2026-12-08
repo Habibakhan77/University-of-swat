@@ -53,15 +53,17 @@ const ENTITIES: Record<string, string> = {
   lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", hellip: "…",
 };
 
-/** WordPress titles arrive as HTML: strip tags and decode entities. */
-export function plainText(html: string): string {
-  return html
-    .replace(/<[^>]*>/g, "")
+/** Decode HTML entities; whitespace is left as it is. */
+export function decodeEntities(text: string): string {
+  return text
     .replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n: string) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/&([a-z]+);/gi, (m, name: string) => ENTITIES[name.toLowerCase()] ?? m)
-    .replace(/\s+/g, " ")
-    .trim();
+    .replace(/&([a-z]+);/gi, (m, name: string) => ENTITIES[name.toLowerCase()] ?? m);
+}
+
+/** WordPress titles arrive as HTML: strip tags, decode entities, collapse whitespace. */
+export function plainText(html: string): string {
+  return decodeEntities(html.replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
 }
 
 /** Comparable form of an old-site URL: https, no www, lower case, no trailing slash. */
@@ -114,3 +116,11 @@ export function postTarget(categoryIds: readonly number[], targets: ReadonlyMap<
   const mine = new Set(categoryIds.map((id) => targets.get(id)).filter((t): t is Target => Boolean(t)));
   return TARGET_ORDER.find((t) => mine.has(t)) ?? null;
 }
+
+/** WP REST paths, shared by the dry run and the import so both hit the same cache entries. */
+export const CATEGORIES_PATH = "/wp-json/wp/v2/categories?_fields=id,name,slug,parent,count";
+export const POSTS_PATH = "/wp-json/wp/v2/posts?_fields=id,date,modified,slug,link,title,excerpt,content,categories,featured_media";
+export const PAGES_PATH = "/wp-json/wp/v2/pages?_fields=id,date,slug,link,parent,title,content";
+export const PDF_MEDIA_PATH = "/wp-json/wp/v2/media?mime_type=application/pdf&_fields=id,source_url,mime_type,media_details";
+export const featuredMediaUrl = (ids: readonly number[]): string =>
+  `/wp-json/wp/v2/media?include=${ids.join(",")}&per_page=100&_fields=id,source_url,mime_type,media_details`;

@@ -25,6 +25,12 @@ export interface CachedResponse {
 
 let lastRequestAt = 0;
 let networkRequests = 0;
+let offline = false;
+
+/** After this, getJson answers from the cache only and never contacts the old site. */
+export function setOffline(value: boolean): void {
+  offline = value;
+}
 
 export function requestCount(): number {
   return networkRequests;
@@ -56,6 +62,7 @@ export async function getJson(url: string): Promise<CachedResponse> {
   } catch {
     // not cached yet
   }
+  if (offline) throw new Error(`Offline mode: ${url} is not in the cache (run the dry run first)`);
 
   const wait = lastRequestAt + GAP_MS - Date.now();
   if (wait > 0) await sleep(wait);
@@ -108,6 +115,56 @@ export async function getJson(url: string): Promise<CachedResponse> {
     await writeFile(file, JSON.stringify(result));
   }
   return result;
+}
+
+const FILES_DIR = join(import.meta.dirname, "..", ".cache", "files");
+
+export type Download = { ok: true; file: string; bytes: number; type: string } | { ok: false; status: number };
+
+/**
+ * Download one file from the old site to .cache/files (kept, so an interrupted import never fetches it
+ * twice). Same pacing and the same stop rules as getJson; a 404 is returned, not thrown.
+ */
+export async function getFile(url: string): Promise<Download> {
+  const ext = (url.split(/[?#]/)[0]?.match(/\.[a-z0-9]{1,5}$/i)?.[0] ?? "").toLowerCase();
+  const file = join(FILES_DIR, `${createHash("sha1").update(url).digest("hex")}${ext}`);
+  try {
+    const meta = JSON.parse(await readFile(`${file}.json`, "utf8")) as { bytes: number; type: string };
+    return { ok: true, file, ...meta };
+  } catch {
+    // not downloaded yet
+  }
+  if (offline) throw new Error(`Offline mode: ${url} is not downloaded`);
+
+  const wait = lastRequestAt + GAP_MS - Date.now();
+  if (wait > 0) await sleep(wait);
+  let res: Response;
+  try {
+    networkRequests += 1;
+    res = await fetch(url, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(300_000) });
+  } catch (err) {
+    lastRequestAt = Date.now();
+    const code = errorCode(err) ?? (err instanceof Error ? err.name : "unknown");
+    if (BLOCKING_CODES.has(code) || code === "TimeoutError") throw new BlockedError(`Connection problem (${code}) on ${url}`);
+    throw err;
+  }
+  if (res.status === 403 || res.status === 429) {
+    lastRequestAt = Date.now();
+    throw new BlockedError(`HTTP ${res.status} on ${url}`);
+  }
+  if (!res.ok) {
+    lastRequestAt = Date.now();
+    return { ok: false, status: res.status };
+  }
+  const type = res.headers.get("content-type") ?? "application/octet-stream";
+  const body = Buffer.from(await res.arrayBuffer());
+  lastRequestAt = Date.now();
+  // An HTML page where a PDF/image should be is a firewall or challenge page.
+  if (type.includes("text/html")) throw new BlockedError(`HTML page instead of a file (HTTP ${res.status}) on ${url}`);
+  await mkdir(FILES_DIR, { recursive: true });
+  await writeFile(file, body);
+  await writeFile(`${file}.json`, JSON.stringify({ bytes: body.length, type }));
+  return { ok: true, file, bytes: body.length, type };
 }
 
 /** Every item of a paged WP collection (per_page=100), one page at a time. */

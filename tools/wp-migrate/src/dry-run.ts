@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { BlockedError, OLD_SITE, getAll, getJson, requestCount } from "./http.ts";
 import {
   type Target, type WpCategory, type WpMedia, type WpPage, type WpPost, type WpType,
-  categoryTarget, isPdf, normalizeUrl, plainText, postTarget, uploadLinks,
+  CATEGORIES_PATH, PAGES_PATH, PDF_MEDIA_PATH, POSTS_PATH, categoryTarget, featuredMediaUrl, isPdf, normalizeUrl, plainText, postTarget, uploadLinks,
 } from "./wp.ts";
 
 const STRAPI = (process.env.STRAPI_URL ?? "http://localhost:1337").replace(/\/+$/, "");
@@ -48,22 +48,21 @@ async function main(): Promise<void> {
   }
   log(`custom types: ${customTypes.length}`);
 
-  const categories = await getAll<WpCategory>("/wp-json/wp/v2/categories?_fields=id,name,slug,parent,count");
+  const categories = await getAll<WpCategory>(CATEGORIES_PATH);
   log(`categories: ${categories.length}`);
   const posts = await getAll<WpPost>(
-    "/wp-json/wp/v2/posts?_fields=id,date,modified,slug,link,title,excerpt,content,categories,featured_media",
+    POSTS_PATH,
     (p, n) => log(`posts page ${p}/${n}`),
   );
-  const pages = await getAll<WpPage>("/wp-json/wp/v2/pages?_fields=id,date,slug,link,parent,title,content",
+  const pages = await getAll<WpPage>(PAGES_PATH,
     (p, n) => log(`pages page ${p}/${n}`));
-  const pdfMedia = await getAll<WpMedia>("/wp-json/wp/v2/media?mime_type=application/pdf&_fields=id,source_url,mime_type,media_details",
+  const pdfMedia = await getAll<WpMedia>(PDF_MEDIA_PATH,
     (p, n) => log(`pdf media page ${p}/${n}`));
 
   const featuredIds = [...new Set(posts.map((p) => p.featured_media).filter((id) => id > 0))];
   const featured: WpMedia[] = [];
   for (let i = 0; i < featuredIds.length; i += 100) {
-    const ids = featuredIds.slice(i, i + 100).join(",");
-    const r = await getJson(`${OLD_SITE}/wp-json/wp/v2/media?include=${ids}&per_page=100&_fields=id,source_url,mime_type,media_details`);
+    const r = await getJson(OLD_SITE + featuredMediaUrl(featuredIds.slice(i, i + 100)));
     if (Array.isArray(r.body)) featured.push(...(r.body as WpMedia[]));
     log(`featured media ${Math.min(i + 100, featuredIds.length)}/${featuredIds.length}`);
   }

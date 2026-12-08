@@ -217,6 +217,15 @@
           "localized": true
         }
       }
+    },
+    "importNote": {
+      "type": "text",
+      "private": true,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
     }
   }
 }
