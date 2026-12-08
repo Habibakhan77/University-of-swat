@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ArrowRight, GraduationCap, UserRound } from "lucide-react";
+import { ArrowRight, GraduationCap } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
@@ -41,6 +41,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { RichText } from "@/components/ui/rich-text";
 import { SectionNav } from "@/components/ui/section-nav";
 import { ContentStatusNote } from "@/components/layout/content-status-note";
+import { Initials } from "@/components/ui/initials";
 
 type Props = PageProps<"/[locale]/faculty/[slug]">;
 
@@ -132,10 +133,10 @@ function Portrait({ member }: { member: FacultyMember }) {
           className="object-cover"
         />
       ) : (
-        <UserRound
-          aria-hidden
-          strokeWidth={1}
-          className="absolute inset-x-0 -bottom-3 mx-auto size-[88%] text-white/50"
+        <Initials
+          name={member.name.value}
+          lang={member.name.lang}
+          className="text-5xl text-white/80 sm:text-6xl"
         />
       )}
     </div>
@@ -155,10 +156,10 @@ function Avatar({ member }: { member: FacultyMember }) {
           className="object-cover"
         />
       ) : (
-        <UserRound
-          aria-hidden
-          strokeWidth={1.25}
-          className="absolute inset-x-0 -bottom-1 mx-auto size-[85%] text-fac opacity-50"
+        <Initials
+          name={member.name.value}
+          lang={member.name.lang}
+          className="text-body-sm text-fac"
         />
       )}
     </span>

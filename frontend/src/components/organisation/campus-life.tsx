@@ -10,6 +10,7 @@ import type { Facility, Office, StaffMember } from "@/lib/strapi/organisation-mo
 import type { NavLink } from "@/lib/strapi/site";
 import { SmartLink } from "@/components/layout/smart-link";
 import { SourceLink } from "@/components/ui/source-link";
+import { Initials } from "@/components/ui/initials";
 
 const tel = (n: string) => `tel:${n.replace(/[^\d+]/g, "")}`;
 
@@ -37,7 +38,7 @@ export function HeadProfile({ office, title, showOfficeLink = true }: { office: 
             {office.headPhoto ? (
               <Image src={office.headPhoto.src} alt={office.headPhoto.alt || office.headName.value} fill sizes="96px" className="object-cover object-top" />
             ) : (
-              <UserRound aria-hidden strokeWidth={1.25} className="absolute inset-x-0 bottom-0 mx-auto size-[80%] text-forest-700 opacity-40 dark:text-forest-200" />
+              <Initials name={office.headName.value} lang={office.headName.lang} className="text-2xl text-forest-700 dark:text-forest-200" />
             )}
           </div>
           <div className="mt-1 flex flex-col gap-0.5">

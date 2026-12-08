@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
-import { ArrowRight, BookOpenCheck, Clock, GraduationCap, Mail, Phone, UserRound, Users } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Clock, GraduationCap, Mail, Phone, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   langAttr,
@@ -15,6 +15,7 @@ import { SmartLink } from "@/components/layout/smart-link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardDescription, CardFooter, CardLink, CardMeta, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/cn";
+import { Initials } from "@/components/ui/initials";
 
 /* Cards shared by the faculty, department, programs and directory pages. Safe in Client Components. */
 
@@ -159,7 +160,7 @@ export function PersonCard({ member, department, headingLevel: Heading = "h3", h
         {member.photo ? (
           <Image src={member.photo.src} alt={member.photo.alt || member.name.value} fill sizes={featured ? "128px" : "80px"} className="object-cover" />
         ) : (
-          <UserRound aria-hidden strokeWidth={1.25} className="absolute inset-x-0 bottom-0 mx-auto size-[85%] text-fac opacity-45" />
+          <Initials name={member.name.value} lang={member.name.lang} className={cn("text-fac", featured ? "text-3xl sm:text-4xl" : "text-xl")} />
         )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">

@@ -12,6 +12,7 @@ import { SmartLink } from "@/components/layout/smart-link";
 import { SourceLink } from "@/components/ui/source-link";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
+import { Initials } from "@/components/ui/initials";
 
 export function OfficeTypeBadge({ type, className }: { type: Office["type"]; className?: string }) {
   const t = useTranslations("organisation");
@@ -29,6 +30,8 @@ function Portrait({ office, sizes, className }: { office: Office; sizes: string;
     <div className={cn("relative overflow-hidden bg-primary-soft", className)}>
       {office.headPhoto ? (
         <Image src={office.headPhoto.src} alt={office.headPhoto.alt || (office.headName?.value ?? "")} fill sizes={sizes} className="object-cover object-top" />
+      ) : office.headName ? (
+        <Initials name={office.headName.value} lang={office.headName.lang} className="text-2xl text-primary-text" />
       ) : (
         <UserRound aria-hidden strokeWidth={1.25} className="absolute inset-x-0 bottom-0 mx-auto size-[85%] text-primary-text opacity-35" />
       )}

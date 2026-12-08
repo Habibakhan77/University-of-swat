@@ -9,6 +9,7 @@ import { iconFor } from "@/lib/icons";
 import { langAttr } from "@/lib/strapi/academics-model";
 import type { Office } from "@/lib/strapi/organisation-model";
 import { StatCounter } from "@/components/home/stat-counter";
+import { Initials } from "@/components/ui/initials";
 
 /** Merriweather for English text only; Urdu stays in Nastaliq. */
 function useSerif(lang?: string) {
@@ -240,6 +241,8 @@ export function OfficerCard({ office }: { office: Office }) {
       <div className="relative size-24 shrink-0 overflow-hidden rounded-full bg-forest-50 ring-2 ring-accent ring-offset-4 ring-offset-surface dark:bg-forest-900">
         {office.headPhoto ? (
           <Image src={office.headPhoto.src} alt={office.headPhoto.alt || (office.headName?.value ?? "")} fill sizes="96px" className="object-cover object-top" />
+        ) : office.headName ? (
+          <Initials name={office.headName.value} lang={office.headName.lang} className="text-2xl text-forest-700 dark:text-forest-200" />
         ) : (
           <UserRound aria-hidden strokeWidth={1.25} className="absolute inset-x-0 bottom-0 mx-auto size-[80%] text-forest-700 opacity-40 dark:text-forest-200" />
         )}
