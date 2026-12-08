@@ -9,6 +9,7 @@ import { renameFacultyAccents } from './bootstrap/faculty-accents';
 import { registerFacultyLoginRoutes } from './bootstrap/faculty-logins';
 import { registerLoginStatsRoute } from './bootstrap/login-stats';
 import { registerReportRoutes } from './bootstrap/reports';
+import { registerContentHealthRoutes } from './bootstrap/content-health';
 import { ensurePublicPermissions } from './bootstrap/public-permissions';
 import { ensureAdminRoles, registerConditions } from './bootstrap/roles';
 import { ensureRevalidateWebhook } from './bootstrap/revalidate-webhook';
@@ -29,6 +30,7 @@ export default {
     registerDashboardRoutes(strapi);
     registerFacultyLoginRoutes(strapi);
     registerReportRoutes(strapi);
+    registerContentHealthRoutes(strapi);
     registerLoginStatsRoute(strapi);
   },
 

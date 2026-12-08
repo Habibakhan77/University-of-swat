@@ -92,7 +92,7 @@ function groupByDepartment<T extends DeptRow>(rows: T[]): Map<string, T[]> {
 }
 
 /** Pakistan date (YYYY-MM-DD) for file names; the university works in PKT. */
-const pktDate = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(d);
+export const pktDate = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(d);
 
 export async function buildDepartmentReport(strapi: Core.Strapi, scope: { all: true } | { departmentIds: string[] }): Promise<DepartmentReport> {
   const departments = (await strapi.db.query(DEPARTMENT).findMany({
@@ -177,7 +177,7 @@ export async function buildDepartmentReport(strapi: Core.Strapi, scope: { all: t
 /* ---------- CSV ---------- */
 
 /** RFC 4180 quoting, and a leading apostrophe so Excel never runs a name as a formula. */
-function csvCell(value: string | number): string {
+export function csvCell(value: string | number): string {
   let s = String(value);
   if (typeof value === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -196,8 +196,8 @@ export function toCsv(report: DepartmentReport): string {
 /* ---------- Excel ---------- */
 
 /** Crest green (frontend forest-700) and its lightest tint (forest-50), as Excel ARGB. */
-const BRAND_GREEN = 'FF0F4D32';
-const BRAND_TINT = 'FFEFF7F2';
+export const BRAND_GREEN = 'FF0F4D32';
+export const BRAND_TINT = 'FFEFF7F2';
 /** Arabic-script letters (Urdu included): such names are right-aligned and read right to left. */
 const RTL_SCRIPT = /[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/;
 
