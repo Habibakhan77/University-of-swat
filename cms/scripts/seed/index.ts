@@ -29,10 +29,8 @@ import { ABOUT, ADMISSIONS, DEPARTMENT_MERIT_FORMULAS, HERO_SLIDES, HOMEPAGE, PA
  * the part of the photo that must stay in view when the hero crops it to a wide or tall frame.
  */
 export const HERO_PHOTOS: Record<(typeof HERO_SLIDES)[number]['key'], { photo: PhotoKey; focalPoint: string }> = {
-  campus: { photo: 'mainGateGreyIllustration', focalPoint: '64% 58%' }, // both towers and the lettering in frame at every width
-  gate: { photo: 'mainGate', focalPoint: '50% 70%' }, // the real gate, the campus road and the hills
-  admissions: { photo: 'campusMountains', focalPoint: '55% 60%' }, // the academic block and the snowy peak
-  research: { photo: 'mainCampus', focalPoint: '50% 50%' }, // academic blocks, lawns and misty hills
+  welcome: { photo: 'mainGateGreyIllustration', focalPoint: '64% 58%' }, // the drawn gate with the bus: both towers and the lettering in frame
+  valley: { photo: 'mainGate', focalPoint: '50% 70%' }, // the real aerial photo of the gate, the campus road and the hills
 };
 
 /**

@@ -3,8 +3,25 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { Locale } from "@/i18n/routing";
 import type { FacultyAccent } from "./academics";
 import { toFacultyAccent } from "./academics-model";
-import { guarded, loads, localizedList, localizedSingle, populateImage, safely, toImage, toRealImage, type Doc, type Loaded } from "./query";
-import { normalizeHref, isExternalHref, toNavLink, type NavLink, type SiteImage } from "./site";
+import {
+  guarded,
+  loads,
+  localizedList,
+  localizedSingle,
+  populateImage,
+  safely,
+  toImage,
+  toRealImage,
+  type Doc,
+  type Loaded,
+} from "./query";
+import {
+  normalizeHref,
+  isExternalHref,
+  toNavLink,
+  type NavLink,
+  type SiteImage,
+} from "./site";
 import type { StrapiLink, StrapiMedia } from "./types";
 import { getVcMessage } from "./vc-message";
 
@@ -156,7 +173,11 @@ export interface HomeContent {
   };
   facultiesIntro: string | null;
   partners: Partner[];
-  seo: { title: string | null; description: string | null; image: SiteImage | null };
+  seo: {
+    title: string | null;
+    description: string | null;
+    image: SiteImage | null;
+  };
   lang: Locale;
 }
 
@@ -167,13 +188,13 @@ export interface EventsAndNotices {
 
 /* ---------- Strapi shapes (only what is read) ---------- */
 
-
 interface StrapiHomepage extends Doc {
   quickActions: StrapiLink[];
   applyCardImage: StrapiMedia | null;
   admissionsImage: StrapiMedia | null;
   statsImage: StrapiMedia | null;
-  pathwayPhotos: { audience: PathwayAudience; image: StrapiMedia | null }[] | null;
+  pathwayPhotos:
+    { audience: PathwayAudience; image: StrapiMedia | null }[] | null;
   admissionsLinks: StrapiLink[] | null;
   admissionsBanner: {
     isVisible: boolean | null;
@@ -190,8 +211,18 @@ interface StrapiHomepage extends Doc {
   facultiesIntro: string | null;
   campusesHeading: string | null;
   partnersHeading: string | null;
-  partners: { name: string; logo: StrapiMedia | null; url: string | null; country: string | null; mouYear: number | null }[];
-  seo: { metaTitle: string | null; metaDescription: string | null; ogImage: StrapiMedia | null } | null;
+  partners: {
+    name: string;
+    logo: StrapiMedia | null;
+    url: string | null;
+    country: string | null;
+    mouYear: number | null;
+  }[];
+  seo: {
+    metaTitle: string | null;
+    metaDescription: string | null;
+    ogImage: StrapiMedia | null;
+  } | null;
 }
 
 interface StrapiHeroSlide extends Doc {
@@ -199,6 +230,8 @@ interface StrapiHeroSlide extends Doc {
   subtitle: string | null;
   image: StrapiMedia | null;
   focalPoint?: string | null;
+  /** False hides the image's credit label on this slide. */
+  showImageCredit?: boolean | null;
   ctaLabel: string | null;
   ctaUrl: string | null;
   secondaryCtaLabel: string | null;
@@ -246,30 +279,53 @@ interface StrapiCampus extends Doc {
   image: StrapiMedia | null;
 }
 
-
 /* ---------- Helpers ---------- */
 
 const TIME_ZONE = "Asia/Karachi";
 const intlLocale: Record<Locale, string> = { en: "en-GB", ur: "ur-PK" };
 
 const formatters = (locale: Locale) => ({
-  date: new Intl.DateTimeFormat(intlLocale[locale], { day: "numeric", month: "short", year: "numeric", timeZone: TIME_ZONE }),
-  day: new Intl.DateTimeFormat(intlLocale[locale], { day: "numeric", timeZone: TIME_ZONE }),
-  month: new Intl.DateTimeFormat(intlLocale[locale], { month: "short", timeZone: TIME_ZONE }),
-  time: new Intl.DateTimeFormat(intlLocale[locale], { hour: "numeric", minute: "2-digit", hour12: true, timeZone: TIME_ZONE }),
-  long: new Intl.DateTimeFormat(intlLocale[locale], { day: "numeric", month: "long", year: "numeric", timeZone: TIME_ZONE }),
+  date: new Intl.DateTimeFormat(intlLocale[locale], {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: TIME_ZONE,
+  }),
+  day: new Intl.DateTimeFormat(intlLocale[locale], {
+    day: "numeric",
+    timeZone: TIME_ZONE,
+  }),
+  month: new Intl.DateTimeFormat(intlLocale[locale], {
+    month: "short",
+    timeZone: TIME_ZONE,
+  }),
+  time: new Intl.DateTimeFormat(intlLocale[locale], {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: TIME_ZONE,
+  }),
+  long: new Intl.DateTimeFormat(intlLocale[locale], {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: TIME_ZONE,
+  }),
 });
 
 /** A plain date ("2026-11-06") is a calendar day, so it is formatted at noon in Pakistan time. */
 /** Pakistan has no daylight saving: local midnight is always 19:00 UTC the day before. */
-const isMidnightInPakistan = (date: Date) => (date.getTime() + 5 * 3_600_000) % 86_400_000 === 0;
+const isMidnightInPakistan = (date: Date) =>
+  (date.getTime() + 5 * 3_600_000) % 86_400_000 === 0;
 
-const calendarDay = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00+05:00` : iso);
-
+const calendarDay = (iso: string) =>
+  new Date(iso.length === 10 ? `${iso}T12:00:00+05:00` : iso);
 
 /** Only "x% y%" with both values 0–100 (Strapi validates the same pattern); anything else is centred. */
 function toFocalPoint(value: string | null | undefined): string {
-  return value && /^(100|[1-9]?\d)% (100|[1-9]?\d)%$/.test(value) ? value : "50% 50%";
+  return value && /^(100|[1-9]?\d)% (100|[1-9]?\d)%$/.test(value)
+    ? value
+    : "50% 50%";
 }
 
 function toCta(label: string | null, url: string | null): Cta | null {
@@ -277,8 +333,6 @@ function toCta(label: string | null, url: string | null): Cta | null {
   const href = normalizeHref(url);
   return { label, href, external: isExternalHref(href) };
 }
-
-
 
 const postFields = {
   "fields[0]": "title",
@@ -317,7 +371,15 @@ async function loadHome(locale: Locale): Promise<Loaded<HomeContent | null>> {
         ...populateImage("applyCardImage"),
         ...populateImage("admissionsImage"),
         ...populateImage("statsImage"),
-        ...Object.fromEntries(Object.entries(populateImage("image")).map(([k, v]) => [k.replace("populate[image]", "populate[pathwayPhotos][populate][image]"), v])),
+        ...Object.fromEntries(
+          Object.entries(populateImage("image")).map(([k, v]) => [
+            k.replace(
+              "populate[image]",
+              "populate[pathwayPhotos][populate][image]",
+            ),
+            v,
+          ]),
+        ),
         "populate[admissionsBanner]": true,
         "populate[admissionsLinks]": true,
         "populate[partners][populate][logo][fields][0]": "url",
@@ -352,7 +414,9 @@ async function loadHome(locale: Locale): Promise<Loaded<HomeContent | null>> {
               text: b.text,
               cta: toCta(b.buttonLabel, b.buttonUrl),
               deadline: b.deadline,
-              deadlineLabel: b.deadline ? fmt.long.format(new Date(b.deadline)) : null,
+              deadlineLabel: b.deadline
+                ? fmt.long.format(new Date(b.deadline))
+                : null,
             }
           : null,
       headings: {
@@ -369,7 +433,10 @@ async function loadHome(locale: Locale): Promise<Loaded<HomeContent | null>> {
         country: p.country,
         year: p.mouYear,
         href: p.url ? normalizeHref(p.url) : null,
-        logo: p.logo && !p.logo.url.includes("placeholder") ? toImage(p.logo, p.name) : null,
+        logo:
+          p.logo && !p.logo.url.includes("placeholder")
+            ? toImage(p.logo, p.name)
+            : null,
       })),
       seo: {
         title: data.seo?.metaTitle ?? null,
@@ -390,11 +457,13 @@ export function splitHighlight(title: string): TitlePart[] {
   const re = /\*([^*]+)\*/g;
   let last = 0;
   for (const m of title.matchAll(re)) {
-    if (m.index > last) parts.push({ text: title.slice(last, m.index), highlight: false });
+    if (m.index > last)
+      parts.push({ text: title.slice(last, m.index), highlight: false });
     parts.push({ text: m[1], highlight: true });
     last = m.index + m[0].length;
   }
-  if (last < title.length) parts.push({ text: title.slice(last), highlight: false });
+  if (last < title.length)
+    parts.push({ text: title.slice(last), highlight: false });
   return parts.filter((p) => p.text.length > 0);
 }
 
@@ -410,17 +479,25 @@ async function loadHeroSlides(locale: Locale): Promise<Loaded<HeroSlide[]>> {
       locale,
       6,
     );
-    return slides.map((s) => ({
-      id: s.documentId,
-      title: splitHighlight(s.title).map((p) => p.text).join(""),
-      titleParts: splitHighlight(s.title),
-      subtitle: s.subtitle,
-      image: toImage(s.image),
-      focalPoint: toFocalPoint(s.focalPoint),
-      primary: toCta(s.ctaLabel, s.ctaUrl),
-      secondary: toCta(s.secondaryCtaLabel, s.secondaryCtaUrl),
-      lang: s.lang,
-    }));
+    return slides.map((s) => {
+      const image = toImage(s.image);
+      return {
+        id: s.documentId,
+        title: splitHighlight(s.title)
+          .map((p) => p.text)
+          .join(""),
+        titleParts: splitHighlight(s.title),
+        subtitle: s.subtitle,
+        image:
+          image && s.showImageCredit === false
+            ? { ...image, credit: null }
+            : image,
+        focalPoint: toFocalPoint(s.focalPoint),
+        primary: toCta(s.ctaLabel, s.ctaUrl),
+        secondary: toCta(s.secondaryCtaLabel, s.secondaryCtaUrl),
+        lang: s.lang,
+      };
+    });
   });
 }
 
@@ -431,10 +508,22 @@ async function loadStats(locale: Locale): Promise<Loaded<StatItem[]>> {
   cacheLife("max");
 
   return guarded(`stats (${locale})`, async () => {
-    const stats = await localizedList<StrapiStat>("/stats", { "sort[0]": "order:asc" }, locale, 8);
+    const stats = await localizedList<StrapiStat>(
+      "/stats",
+      { "sort[0]": "order:asc" },
+      locale,
+      8,
+    );
     return stats
       .filter((s) => typeof s.value === "number")
-      .map((s) => ({ id: s.documentId, label: s.label, source: s.source, value: s.value ?? 0, suffix: s.suffix, icon: s.icon }));
+      .map((s) => ({
+        id: s.documentId,
+        label: s.label,
+        source: s.source,
+        value: s.value ?? 0,
+        suffix: s.suffix,
+        icon: s.icon,
+      }));
   });
 }
 
@@ -454,7 +543,12 @@ async function loadNews(locale: Locale): Promise<Loaded<NewsItem[]>> {
     };
     const [latest, flagged] = await Promise.all([
       localizedList<StrapiPost>("/posts", query, locale, 4),
-      localizedList<StrapiPost>("/posts", { ...query, "filters[isFeatured][$eq]": true }, locale, 1),
+      localizedList<StrapiPost>(
+        "/posts",
+        { ...query, "filters[isFeatured][$eq]": true },
+        locale,
+        1,
+      ),
     ]);
     const toItem = (p: (typeof latest)[number]): NewsItem => ({
       ...toNotice(p, locale),
@@ -463,9 +557,14 @@ async function loadNews(locale: Locale): Promise<Loaded<NewsItem[]>> {
       featured: p.isFeatured === true,
     });
     // Topped-up English items can arrive after newer Urdu ones; keep the list newest first.
-    const items = latest.map(toItem).sort((a, b) => b.date.localeCompare(a.date));
+    const items = latest
+      .map(toItem)
+      .sort((a, b) => b.date.localeCompare(a.date));
     // Lead story: the newest post marked Featured in Strapi, else the newest with a photo, else the newest.
-    const lead = (flagged[0] ? toItem(flagged[0]) : undefined) ?? items.find((i) => i.image) ?? items[0];
+    const lead =
+      (flagged[0] ? toItem(flagged[0]) : undefined) ??
+      items.find((i) => i.image) ??
+      items[0];
     if (!lead) return [];
     return [lead, ...items.filter((i) => i.id !== lead.id).slice(0, 3)];
   });
@@ -476,7 +575,9 @@ async function loadNews(locale: Locale): Promise<Loaded<NewsItem[]>> {
  * empty. "Now" is read inside the cache, so it is the time the section was last rendered (at most an
  * hour ago, via cacheLife "hours").
  */
-async function loadEventsAndNotices(locale: Locale): Promise<Loaded<EventsAndNotices>> {
+async function loadEventsAndNotices(
+  locale: Locale,
+): Promise<Loaded<EventsAndNotices>> {
   "use cache";
   cacheTag("posts", `posts:${locale}`);
   cacheLife("hours");
@@ -498,7 +599,11 @@ async function loadEventsAndNotices(locale: Locale): Promise<Loaded<EventsAndNot
       // The latest announcements (the old "Show in ticker" flag is gone with the ticker).
       localizedList<StrapiPost>(
         "/posts",
-        { "filters[category][$eq]": "announcement", "sort[0]": "date:desc", ...postFields },
+        {
+          "filters[category][$eq]": "announcement",
+          "sort[0]": "date:desc",
+          ...postFields,
+        },
         locale,
         5,
       ),
@@ -506,7 +611,9 @@ async function loadEventsAndNotices(locale: Locale): Promise<Loaded<EventsAndNot
 
     const now = Date.now();
     const fmt = formatters(locale);
-    const withStart = events.filter((e): e is typeof e & { eventStart: string } => Boolean(e.eventStart));
+    const withStart = events.filter(
+      (e): e is typeof e & { eventStart: string } => Boolean(e.eventStart),
+    );
     /**
      * Upcoming until the event is over: its end time, or the end of its last day when only the day is known
      * (a day-only event is "Upcoming" on the day itself, and 3–5 February stays upcoming until the 5th ends).
@@ -573,7 +680,9 @@ async function loadFaculties(locale: Locale): Promise<Loaded<FacultyCard[]>> {
       href: `/academics/${f.slug}`,
       summary: f.summary,
       // Placeholder images are replaced by a drawn card in the faculty accent (see FacultyArt).
-      image: f.image?.name.toLowerCase().startsWith("placeholder") ? null : toImage(f.image),
+      image: f.image?.name.toLowerCase().startsWith("placeholder")
+        ? null
+        : toImage(f.image),
       accent: toFacultyAccent(f.accent),
       icon: f.icon,
       departments: f.departments?.length ?? 0,
@@ -608,7 +717,9 @@ async function loadCampuses(locale: Locale): Promise<Loaded<CampusCard[]>> {
       href: `/about#${c.slug}`,
       summary: c.summary,
       // A placeholder is replaced by a drawn card (see CampusesSection) until a real photo is uploaded.
-      image: c.image?.name.toLowerCase().startsWith("placeholder") ? null : toImage(c.image),
+      image: c.image?.name.toLowerCase().startsWith("placeholder")
+        ? null
+        : toImage(c.image),
       established: c.establishedYear,
       lang: c.lang,
     }));
@@ -618,17 +729,29 @@ async function loadCampuses(locale: Locale): Promise<Loaded<CampusCard[]>> {
 /* ---------- Public API ---------- */
 
 export async function getHomepageData(locale: Locale) {
-  const [home, slides, stats, news, eventsAndNotices, vc, faculties, campuses] = await Promise.all([
-    safely("homepage", null, () => loadHome(locale)),
-    safely("hero slides", [], () => loadHeroSlides(locale)),
-    safely("stats", [], () => loadStats(locale)),
-    safely("news", [], () => loadNews(locale)),
-    safely("events", { events: [], announcements: [] }, () => loadEventsAndNotices(locale)),
-    getVcMessage(locale),
-    safely("faculties", [], () => loadFaculties(locale)),
-    safely("campuses", [], () => loadCampuses(locale)),
-  ]);
-  return { home, slides, stats, news, ...eventsAndNotices, vc, faculties, campuses };
+  const [home, slides, stats, news, eventsAndNotices, vc, faculties, campuses] =
+    await Promise.all([
+      safely("homepage", null, () => loadHome(locale)),
+      safely("hero slides", [], () => loadHeroSlides(locale)),
+      safely("stats", [], () => loadStats(locale)),
+      safely("news", [], () => loadNews(locale)),
+      safely("events", { events: [], announcements: [] }, () =>
+        loadEventsAndNotices(locale),
+      ),
+      getVcMessage(locale),
+      safely("faculties", [], () => loadFaculties(locale)),
+      safely("campuses", [], () => loadCampuses(locale)),
+    ]);
+  return {
+    home,
+    slides,
+    stats,
+    news,
+    ...eventsAndNotices,
+    vc,
+    faculties,
+    campuses,
+  };
 }
 
 export type HomepageData = Awaited<ReturnType<typeof getHomepageData>>;
@@ -642,7 +765,10 @@ export async function getHomepageSeo(locale: Locale) {
 }
 
 /** One of the homepage's pathway photos (Homepage → Pathway photos in Strapi), reused as a page photo. */
-export async function getPathwayPhoto(locale: Locale, audience: PathwayAudience): Promise<SiteImage | null> {
+export async function getPathwayPhoto(
+  locale: Locale,
+  audience: PathwayAudience,
+): Promise<SiteImage | null> {
   const home = await safely("homepage", null, () => loadHome(locale));
   return home?.pathwayPhotos[audience] ?? null;
 }
@@ -653,7 +779,12 @@ export async function getStats(locale: Locale): Promise<StatItem[]> {
 }
 
 /** Partners and MoUs (edited on the Homepage entry), also listed on the About page. */
-export async function getPartners(locale: Locale): Promise<{ title: string | null; partners: Partner[] }> {
+export async function getPartners(
+  locale: Locale,
+): Promise<{ title: string | null; partners: Partner[] }> {
   const home = await safely("homepage", null, () => loadHome(locale));
-  return { title: home?.headings.partners ?? null, partners: home?.partners ?? [] };
+  return {
+    title: home?.headings.partners ?? null,
+    partners: home?.partners ?? [],
+  };
 }

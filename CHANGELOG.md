@@ -2332,3 +2332,14 @@ strings need native review.
   and Faculty (DCST teacher), with an amber "Demo mode – disabled on the live server" badge. Logins come only from
   `DEMO_<ROLE>_EMAIL` / `DEMO_<ROLE>_PASSWORD` in `cms/.env`. With demo mode off the endpoint doesn't exist and
   the panel is not on the page.
+
+## Homepage hero: two slides (8 Dec 2026)
+
+- The hero has exactly two slides. Slide 1, the drawn main gate with the university bus: "Welcome to the
+  University of Swat", Charbagh subtitle, "Explore campus life" / "Find us", no credit label. Slide 2, the real
+  aerial photo of the gate: "Knowledge rooted in the valley", "Explore programs" / "Our story", "Photo: University
+  of Swat". Urdu texts swapped the same way; two dots; slow auto-play, paused on hover, never with reduced motion.
+- New Hero Slide field "Show image credit" (default on; shared by both languages) hides the credit label per slide.
+- The seed creates only these two slides. `npm run hero-slides` (replaces `hero-photos`) makes an existing
+  database match: texts, photos, focal points and the credit switch on every row, deletes any other slides and
+  refreshes the website. Ran on the dev database: slides 3 and 4 deleted.

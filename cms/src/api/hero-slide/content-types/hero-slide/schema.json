@@ -46,6 +46,16 @@
         }
       }
     },
+    "showImageCredit": {
+      "type": "boolean",
+      "default": true,
+      "required": false,
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
     "focalPoint": {
       "type": "string",
       "default": "50% 50%",

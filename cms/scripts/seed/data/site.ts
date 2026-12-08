@@ -253,37 +253,22 @@ export const PARTNERS = [
 ];
 
 /**
- * Homepage hero, one slide per campus photo (see HERO_PHOTOS in index.ts). The eyebrow above every slide is
- * the site name from Site Settings ("University of Swat" / "جامعہ سوات"), rendered once as the page h1.
- * Words between *asterisks* in a title are highlighted (on their own line when they end the
- * title); the asterisks themselves are never displayed.
+ * Homepage hero: exactly these two slides, in this order (photos and focal points in HERO_PHOTOS, index.ts).
+ * `npm run hero-slides` makes an existing database match. The eyebrow above every slide is the site name from
+ * Site Settings ("University of Swat" / "جامعہ سوات"), rendered once as the page h1. Words between *asterisks*
+ * in a title are highlighted (on their own line when they end the title); the asterisks are never displayed.
+ * `showImageCredit: false` hides the image's credit label on that slide.
  */
 export const HERO_SLIDES = [
   {
-    key: 'campus',
-    title: 'Knowledge rooted *in the valley*',
-    subtitle:
-      'A public university serving Swat and the Malakand Division since 2010, with programs from languages and law to computing and health sciences.',
-    ctaLabel: 'Explore programs',
-    ctaUrl: '/academics/programs',
-    secondaryCtaLabel: 'Our story',
-    secondaryCtaUrl: '/about',
-    ur: {
-      title: 'علم، *وادیٔ سوات کے دامن میں*',
-      subtitle:
-        '2010 سے سوات اور ملاکنڈ ڈویژن کی خدمت کرنے والی سرکاری جامعہ، زبانوں اور قانون سے لے کر کمپیوٹنگ اور صحت کے علوم تک۔',
-      ctaLabel: 'پروگرام دیکھیں',
-      secondaryCtaLabel: 'ہمارے بارے میں',
-    },
-  },
-  {
-    key: 'gate',
+    key: 'welcome',
     title: 'Welcome to the *University of Swat*',
     subtitle: 'Our Main Campus stands at Charbagh, at the foot of the green hills of the Swat valley.',
     ctaLabel: 'Explore campus life',
     ctaUrl: '/campus-life',
     secondaryCtaLabel: 'Find us',
     secondaryCtaUrl: '/contact',
+    showImageCredit: false,
     ur: {
       title: 'جامعہ سوات میں *خوش آمدید*',
       subtitle: 'ہمارا مرکزی کیمپس چارباغ میں، وادیٔ سوات کی سرسبز پہاڑیوں کے دامن میں واقع ہے۔',
@@ -292,35 +277,21 @@ export const HERO_SLIDES = [
     },
   },
   {
-    key: 'admissions',
-    title: 'Begin your *journey here*',
-    subtitle: 'Find your program, check eligibility and fees, and follow every step from application to merit list.',
-    ctaLabel: 'Explore admissions',
-    ctaUrl: '/admissions',
-    secondaryCtaLabel: 'Merit lists',
-    secondaryCtaUrl: 'https://cms1.uswat.edu.pk/admission/program/list/final',
-    ur: {
-      title: 'اپنا سفر *یہیں سے شروع کریں*',
-      subtitle: 'اپنا پروگرام منتخب کریں، اہلیت اور فیس دیکھیں، اور درخواست سے میرٹ لسٹ تک ہر مرحلہ آسانی سے مکمل کریں۔',
-      ctaLabel: 'داخلے',
-      secondaryCtaLabel: 'میرٹ لسٹ',
-    },
-  },
-  {
-    key: 'research',
-    title: 'Research that *serves the region*',
+    key: 'valley',
+    title: 'Knowledge rooted *in the valley*',
     subtitle:
-      'From Gandhara heritage to climate and public health, our faculty and students work on questions that matter to Swat and beyond.',
-    ctaLabel: 'Research at UoS',
-    ctaUrl: '/research',
-    secondaryCtaLabel: 'Latest news',
-    secondaryCtaUrl: '/news',
+      'A public university serving Swat and the Malakand Division since 2010, with programs from languages and law to computing and health sciences.',
+    ctaLabel: 'Explore programs',
+    ctaUrl: '/academics/programs',
+    secondaryCtaLabel: 'Our story',
+    secondaryCtaUrl: '/about',
+    showImageCredit: true,
     ur: {
-      title: 'خطے کی خدمت کے لیے *تحقیق*',
+      title: 'علم، *وادیٔ سوات کے دامن میں*',
       subtitle:
-        'گندھارا کے ورثے سے لے کر ماحولیات اور صحتِ عامہ تک، ہمارے اساتذہ اور طلبہ سوات اور اس سے آگے کے اہم سوالات پر کام کر رہے ہیں۔',
-      ctaLabel: 'تحقیق',
-      secondaryCtaLabel: 'تازہ خبریں',
+        '2010 سے سوات اور ملاکنڈ ڈویژن کی خدمت کرنے والی سرکاری جامعہ، زبانوں اور قانون سے لے کر کمپیوٹنگ اور صحت کے علوم تک۔',
+      ctaLabel: 'پروگرام دیکھیں',
+      secondaryCtaLabel: 'ہمارے بارے میں',
     },
   },
 ];
