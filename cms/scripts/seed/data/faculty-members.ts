@@ -89,7 +89,9 @@ export const FACULTY_LISTS: Record<string, FacultyListing> = {
       { name: 'Dr. Muhammad Suleman', designation: 'assistant_professor', title: 'Assistant Professor', email: 'suleman@uswat.edu.pk', photo: 'https://uswat.edu.pk/wp-content/uploads/2024/01/IMG_0486-e1705396261692-150x150.jpg' },
       { name: 'Dr. Zafar Ali', designation: 'assistant_professor', title: 'Assistant Professor', email: 'zafar@uswat.edu.pk', photo: 'https://uswat.edu.pk/wp-content/uploads/2019/09/Zafar-Ali_-002-e1621578610164-150x150.jpg' },
       { name: 'Dr. Arshad Iqbal', designation: 'assistant_professor', title: 'Assistant Professor of Biotechnology (TTS)', email: 'arshad.iqbal@uswat.edu.pk', photo: 'https://uswat.edu.pk/wp-content/uploads/2019/09/Arshad-Iqbal-150x150.jpg' },
-      { name: 'Mr. Ishaq Khan', designation: 'lecturer', title: 'Lecturer', photo: 'https://uswat.edu.pk/wp-content/uploads/2020/03/ishaq.png' },
+      // "Dr." since 8 Dec 2026: the department page now lists him as "Dr. Ishaq Khan" (it published "Mr." on
+      // 12 Nov). Source: https://uswat.edu.pk/department-of-biotechnology-genetics-forensic-and-microbiology/
+      { name: 'Dr. Ishaq Khan', designation: 'lecturer', title: 'Lecturer', photo: 'https://uswat.edu.pk/wp-content/uploads/2020/03/ishaq.png' },
       { name: 'Mr. Murad Ali', designation: 'lecturer', title: 'Lecturer', email: 'murad@uswat.edu.pk', photo: 'https://uswat.edu.pk/wp-content/uploads/2020/03/murad.png' },
       { name: 'Dr. Sadia Akbar', designation: 'lecturer', title: 'Lecturer', roles: ['Gold Medalist'], email: 'sadia@uswat.edu.pk', photo: 'https://uswat.edu.pk/wp-content/uploads/2025/04/WhatsApp-Image-2025-04-11-at-09.46.47-e1744347361177-150x150.jpeg' },
       { name: 'Dr. Murad Rahat', designation: 'assistant_professor', title: 'Assistant Professor (Fixed Pay)', email: 'muradrahat@uswat.edu.pk', photo: 'https://uswat.edu.pk/wp-content/uploads/2024/07/Picture-2-150x150.jpg' },
