@@ -92,6 +92,13 @@ function truncate(text: string, max: number): string {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), max - 20))}…`;
 }
 
+/** An absolute URL on this website (structured data needs full URLs; media paths like /uploads/… are relative). */
+export function absoluteUrl(url: string): string;
+export function absoluteUrl(url: string | null | undefined): string | undefined;
+export function absoluteUrl(url: string | null | undefined): string | undefined {
+  return url ? new URL(url, `${SITE_URL}/`).toString() : undefined;
+}
+
 /** JSON-LD script props, with "<" escaped so CMS text can never close the script tag. */
 export function jsonLd(data: unknown) {
   return { __html: JSON.stringify(data).replace(/</g, "\\u003c") };

@@ -8,7 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import { displaySerif } from "@/lib/hero-font";
 import { parseQualifications } from "@/lib/qualifications";
-import { jsonLd, localePath, pageMetadata, SITE_URL } from "@/lib/seo";
+import { absoluteUrl, jsonLd, localePath, pageMetadata, SITE_URL } from "@/lib/seo";
 import {
   OFFLINE_SLUG,
   directoryHref,
@@ -304,7 +304,7 @@ export default async function FacultyProfilePage({ params }: Props) {
         name: member.name.value,
         url,
         jobTitle: designation,
-        image: member.photo?.src,
+        image: absoluteUrl(member.photo?.src),
         email: member.email ?? undefined,
         telephone: member.phone ?? undefined,
         sameAs: [

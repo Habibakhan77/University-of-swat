@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@/i18n/locale";
 import { routing, type Locale } from "@/i18n/routing";
 import { searchHref } from "@/lib/search/model";
-import { homeSocialImage, localePath, pageMetadata, SITE_URL } from "@/lib/seo";
+import { absoluteUrl, homeSocialImage, localePath, pageMetadata, SITE_URL } from "@/lib/seo";
 import { buildPathways } from "@/lib/pathways";
 import { getAcademicIndex, langAttr, levelGroupOf, programsHref } from "@/lib/strapi/academics";
 import { getAdmissionsPage } from "@/lib/strapi/admissions";
@@ -64,8 +64,8 @@ function structuredData(chrome: SiteChrome | null, locale: Locale) {
         alternateName: chrome.shortName ?? undefined,
         url: home,
         description: chrome.tagline ?? undefined,
-        logo: chrome.logo?.src,
-        image: chrome.logo?.src,
+        logo: absoluteUrl(chrome.logo?.src),
+        image: absoluteUrl(chrome.logo?.src),
         email: chrome.contact.email ?? undefined,
         telephone: chrome.contact.phone ?? undefined,
         address: chrome.contact.address

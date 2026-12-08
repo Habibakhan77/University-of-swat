@@ -7,7 +7,7 @@ import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
-import { jsonLd, localePath, pageMetadata, SITE_URL } from "@/lib/seo";
+import { absoluteUrl, jsonLd, localePath, pageMetadata, SITE_URL } from "@/lib/seo";
 import { langAttr, OFFLINE_SLUG } from "@/lib/strapi/academics-model";
 import { blocksToText } from "@/lib/strapi/blocks";
 import { formatDateTime, formatDay, getPosts, newsHref, schemaDateTime, postsLoaded } from "@/lib/strapi/notices";
@@ -93,7 +93,7 @@ export default async function PostPage({ params }: Props) {
               addressCountry: "PK",
             },
           },
-          image: image ? [image.src] : undefined,
+          image: image ? [absoluteUrl(image.src)] : undefined,
           organizer: {
             "@type": "CollegeOrUniversity",
             name: tCommon("siteName"),
@@ -108,7 +108,7 @@ export default async function PostPage({ params }: Props) {
           description: post.excerpt?.value,
           datePublished: post.date,
           inLanguage: post.title.lang === "ur" ? "ur-PK" : "en-PK",
-          image: image ? [image.src] : [new URL("/api/og", SITE_URL).toString()],
+          image: image ? [absoluteUrl(image.src)] : [new URL("/api/og", SITE_URL).toString()],
           mainEntityOfPage: url,
           articleSection: t(`categories.${post.category}`),
           author: { "@type": "CollegeOrUniversity", name: tCommon("siteName"), url: SITE_URL },
