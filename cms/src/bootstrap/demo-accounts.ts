@@ -39,14 +39,38 @@ const ROLES: Array<Omit<DemoAccount, 'email' | 'password'>> = [
 
 export const isDemoMode = (): boolean => process.env.DEMO_MODE === 'true';
 
+/**
+ * A DEMO_* value: trimmed, and only up to the first whitespace. Two variables joined on one line of .env
+ * ("DEMO_X_EMAIL=a@b  DEMO_X_PASSWORD=secret") then can't put the password into the email.
+ */
+export const demoValue = (raw: string | undefined): string => raw?.trim().split(/\s+/)[0] ?? '';
+
 /** The roles whose email and password are both set in the environment. */
 export function demoAccounts(env: NodeJS.ProcessEnv = process.env): DemoAccount[] {
   return ROLES.flatMap((r) => {
     const prefix = `DEMO_${r.key.toUpperCase()}`;
-    const email = env[`${prefix}_EMAIL`]?.trim();
-    const password = env[`${prefix}_PASSWORD`];
+    const email = demoValue(env[`${prefix}_EMAIL`]);
+    const password = demoValue(env[`${prefix}_PASSWORD`]);
     return email && password ? [{ ...r, email, password }] : [];
   });
+}
+
+/** Startup warnings about the DEMO_* variables: names only, never values. */
+export function demoWarnings(env: NodeJS.ProcessEnv = process.env): string[] {
+  const warnings: string[] = [];
+  for (const r of ROLES) {
+    const prefix = `DEMO_${r.key.toUpperCase()}`;
+    const raw = env[`${prefix}_EMAIL`]?.trim() ?? '';
+    if (/[\s=]/.test(raw)) {
+      warnings.push(
+        `${prefix}_EMAIL contains a space or "=" (two variables on one line?): only the part before the first space is used. Put each DEMO_* variable on its own line in cms/.env.`,
+      );
+    }
+    if (Boolean(demoValue(env[`${prefix}_EMAIL`])) !== Boolean(demoValue(env[`${prefix}_PASSWORD`]))) {
+      warnings.push(`${r.role} is left out: set both ${prefix}_EMAIL and ${prefix}_PASSWORD.`);
+    }
+  }
+  return warnings;
 }
 
 export function registerDemoAccountsRoute(strapi: Core.Strapi): void {
@@ -55,17 +79,7 @@ export function registerDemoAccountsRoute(strapi: Core.Strapi): void {
   strapi.log.warn(
     `[demo] DEMO_MODE is on: the sign-in page shows ${accounts.length} demo login(s) with their passwords. Never enable it on the live server.`,
   );
-  // Names only, never values: which roles are missing half of their pair (one variable per line in .env).
-  const incomplete = ROLES.map((r) => `DEMO_${r.key.toUpperCase()}`).filter((p) => {
-    const email = process.env[`${p}_EMAIL`]?.trim();
-    const password = process.env[`${p}_PASSWORD`];
-    return Boolean(email) !== Boolean(password) || /\sDEMO_/.test(email ?? '');
-  });
-  if (incomplete.length) {
-    strapi.log.warn(
-      `[demo] Left out, set ${incomplete.map((p) => `${p}_EMAIL and ${p}_PASSWORD`).join(', ')} on separate lines in cms/.env.`,
-    );
-  }
+  for (const warning of demoWarnings()) strapi.log.warn(`[demo] ${warning}`);
   const handler = (ctx: { body: unknown; set(field: string, value: string): void }) => {
     ctx.set('Cache-Control', 'no-store');
     ctx.body = { accounts };

@@ -41,19 +41,79 @@ function typeInto(input: HTMLInputElement, value: string): void {
   input.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
-function signInAs(account: DemoAccount, button: HTMLButtonElement): void {
+/** Strapi's sign-in request (POST /admin/login), not /uswat/login-stats or the token refresh. */
+const isLoginRequest = (input: RequestInfo | URL, init?: RequestInit): boolean => {
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
+  return method === 'POST' && /\/admin\/login(?:[?#]|$)/.test(url);
+};
+
+/**
+ * Resolves with whether Strapi's next sign-in request succeeded: Strapi sends it with the browser's fetch, so
+ * fetch is wrapped while one demo sign-in is pending. False too if no request is sent (the form's own
+ * validation stopped it) or no answer comes in time.
+ */
+function nextLoginResult(): Promise<boolean> {
+  return new Promise((resolve) => {
+    const original = window.fetch;
+    let sent = false;
+    let done = false;
+    const finish = (ok: boolean) => {
+      if (done) return;
+      done = true;
+      if (window.fetch === wrapped) window.fetch = original;
+      resolve(ok);
+    };
+    const wrapped: typeof window.fetch = (input, init) => {
+      const response = original.call(window, input, init);
+      if (!done && isLoginRequest(input, init)) {
+        sent = true;
+        response.then(
+          (res) => finish(res.ok),
+          () => finish(false),
+        );
+      }
+      return response;
+    };
+    window.fetch = wrapped;
+    window.setTimeout(() => !sent && finish(false), 3000);
+    window.setTimeout(() => finish(false), 20000);
+  });
+}
+
+const NOT_FOUND = 'Demo account not found – create it in Settings → Users';
+
+function setBusy(panel: HTMLElement, button: HTMLButtonElement | null): void {
+  for (const b of panel.querySelectorAll<HTMLButtonElement>('.uswat-demo-button')) {
+    const busy = b === button;
+    b.disabled = button !== null;
+    if (busy) b.setAttribute('aria-busy', 'true');
+    else b.removeAttribute('aria-busy');
+    b.textContent = busy ? 'Signing in…' : (b.dataset.label ?? '');
+  }
+}
+
+/** Fills Strapi's sign-in form with the account and submits it; on failure says so under the card. */
+async function signInAs(account: DemoAccount, button: HTMLButtonElement, status: HTMLElement): Promise<void> {
+  const panel = button.closest<HTMLElement>('.uswat-demo');
   const form = document.querySelector<HTMLFormElement>('#strapi main form');
   const email = form?.querySelector<HTMLInputElement>('input[name="email"]');
   const password = form?.querySelector<HTMLInputElement>('input[name="password"]');
-  if (!form || !email || !password) return;
+  if (!panel || !form || !email || !password) return;
+  for (const s of panel.querySelectorAll('.uswat-demo-error')) s.textContent = '';
   typeInto(email, account.email);
   typeInto(password, account.password);
-  button.setAttribute('aria-busy', 'true');
+  setBusy(panel, button);
+  const result = nextLoginResult();
   // Let React apply the new values before Strapi's own submit handler reads them.
-  requestAnimationFrame(() => {
-    form.requestSubmit();
-    window.setTimeout(() => button.removeAttribute('aria-busy'), 4000);
-  });
+  await new Promise((r) => requestAnimationFrame(r));
+  form.requestSubmit();
+  if (await result) return; // Strapi opens the dashboard.
+  setBusy(panel, null);
+  status.textContent = NOT_FOUND;
+  // Don't leave the demo password in the form.
+  typeInto(password, '');
+  button.focus();
 }
 
 function el(tag: string, className: string, text?: string): HTMLElement {
@@ -80,11 +140,15 @@ export function demoPanel(accounts: DemoAccount[]): HTMLElement {
     icon.setAttribute('aria-hidden', 'true');
     const text = el('div', 'uswat-demo-text');
     text.append(el('p', 'uswat-demo-role', a.role), el('p', 'uswat-demo-can', a.can));
-    const button = el('button', 'uswat-demo-button', `Sign in as ${a.short}`) as HTMLButtonElement;
+    const label = `Sign in as ${a.short}`;
+    const button = el('button', 'uswat-demo-button', label) as HTMLButtonElement;
     button.type = 'button';
+    button.dataset.label = label;
     button.setAttribute('aria-label', `Sign in as ${a.role}`);
-    button.addEventListener('click', () => signInAs(a, button));
-    item.append(icon, text, button);
+    const status = el('p', 'uswat-demo-error');
+    status.setAttribute('role', 'alert');
+    button.addEventListener('click', () => void signInAs(a, button, status));
+    item.append(icon, text, button, status);
     list.append(item);
   }
   panel.append(head, list);
@@ -206,9 +270,45 @@ ${Object.entries(ICONS)
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
-.uswat-login .uswat-demo-button[aria-busy='true'] {
-  opacity: 0.7;
+.uswat-login .uswat-demo-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.uswat-login .uswat-demo-button[aria-busy] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  opacity: 1;
   cursor: progress;
+}
+.uswat-login .uswat-demo-button[aria-busy]::before {
+  content: '';
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: uswat-demo-spin 0.8s linear infinite;
+}
+@keyframes uswat-demo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .uswat-login .uswat-demo-button[aria-busy]::before {
+    animation-duration: 2.4s;
+  }
+}
+.uswat-login .uswat-demo-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--link);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.uswat-login .uswat-demo-error:empty {
+  display: none;
 }
 /* Phones: the button goes under the text. */
 @media (max-width: 560px) {
