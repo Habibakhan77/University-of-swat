@@ -2281,3 +2281,35 @@ Our own design, real data only. New Urdu strings need native review.
 - **Strapi**: new role *Admissions Editor* (Admissions Page + admissions FAQs; `ROLES_VERSION` 6), Quick action
   *Edit admissions page*, sign-in email placeholder `name@uswat.edu.pk`. `npm run admissions-extras` adds the new
   content to an existing database without a reseed.
+
+## Admin improvements: role dashboards, content health, department objectives (8 Dec 2026)
+
+Inside Strapi, our own design. No permission changes except menu items hidden for Faculty Members; new Urdu
+strings need native review.
+
+- **Content health** (left menu, Super Admin, Media Cell and Department Editors; `GET /uswat/content-health`,
+  `/csv`, `/xlsx`): one row per department with faculty, faculty without photo, without research interests,
+  programs, news in the last 6 months, latest news, publications and last update, and a green / amber / red
+  score with its reasons ("no news for 8 months", "3 faculty members without photos"). Worst first, filter
+  chips by colour, click a row to open the department, "View page" to the public page, CSV and Excel downloads
+  (same columns, reusing the Reports export code). Department Editors see only their own row.
+- **Needs attention** (dashboard widget, Super Admin and Media Cell): the five worst departments with their
+  reasons and a link to the full table.
+- **Department Editor dashboard**: "<Department> dashboard" with six counts (faculty, programs, news, events,
+  publications, labs), buttons Add news, Add event, Manage faculty and Preview department page, the
+  department's own health row, the first five publications awaiting approval and the page checklist. Full
+  width, no inner scrolling.
+- **Faculty "My portal"** (Home and its own menu page): "Welcome, <name>", publications (total, on the
+  website, waiting for approval) and research interests, big buttons Edit my profile, Add a publication, Add my
+  research interests (opens the profile at that field) and Preview my public profile, profile completeness,
+  the latest notices of their department and their latest publications. For a user whose only role is
+  Faculty Member the menu shows Home, My portal and Settings, and Home shows only the portal
+  (`src/admin/role-menu.ts`; menu items only, the server still enforces every permission).
+- **Department objectives**: new Department fields *Objectives* and *Objectives source URL* (shared by both
+  languages; never translated). `npm run department-objectives` fills them, word for word as published on
+  uswat.edu.pk (fetched 8 Dec 2026), for the 12 departments whose page has them: DCST ("Aims" and
+  "Objective"), English, Islamic & Arabic Studies, Law & Shariah, Economics, Botany, Psychology, Social &
+  Gender Studies, Tourism ("Aims" and "Objectives of the Department"), Zoology, Education and Pakistan Studies.
+  It only fills empty fields and publishes nothing. Department pages show an "Aims and objectives" card in About
+  with the source link (Urdu pages note that the text is the English original); hidden when empty.
+  `ROLES_VERSION` 7 so Department Editors can edit the new fields.
