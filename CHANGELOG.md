@@ -2313,3 +2313,22 @@ strings need native review.
   It only fills empty fields and publishes nothing. Department pages show an "Aims and objectives" card in About
   with the source link (Urdu pages note that the text is the English original); hidden when empty.
   `ROLES_VERSION` 7 so Department Editors can edit the new fields.
+
+## Merit formulas per department, demo sign-in (8 Dec 2026)
+
+- **Objectives cards checked** on DCST, Tourism and Botany (English and Urdu); the head's message now also keeps
+  to the left on Urdu pages, like the objectives.
+- **Department checklist:** Vision and Mission show as grey "optional" items when empty (many departments
+  don't publish them) and never lower the content-health score.
+- **Merit formulas per department:** Admissions Page → "Department merit formulas" in Strapi (department,
+  SSC/HSSC/test weightages, confirmed, confirmed by, optional source), editable by the Admissions Editor
+  (`ROLES_VERSION` 8). DCST: SSC 0%, HSSC 100%, test 0%, as confirmed by the department's Chairman. The merit
+  calculator has an optional program picker: DCST programs show "Your merit score: XX.XX% (based on your FSc
+  marks)", "Merit lists are prepared by FSc (HSSC) marks, highest first." and "As confirmed by the Department of
+  Computer and Software Technology"; other programs keep "Formula to be confirmed by the Admissions
+  Directorate". English and Urdu; eligibility check and disclaimer unchanged.
+- **Demo access on the admin sign-in page**, only with `DEMO_MODE=true` (default false; never on the live
+  server): one-click "Sign in as …" cards for Super Admin, Media Cell, Admissions Editor, Department Editor (DCST)
+  and Faculty (DCST teacher), with an amber "Demo mode – disabled on the live server" badge. Logins come only from
+  `DEMO_<ROLE>_EMAIL` / `DEMO_<ROLE>_PASSWORD` in `cms/.env`. With demo mode off the endpoint doesn't exist and
+  the panel is not on the page.
