@@ -2252,3 +2252,32 @@ From a crawl of 450 English and Urdu pages and a content check against uswat.edu
   Studies faculty lists match their official pages; the Allied Health faculty page has no department-level text
   or lists (its three named staff are already listed under Biotechnology), so those overviews stay hidden; none of
   the 14 untagged posts belongs to one department.
+
+## New features: merit calculator, admission guide, expert finder, welcome popup (8 Dec 2026)
+
+Our own design, real data only. New Urdu strings need native review.
+
+- **Merit calculator** (`/admissions/merit-calculator`): SSC, HSSC and optional entry-test marks give
+  percentages, and an estimated merit only when the Admissions Directorate has entered weightages in Strapi
+  (Admissions Page → Merit formula). No official formula is published on uswat.edu.pk (checked the Fall 2026 and
+  Phase II advertisements and posts, the Directorate page and site search), so the weightages are empty and the
+  page says "Formula to be confirmed by the Admissions Directorate". Eligibility uses the official table: overall
+  HSSC minimums are checked, subject minimums are listed to check, CGPA rows are not assessed. No closing merit is
+  shown (none is published). Computed in the browser; nothing is stored or sent.
+- **Admission guide** (`/admissions/how-to-apply`): five steps (eligibility, merit, documents, dates, apply on
+  the CMS Portal) with a progress bar, Back/Next, `#step-n` links and focus management; every step readable
+  without JavaScript. Documents checklist from Strapi (only what the official advertisement and admissions page
+  state, each with its source), ticks saved in localStorage only. The hub's How to apply section links into it.
+- **Find an expert** (`/research/experts`): real teaching staff searchable by name, department, published research
+  interests and the subject of the highest degree (read from the published qualification; nothing guessed), with
+  chips for areas shared by two or more people. Linked from Research and the faculty directory, whose search now
+  also matches research interests. Only 4 profiles publish research interests so far.
+- **Programs page**: two photo cards (Main Campus, Central Library hall; credited) filter by undergraduate or
+  postgraduate & doctoral (`?level=advanced`).
+- **Welcome popup** (homepage, first visit): the VC's photo, one sentence quoted exactly from his published
+  message with its source, name and title, Read message / Continue. Native `<dialog>` (Esc, outside click, focus
+  trap), opens after first paint, once per content version, within optional dates. New single type
+  *Welcome popup*, editable by the Media Cell and Super Admins, in dashboard Quick actions.
+- **Strapi**: new role *Admissions Editor* (Admissions Page + admissions FAQs; `ROLES_VERSION` 6), Quick action
+  *Edit admissions page*, sign-in email placeholder `name@uswat.edu.pk`. `npm run admissions-extras` adds the new
+  content to an existing database without a reseed.
