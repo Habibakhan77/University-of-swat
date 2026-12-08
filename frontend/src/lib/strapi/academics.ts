@@ -95,6 +95,8 @@ interface StrapiDepartmentFull extends Doc {
   headMessage: Block[] | null;
   headMessageBy: string | null;
   aboutSourceUrl: string | null;
+  objectives: Block[] | null;
+  objectivesSourceUrl: string | null;
   establishedYear: number | null;
   logo: StrapiMedia | null;
   campus: StrapiCampusRef | null;
@@ -358,7 +360,7 @@ async function loadDepartment(slug: string, locale: Locale): Promise<Loaded<Depa
       slug,
       {
         ...ACTIVE_DEPARTMENT_FILTER,
-        ...selectFields("fields", ["slug", "overview", "establishedYear", "vision", "mission", "headMessage", "headMessageBy", "aboutSourceUrl"]),
+        ...selectFields("fields", ["slug", "overview", "establishedYear", "vision", "mission", "headMessage", "headMessageBy", "aboutSourceUrl", "objectives", "objectivesSourceUrl"]),
         "populate[contact]": true,
         "populate[campus][fields][0]": "slug",
         "populate[campus][fields][1]": "name",
@@ -378,6 +380,10 @@ async function loadDepartment(slug: string, locale: Locale): Promise<Loaded<Depa
         ? { blocks: pair.en.headMessage, by: pair.en.headMessageBy, sourceUrl: pair.en.aboutSourceUrl ? normalizeHref(pair.en.aboutSourceUrl) : null }
         : null,
       aboutSourceUrl: pair.en.aboutSourceUrl ? normalizeHref(pair.en.aboutSourceUrl) : null,
+      // The department's official statement: the English original as published, with its source.
+      objectives: pair.en.objectives?.length
+        ? { blocks: pair.en.objectives, sourceUrl: pair.en.objectivesSourceUrl ? normalizeHref(pair.en.objectivesSourceUrl) : null }
+        : null,
       establishedYear: pair.en.establishedYear,
       logo: toRealImage(pair.en.logo),
       campus: campusOf(pair, locale),

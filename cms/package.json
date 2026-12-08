@@ -27,7 +27,8 @@
     "dcst-content": "node scripts/dcst-content.js",
     "dcst-profiles": "node scripts/dcst-profiles.js",
     "program-details": "node scripts/program-details.js",
-    "admissions-extras": "node scripts/admissions-extras.js"
+    "admissions-extras": "node scripts/admissions-extras.js",
+    "department-objectives": "node scripts/department-objectives.js"
   },
   "dependencies": {
     "@strapi/database": "5.61.1",

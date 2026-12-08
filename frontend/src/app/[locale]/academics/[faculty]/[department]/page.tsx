@@ -149,7 +149,7 @@ export default async function DepartmentPage({ params }: Props) {
   // A section (and its tab) appears only once the department has published something for it, so no page is
   // a column of "nothing yet" boxes. Editors add entries in Strapi and the section appears on publish.
   const has = {
-    overview: Boolean(overview) || Boolean(detail.vision || detail.mission || detail.headMessage),
+    overview: Boolean(overview) || Boolean(detail.vision || detail.mission || detail.objectives || detail.headMessage),
     programs: programRows.length > 0,
     achievements: sections.achievements.length > 0,
     members: members.length > 0,

@@ -43,11 +43,11 @@ const SourceLink = ({ href, children }: { href: string; children: ReactNode }) =
   </a>
 );
 
-/** Vision and mission as published, and the head's message in its original words. */
+/** Vision and mission as published, the official objectives and the head's message in their original words. */
 export async function AboutStatements({ detail, departmentName, locale }: { detail: DepartmentDetail; departmentName: string; locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "department" });
-  const { vision, mission, headMessage } = detail;
-  if (!vision && !mission && !headMessage) return null;
+  const { vision, mission, objectives, headMessage } = detail;
+  if (!vision && !mission && !objectives && !headMessage) return null;
   return (
     <div className="flex flex-col gap-6">
       {vision || mission ? (
@@ -69,6 +69,22 @@ export async function AboutStatements({ detail, departmentName, locale }: { deta
         </div>
       ) : null}
       {(vision || mission) && detail.aboutSourceUrl ? <SourceLink href={detail.aboutSourceUrl}>{t("statementsSource")}</SourceLink> : null}
+
+      {objectives ? (
+        <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+          <h3 className="mb-2 text-overline text-fac uppercase">{t("objectivesTitle")}</h3>
+          {locale !== "en" ? <p className="mb-3 text-body-sm text-fg-muted">{t("objectivesUrduNote")}</p> : null}
+          {/* Word for word from the department's page, so always the English original, left to right. */}
+          <div lang="en" dir="ltr" className="max-w-prose">
+            <RichText blocks={objectives.blocks} minHeading={4} className="text-body text-fg" />
+          </div>
+          {objectives.sourceUrl ? (
+            <p className="mt-4">
+              <SourceLink href={objectives.sourceUrl}>{t("objectivesSource")}</SourceLink>
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
       {headMessage ? (
         <figure className="relative rounded-2xl bg-fac-soft p-5 sm:p-7">

@@ -101,6 +101,23 @@
         }
       }
     },
+    "objectives": {
+      "type": "blocks",
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
+    "objectivesSourceUrl": {
+      "type": "string",
+      "regex": "^https://\\S+$",
+      "pluginOptions": {
+        "i18n": {
+          "localized": false
+        }
+      }
+    },
     "aboutSourceUrl": {
       "type": "string",
       "regex": "^https://\\S+$",

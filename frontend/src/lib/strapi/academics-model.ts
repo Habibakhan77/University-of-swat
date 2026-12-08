@@ -169,6 +169,8 @@ export interface DepartmentDetail {
   headMessage: { blocks: Block[]; by: string | null; sourceUrl: string | null } | null;
   /** The official page vision, mission and message come from. */
   aboutSourceUrl: string | null;
+  /** Objectives / aims, verbatim and English only, with the official page they come from. */
+  objectives: { blocks: Block[]; sourceUrl: string | null } | null;
   establishedYear: number | null;
   /** The department's own logo (transparent background), when it has one: its pages then use the logo design. */
   logo: SiteImage | null;
