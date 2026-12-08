@@ -113,6 +113,8 @@ const theme = {
 const en = {
   'Auth.form.welcome.title': 'Welcome to the University of Swat',
   'Auth.form.welcome.subtitle': 'Manage the University of Swat website',
+  // Sign-in, forgot-password and registration forms: the staff address format, not Strapi's "e.g. kai@doe.com".
+  'Auth.form.email.placeholder': 'name@uswat.edu.pk',
   'Auth.form.register.subtitle':
     'Your details are only used to sign in to the University of Swat website admin.',
   'app.components.LeftMenu.navbrand.title': 'University of Swat',
