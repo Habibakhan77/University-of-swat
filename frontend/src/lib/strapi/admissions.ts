@@ -57,6 +57,25 @@ export interface EligibilityRule {
   requirement: string;
 }
 
+/**
+ * Weightages (%) of the undergraduate merit calculator, as the Admissions Directorate entered them.
+ * `confirmed` is false until they come from an official advertisement or policy (then `source` links it).
+ */
+export interface MeritFormula {
+  ssc: number | null;
+  hssc: number | null;
+  test: number | null;
+  confirmed: boolean;
+  source: ActionLink | null;
+}
+
+/** One item of the applicants' documents checklist, with where it is stated. */
+export interface DocumentItem {
+  label: string;
+  detail: string | null;
+  sourceUrl: string | null;
+}
+
 export interface ApplicationStep {
   title: string;
   description: string | null;
@@ -105,6 +124,10 @@ export interface AdmissionsPage {
   eligibilitySource: (NavLink & { lang: Locale }) | null;
   eligibilityRules: Localized<EligibilityRule[]>;
   steps: Localized<ApplicationStep[]>;
+  meritFormula: MeritFormula;
+  documents: Localized<DocumentItem[]>;
+  /** The CMS admission portal (Admissions Page → applyUrl). */
+  applyUrl: string | null;
   /** Where the steps were published, e.g. "Fall 2026 (as advertised)". */
   stepsSource: (NavLink & { lang: Locale }) | null;
   meritLists: Localized<NavLink[]>;
@@ -159,6 +182,16 @@ interface StrapiAdmissionsPage extends Doc {
   howToApplySource: StrapiLink | null;
   eligibilityRules: { programs: string; requirement: string }[] | null;
   howToApply: { title: string; description: string | null; icon: string | null; linkLabel: string | null; linkUrl: string | null }[] | null;
+  applyUrl: string | null;
+  meritFormula: {
+    sscWeight: number | string | null;
+    hsscWeight: number | string | null;
+    testWeight: number | string | null;
+    confirmed: boolean | null;
+    sourceLabel: string | null;
+    sourceUrl: string | null;
+  } | null;
+  documentsChecklist: { label: string; detail: string | null; sourceUrl: string | null }[] | null;
   meritLists: StrapiLink[] | null;
   eligibility: Block[] | null;
   feeNote: Block[] | null;
@@ -183,6 +216,25 @@ interface StrapiProgramFee extends Doc {
 }
 
 /* ---------- Mapping ---------- */
+
+/** A weightage: a finite number from 0 to 100, else null (Strapi decimals can arrive as strings). */
+function weight(value: number | string | null | undefined): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const n = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null;
+}
+
+function meritFormulaOf(raw: StrapiAdmissionsPage["meritFormula"]): MeritFormula {
+  const source = toAction(raw?.sourceLabel || raw?.sourceUrl, raw?.sourceUrl);
+  return {
+    ssc: weight(raw?.sscWeight),
+    hssc: weight(raw?.hsscWeight),
+    test: weight(raw?.testWeight),
+    // Only "confirmed" with a source to show for it.
+    confirmed: Boolean(raw?.confirmed && source),
+    source,
+  };
+}
 
 /** "#section" stays an in-page anchor; everything else is normalised (https) like other links. */
 export function toAction(label: string | null | undefined, url: string | null | undefined): ActionLink | null {
@@ -243,6 +295,8 @@ const PAGE_QUERY = {
   ...linkPopulate("howToApplySource"),
   ...linkPopulate("eligibilityRules"),
   ...linkPopulate("howToApply"),
+  ...linkPopulate("meritFormula"),
+  ...linkPopulate("documentsChecklist"),
   ...linkPopulate("meritLists"),
   // Fee links can carry our copy of the document (Link.file).
   "populate[feeLinks][populate][file][fields][0]": "url",
@@ -350,6 +404,16 @@ async function loadAdmissions(locale: Locale): Promise<Loaded<AdmissionsPage | n
           })),
         locale,
       ),
+      meritFormula: meritFormulaOf(base.meritFormula),
+      documents: pickList(
+        pair,
+        (d) =>
+          d.documentsChecklist
+            ?.filter((x) => x.label?.trim())
+            .map((x) => ({ label: x.label.trim(), detail: x.detail?.trim() || null, sourceUrl: x.sourceUrl ? normalizeHref(x.sourceUrl) : null })),
+        locale,
+      ),
+      applyUrl: base.applyUrl ? normalizeHref(base.applyUrl) : null,
       meritLists: pickList(pair, (d) => d.meritLists?.filter((l) => l.url).map(toNavLink), locale),
       eligibility: pick(pair, "eligibility", locale),
       feeNote: pick(pair, "feeNote", locale),

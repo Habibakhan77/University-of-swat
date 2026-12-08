@@ -1384,5 +1384,60 @@
     "noResultsHint": "Try a broader word, or search the faculty directory.",
     "cta": "Find an expert",
     "ctaHint": "Search teachers by research area"
+  },
+  "meritCalculator": {
+    "title": "Merit calculator",
+    "eyebrow": "Admissions",
+    "intro": "Enter your SSC and HSSC marks to see your percentages, an estimated merit score when the formula is set, and which advertised programs your HSSC marks qualify for.",
+    "guideLink": "Admission guide",
+    "formTitle": "Your marks",
+    "level": "Program level",
+    "levels": {
+      "undergraduate": "Undergraduate (BS)",
+      "advanced": "Postgraduate & doctoral"
+    },
+    "advancedNote": "Postgraduate and doctoral admission is based on your 16-year degree and each program's own criteria, so this calculator covers undergraduate admission only.",
+    "advancedLink": "See postgraduate & doctoral programs",
+    "parts": {
+      "ssc": "SSC (Matric)",
+      "hssc": "HSSC (Intermediate)",
+      "test": "Entry test"
+    },
+    "short": {
+      "ssc": "SSC",
+      "hssc": "HSSC",
+      "test": "Test"
+    },
+    "optional": "optional",
+    "obtained": "Marks obtained",
+    "total": "Total marks",
+    "privacy": "Calculated on this page only. Nothing you enter is saved or sent.",
+    "calculate": "Calculate",
+    "reset": "Clear",
+    "errors": {
+      "missing": "Enter your marks obtained and the total marks.",
+      "invalid": "Use numbers only, e.g. 950.",
+      "total": "Total marks must be more than 0.",
+      "exceeds": "Marks obtained cannot be more than the total."
+    },
+    "formulaTitle": "Merit formula",
+    "merit": "Merit",
+    "source": "Source",
+    "toBeConfirmed": "Formula to be confirmed by the Admissions Directorate",
+    "toBeConfirmedEmpty": "The University has not published its merit weightages online, so only your percentages are shown.",
+    "toBeConfirmedWeighted": "The weightages above have not yet been confirmed with an official source.",
+    "resultTitle": "Your result",
+    "aggregate": "Estimated merit",
+    "aggregateUnconfirmed": "Estimated merit (formula not yet confirmed)",
+    "needsTest": "The formula includes the entry test: enter your test marks to see an estimated merit.",
+    "eligibilityTitle": "Programs you may be eligible for",
+    "eligibilityIntro": "Checked against the minimum marks in the official eligibility table, using your HSSC result of {hssc}%. Your HSSC subjects must also match each program's requirement.",
+    "rulesSource": "Eligibility table: {source}",
+    "meets": "Your HSSC marks meet the minimum · {count, plural, one {# program} other {# programs}}",
+    "subject": "Check your subject marks · {count, plural, one {# program} other {# programs}}",
+    "below": "Below the advertised minimum · {count, plural, one {# program} other {# programs}}",
+    "noRules": "The eligibility table for the current intake has not been published here yet.",
+    "closingMerit": "Last year's closing merit is not shown: the University has not published it.",
+    "disclaimer": "Estimate only. Final merit is decided by the University."
   }
 }
