@@ -5,6 +5,7 @@ import { languageAlternates, localePath, SITE_URL } from "@/lib/seo";
 import { loadAcademicIndex, loadFacultyMembers, memberHref } from "@/lib/strapi/academics";
 import { loadJobs, loadPosts, loadTenders } from "@/lib/strapi/notices";
 import { loadFacilities, loadOffices } from "@/lib/strapi/organisation";
+import { loadDepartmentsWithGallery } from "@/lib/strapi/department";
 import { getResearchOutput } from "@/lib/strapi/research-output";
 import { isFailure, shortLivedIfFailed, type Loaded } from "@/lib/strapi/query";
 
@@ -55,10 +56,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     loadJobs(en),
     loadOffices(en),
     loadFacilities(en),
+    loadDepartmentsWithGallery(),
   ]);
   // A sitemap missing a section (Strapi failed) is rebuilt on the next request, not kept for an hour.
   shortLivedIfFailed(loaded);
-  const [academicsResult, membersResult, postsResult, tendersResult, jobsResult, officesResult, facilitiesResult] = loaded;
+  const [academicsResult, membersResult, postsResult, tendersResult, jobsResult, officesResult, facilitiesResult, galleryResult] = loaded;
   const academics = isFailure(academicsResult) ? { faculties: [], departments: [], programs: [] } : academicsResult;
   const members = orEmpty(membersResult);
   const posts = orEmpty(postsResult);
@@ -68,7 +70,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const facilities = orEmpty(facilitiesResult);
   // A department's full publications list, only where it has publications (no empty pages in the sitemap).
   const withPublications = new Set((await getResearchOutput(en)).publications.flatMap((p) => (p.department ? [p.department.slug] : [])));
-
+  // Likewise a department's photo gallery, only where it has photos.
+  const withGallery = new Set(orEmpty(galleryResult));
 
   type Entry = { path: string; priority: number; changeFrequency?: MetadataRoute.Sitemap[number]["changeFrequency"]; lastModified?: string };
   const pages: Entry[] = [
@@ -78,6 +81,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...academics.departments
       .filter((d) => withPublications.has(d.slug))
       .map((d) => ({ path: `${d.href}/publications`, priority: 0.5, changeFrequency: "monthly" as const })),
+    ...academics.departments
+      .filter((d) => withGallery.has(d.slug))
+      .map((d) => ({ path: `${d.href}/gallery`, priority: 0.4, changeFrequency: "monthly" as const })),
     ...academics.programs.map((p) => ({ path: p.href, priority: 0.7, changeFrequency: "monthly" as const })),
     // Placeholder profiles are sample entries: not indexed.
     ...members.filter((m) => !m.isPlaceholder).map((m) => ({ path: memberHref(m.slug), priority: 0.5, changeFrequency: "monthly" as const })),
