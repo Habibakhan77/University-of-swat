@@ -2,8 +2,6 @@ import "server-only";
 
 /** Server-side base URL (inside Docker this is the internal service name). */
 const STRAPI_URL = (process.env.STRAPI_URL ?? "http://localhost:1337").replace(/\/$/, "");
-/** Public base URL for media, used when Strapi returns relative /uploads paths. */
-const STRAPI_PUBLIC_URL = (process.env.NEXT_PUBLIC_STRAPI_URL ?? STRAPI_URL).replace(/\/$/, "");
 /** Optional read-only API token. Website content is public, so this is only needed if Public is locked down. */
 const STRAPI_TOKEN = process.env.STRAPI_API_TOKEN;
 
@@ -51,7 +49,14 @@ export async function strapiGet<T>(path: string, query: Record<string, QueryValu
     if (response.status !== 404) console.error(`[strapi] GET ${path} failed: HTTP ${response.status}`);
     throw new StrapiError(`Strapi ${response.status} for ${path}`, response.status);
   }
-  return (await response.json()) as T;
+  try {
+    return (await response.json()) as T;
+  } catch (error) {
+    // A body cut off mid-transfer (Strapi restarting or overloaded) is an outage too, not a page crash.
+    const reason = errorMessage(error);
+    console.error(`[strapi] GET ${path} returned an unreadable body: ${reason}`);
+    throw new StrapiError(`Strapi sent an unreadable body for ${path}: ${reason}`, 0);
+  }
 }
 
 /** "fetch failed" hides the reason in `cause` (ECONNREFUSED arrives as an AggregateError with no message). */
@@ -93,9 +98,15 @@ export async function isStrapiAvailable(): Promise<boolean> {
   }
 }
 
-/** Absolute URL for a Strapi media file. */
+/**
+ * URL for a Strapi media file. Strapi's own uploads come back as "/uploads/…" and stay relative: the
+ * website serves that path itself (Nginx in production, the next.config.ts rewrite in development), so
+ * PDFs, photos and next/image work on any domain without a Strapi host baked into the page. Files on an
+ * external provider (a CDN or S3 bucket) keep their absolute URL.
+ */
 export function strapiMediaUrl(url: string): string {
-  return /^https?:\/\//.test(url) ? url : `${STRAPI_PUBLIC_URL}${url}`;
+  if (/^https?:\/\//.test(url)) return url;
+  return url.startsWith("/") ? url : `/${url}`;
 }
 
 /**
