@@ -2343,3 +2343,27 @@ strings need native review.
 - The seed creates only these two slides. `npm run hero-slides` (replaces `hero-photos`) makes an existing
   database match: texts, photos, focal points and the credit switch on every row, deletes any other slides and
   refreshes the website. Ran on the dev database: slides 3 and 4 deleted.
+
+## Old WordPress site imported (9 Dec 2026)
+
+- `tools/wp-migrate/`: a polite, re-runnable import from uswat.edu.pk's public WordPress API: one request at a
+  time, at least 4 s apart, and it stops on 403/429 or a refused connection. A dry run comes first
+  (`docs/migration/DRY_RUN.md`). Re-runs skip anything already imported (matched by source URL, or title + date).
+- All **1,221** old posts accounted for: 1,173 imported (749 news/announcements/events, 213 tenders, 211 jobs),
+  48 were already in Strapi. Original title, date, text and source link are kept. Categories and departments
+  are set only where the post says so clearly. Tender/job status comes from a closing date in the text, else it's
+  inferred (closed after 90 days). Every decision is written in a private, editor-only `importNote` field.
+- Files: **903 PDFs** attached to their posts, tenders and jobs, plus **32 cover images** (only featured images
+  no other post uses; the shared logo was not imported). 444 MB, no duplicate uploads, and 3 files the old site
+  no longer has (404). Other photos in the text link to the old site. Reports: `docs/migration/IMPORT_A.md`,
+  `IMPORT_B.md`.
+- New collection **Old Website Redirect** (`legacy-redirect`) ready for the redirect map (still empty).
+- Backup before the import: `pg_dump` to `D:\uswat-backups\before-wp-import.sql`, plus git tag `before-wp-import`.
+
+### Next steps
+- **Old-URL redirects:** fill the redirect map, add 301s from old URLs (`/YYYY/MM/slug/`, `/?p=ID`, page slugs,
+  `/wp-content/uploads/...`) and a "This page has moved" page with search. Not built yet.
+- **Personal data:** some imported posts publish students' or job applicants' names, CNICs, roll numbers or
+  marks (merit lists, results, scholarship lists, quantification sheets). `docs/migration/PERSONAL_DATA.md` is a
+  first, unreviewed draft list made by `tools/wp-migrate/src/personal-data.ts` (read-only). The University should
+  decide before going live whether these stay public.

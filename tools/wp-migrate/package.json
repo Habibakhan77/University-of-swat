@@ -1,1 +1,1 @@
-{ "type": "module", "private": true }
+{"type":"module","private":true,"dependencies":{"unpdf":"1.9.1"}}
