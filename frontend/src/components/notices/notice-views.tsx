@@ -7,14 +7,15 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { langAttr } from "@/lib/strapi/academics-model";
-import { formatDateTime, formatDay, jobsHref, noticeStatus, tendersHref, type Notice, type NoticeKind } from "@/lib/strapi/notices-model";
+import { formatDateTime, formatDay, jobsHref, tendersHref, type NoticeKind, type NoticeSummary } from "@/lib/strapi/notices-model";
+import { getNoticeCounts, getNoticePage } from "@/lib/strapi/notices";
 import { EmptyState } from "@/components/academics/program-explorer";
 import { Pagination } from "@/components/ui/pagination";
 import { OfficialLanguageNote } from "@/components/ui/language-note";
 import { FilterLinks } from "./shared";
 import { LiveStatus } from "./live-status";
 
-export const NOTICE_PAGE_SIZE = 10;
+export const NOTICE_PAGE_SIZE = 12;
 export const STATUS_FILTERS = ["open", "closed"] as const;
 export type StatusFilter = (typeof STATUS_FILTERS)[number];
 
@@ -25,7 +26,7 @@ const CENTRE_ODD_LAST =
 export const listHref = (kind: NoticeKind) => (kind === "tender" ? tendersHref : jobsHref);
 
 /** Fact rows shared by the list and the detail page: reference, dates, positions. */
-export function noticeFacts(notice: Notice, locale: Locale, t: Awaited<ReturnType<typeof getTranslations<"notices">>>) {
+export function noticeFacts(notice: NoticeSummary, locale: Locale, t: Awaited<ReturnType<typeof getTranslations<"notices">>>) {
   const facts: {
     key: string;
     icon: LucideIcon;
@@ -102,7 +103,7 @@ export function noticeFacts(notice: Notice, locale: Locale, t: Awaited<ReturnTyp
  * One tender or job as a typed card: an icon tile for the kind, status and job type, title, summary, then key
  * dates and how many official files it has.
  */
-async function NoticeRow({ notice, locale }: { notice: Notice; locale: Locale }) {
+async function NoticeRow({ notice, locale }: { notice: NoticeSummary; locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "notices" });
   const facts = noticeFacts(notice, locale, t).filter((f) => ["ref", "published", "deadline"].includes(f.key));
   const KindIcon = notice.kind === "tender" ? FileStack : Briefcase;
@@ -135,11 +136,11 @@ async function NoticeRow({ notice, locale }: { notice: Notice; locale: Locale })
               <dd className="min-w-0 break-words">{value}</dd>
             </div>
           ))}
-          {notice.documents.length ? (
+          {notice.documentCount ? (
             <div className="flex items-center gap-1.5">
               <FileText aria-hidden className="size-4 text-fg-subtle" />
               <dt className="sr-only">{t("documents")}</dt>
-              <dd>{t("documentsCount", { count: notice.documents.length })}</dd>
+              <dd>{t("documentsCount", { count: notice.documentCount })}</dd>
             </div>
           ) : null}
         </dl>
@@ -152,32 +153,40 @@ async function NoticeRow({ notice, locale }: { notice: Notice; locale: Locale })
   );
 }
 
+/** The request time, to the minute: open/closed filters are cached per minute rather than per request. */
+const minute = (now: number) => new Date(Math.floor(now / 60_000) * 60_000).toISOString();
+
 /**
- * A page of tenders or jobs with All / Open / Closed links. `now` is only given for a filtered request, so the
- * prerendered page (no filter) never depends on the build time; each row's badge checks its deadline live.
+ * A page of tenders or jobs with All / Open / Closed links, asked from Strapi one page at a time. `now` is only
+ * given for a filtered request, so the prerendered page (no filter) never depends on the build time; each row's
+ * badge checks its deadline live.
  */
 export async function NoticeList({
   kind,
-  notices,
   status,
   page,
   now,
   locale,
 }: {
   kind: NoticeKind;
-  notices: Notice[];
   status: StatusFilter | "";
   page: number;
   now: number | null;
   locale: Locale;
 }) {
-  const t = await getTranslations({ locale, namespace: "notices" });
-  const base = listHref(kind);
-  const statusOf = (n: Notice) => (now === null ? null : noticeStatus(n, now) === "open" ? "open" : "closed");
-  const filtered = status && now !== null ? notices.filter((n) => statusOf(n) === status) : notices;
-  const totalPages = Math.max(1, Math.ceil(filtered.length / NOTICE_PAGE_SIZE));
+  const at = now === null ? "" : minute(now);
+  const filter = now === null ? "" : status;
+  const [t, counts, requested] = await Promise.all([
+    getTranslations({ locale, namespace: "notices" }),
+    at ? getNoticeCounts(kind, at) : Promise.resolve(null),
+    getNoticePage(kind, locale, filter, filter ? at : "", page, NOTICE_PAGE_SIZE),
+  ]);
+  // A page number past the end shows the last page.
+  const totalPages = Math.max(1, requested.pageCount);
   const current = Math.min(page, totalPages);
-  const shown = filtered.slice((current - 1) * NOTICE_PAGE_SIZE, current * NOTICE_PAGE_SIZE);
+  const result = current === page ? requested : await getNoticePage(kind, locale, filter, filter ? at : "", current, NOTICE_PAGE_SIZE);
+  const shown = result.items;
+  const base = listHref(kind);
   const hrefFor = (s: StatusFilter | "") => (s ? `${base}?status=${s}` : base);
 
   const options = [
@@ -186,14 +195,14 @@ export async function NoticeList({
       label: t("status.all"),
       href: hrefFor(""),
       active: !status,
-      count: notices.length,
+      count: counts ? counts.open + counts.closed : filter ? undefined : result.total,
     },
     ...STATUS_FILTERS.map((s) => ({
       key: s,
       label: t(`status.${s}`),
       href: hrefFor(s),
       active: status === s,
-      count: now === null ? undefined : notices.filter((n) => statusOf(n) === s).length,
+      count: counts?.[s],
     })),
   ];
 
@@ -241,12 +250,10 @@ const one = (value: string | string[] | undefined) => (Array.isArray(value) ? va
 /** Reads ?status= and ?page= (a dynamic hole inside the prerendered page). */
 export async function NoticeListFromUrl({
   kind,
-  notices,
   searchParams,
   locale,
 }: {
   kind: NoticeKind;
-  notices: Notice[];
   searchParams: Promise<Record<string, string | string[] | undefined>>;
   locale: Locale;
 }) {
@@ -256,5 +263,5 @@ export async function NoticeListFromUrl({
   const page = Math.max(1, Number.parseInt(one(params.page), 10) || 1);
   // Open/closed depends on the time of this request, not of the prerender.
   await connection();
-  return <NoticeList kind={kind} notices={notices} status={status} page={page} now={Date.now()} locale={locale} />;
+  return <NoticeList kind={kind} status={status} page={page} now={Date.now()} locale={locale} />;
 }

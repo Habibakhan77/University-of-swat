@@ -92,7 +92,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...members.filter((m) => !m.isPlaceholder).map((m) => ({ path: memberHref(m.slug), priority: 0.5, changeFrequency: "monthly" as const })),
     ...offices.filter((o) => !o.seo.noIndex).map((o) => ({ path: o.href, priority: 0.5, changeFrequency: "monthly" as const })),
     ...facilities.filter((f) => !f.seo.noIndex).map((f) => ({ path: f.href, priority: 0.5, changeFrequency: "monthly" as const })),
-    ...posts.filter((p) => !p.seo.noIndex).map((p) => ({ path: p.href, priority: 0.6, lastModified: p.date })),
+    ...posts.filter((p) => !p.noIndex).map((p) => ({ path: p.href, priority: 0.6, lastModified: p.date })),
     ...[...tenders, ...jobs].map((n) => ({ path: n.href, priority: 0.5, lastModified: n.publishDate })),
   ];
 

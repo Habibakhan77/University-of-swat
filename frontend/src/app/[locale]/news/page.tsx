@@ -7,7 +7,16 @@ import type { Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { alertsHref } from "@/lib/alerts-model";
 import { pageMetadata } from "@/lib/seo";
-import { POST_CATEGORIES, getPosts, newsHref, type Post, type PostCategory, postsLoaded } from "@/lib/strapi/notices";
+import {
+  POST_CATEGORIES,
+  getPostCounts,
+  getPostDepartments,
+  getPostPage,
+  newsHref,
+  postsLoaded,
+  type PostCategory,
+  type PostSummary,
+} from "@/lib/strapi/notices";
 import { HeroChip } from "@/components/academics/academic-hero";
 import { HomeSectionHeader } from "@/components/home/home-section-header";
 import { PageHero } from "@/components/layout/page-hero";
@@ -15,13 +24,12 @@ import { EmptyState } from "@/components/academics/program-explorer";
 import { FilterLinks } from "@/components/notices/shared";
 import { FeaturedPostCard, PostCard } from "@/components/notices/post-card";
 import { NewsToolbar, type NewsSort } from "@/components/notices/news-toolbar";
-import { normalizeSearch } from "@/lib/search/model";
 import { Container } from "@/components/ui/container";
 import { Pagination } from "@/components/ui/pagination";
 import { ClientMessages } from "@/i18n/client-messages";
 import { ContentStatusNote } from "@/components/layout/content-status-note";
 
-const PAGE_SIZE = 9;
+const PAGE_SIZE = 12;
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await resolveLocale();
@@ -34,40 +42,46 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
+/** The latest event's real photo (credited), else the latest photo of any post. */
+async function heroImage(locale: Locale) {
+  const event = await getPostPage(locale, { category: "event", withImage: true }, 1, 1);
+  if (event.items[0]?.image) return event.items[0].image;
+  return (await getPostPage(locale, { withImage: true }, 1, 1)).items[0]?.image ?? null;
+}
+
 /**
  * News, announcements and events in one list: category chips and numbered pages are plain links
- * (?category=event&page=2), so they work without JavaScript and can be crawled. The page is prerendered with
- * the first page of everything; the requested filter streams in from the same cached data.
+ * (?category=event&page=2), so they work without JavaScript and can be crawled. Strapi does the filtering,
+ * sorting and paging: each request loads one page of 12, never the whole archive. The page is prerendered with
+ * the first page; the requested filter streams in.
  */
 export default async function NewsPage({ searchParams }: PageProps<"/[locale]/news">) {
   const locale = await resolveLocale();
-  const [posts, t, tCommon] = await Promise.all([
-    getPosts(locale),
+  const [counts, image, t, tCommon] = await Promise.all([
+    getPostCounts(),
+    heroImage(locale),
     getTranslations({ locale, namespace: "notices" }),
     getTranslations({ locale, namespace: "common" }),
   ]);
-
-  // The latest event's real photo (credited), else the latest photo of any post.
-  const heroImage = posts.find((p) => p.category === "event" && p.image)?.image ?? posts.find((p) => p.image)?.image ?? null;
 
   return (
     <>
       <ContentStatusNote locale={locale} loaded={() => postsLoaded(locale)} />
       <PageHero
         locale={locale}
-        image={heroImage}
+        image={image}
         breadcrumbs={[{ label: tCommon("home"), href: "/" }, { label: t("newsTitle") }]}
         eyebrow={t("newsEyebrow")}
         title={t("newsTitle")}
         intro={t("newsIntro")}
-        meta={posts.length ? <HeroChip icon={Newspaper}>{t("itemsCount", { count: posts.length })}</HeroChip> : null}
+        meta={counts.all ? <HeroChip icon={Newspaper}>{t("itemsCount", { count: counts.all })}</HeroChip> : null}
       />
       {/* Small bottom padding: the footer's apply card adds its own space above it. */}
       <Container size="wide" className="pt-section-sm pb-6 sm:pb-8">
         {/* The search and sort toolbar is a client component: it needs the notices labels. */}
         <ClientMessages namespaces={["notices"]}>
-          <Suspense fallback={<NewsList posts={posts} category="" page={1} query="" sort="newest" department="" locale={locale} />}>
-            <NewsFromUrl posts={posts} searchParams={searchParams} locale={locale} />
+          <Suspense fallback={<NewsList category="" page={1} query="" sort="newest" department="" locale={locale} />}>
+            <NewsFromUrl searchParams={searchParams} locale={locale} />
           </Suspense>
         </ClientMessages>
       </Container>
@@ -78,40 +92,33 @@ export default async function NewsPage({ searchParams }: PageProps<"/[locale]/ne
 const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
 
 async function NewsFromUrl({
-  posts,
   searchParams,
   locale,
 }: {
-  posts: Post[];
   searchParams: Promise<Record<string, string | string[] | undefined>>;
   locale: Locale;
 }) {
-  const params = await searchParams;
+  const [params, departments] = await Promise.all([searchParams, getPostDepartments(locale)]);
   const raw = one(params.category);
   const category = (POST_CATEGORIES as readonly string[]).includes(raw) ? (raw as PostCategory) : "";
   const page = Math.max(1, Number.parseInt(one(params.page), 10) || 1);
   const query = one(params.q).slice(0, 100);
   const unit = one(params.department);
-  const department = posts.some((p) => p.departmentSlug === unit) ? unit : "";
+  const department = departments.some((d) => d.slug === unit) ? unit : "";
   const sort: NewsSort = one(params.sort) === "oldest" ? "oldest" : "newest";
-  return <NewsList posts={posts} category={category} page={page} query={query} sort={sort} department={department} locale={locale} />;
-}
-
-/** Every word of the query appears in the title or summary (accents, Urdu letter forms and digits unified). */
-function matchesQuery(post: Post, query: string): boolean {
-  const words = normalizeSearch(query).split(/\s+/).filter(Boolean);
-  if (!words.length) return true;
-  const text = normalizeSearch(`${post.title.value} ${post.excerpt?.value ?? ""}`);
-  return words.every((w) => text.includes(w));
+  return <NewsList category={category} page={page} query={query} sort={sort} department={department} locale={locale} />;
 }
 
 /** The lead story: the newest post marked Featured (with a photo first), else the newest post with a photo. */
-function pickFeatured(posts: Post[]): Post | null {
-  return posts.find((p) => p.featured && p.image) ?? posts.find((p) => p.featured) ?? posts.find((p) => p.image) ?? null;
+async function pickFeatured(locale: Locale): Promise<PostSummary | null> {
+  for (const q of [{ featured: true, withImage: true }, { featured: true }, { withImage: true }]) {
+    const found = (await getPostPage(locale, q, 1, 1)).items[0];
+    if (found) return found;
+  }
+  return null;
 }
 
 async function NewsList({
-  posts,
   category,
   page,
   query,
@@ -119,7 +126,6 @@ async function NewsList({
   department,
   locale,
 }: {
-  posts: Post[];
   category: PostCategory | "";
   page: number;
   query: string;
@@ -128,16 +134,21 @@ async function NewsList({
   department: string;
   locale: Locale;
 }) {
-  const t = await getTranslations({ locale, namespace: "notices" });
-  const inDepartment = department ? posts.filter((p) => p.departmentSlug === department) : posts;
   // The featured card leads the unfiltered, newest-first list and is left out of its grid.
   const browsing = !category && !department && !query.trim() && sort === "newest";
-  const featured = browsing ? pickFeatured(posts) : null;
-  const filtered = inDepartment.filter((p) => (!category || p.category === category) && matchesQuery(p, query) && p.id !== featured?.id);
-  const ordered = sort === "oldest" ? [...filtered].reverse() : filtered;
-  const totalPages = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE));
+  const [t, featured, counts, departmentList, departmentNews] = await Promise.all([
+    getTranslations({ locale, namespace: "notices" }),
+    browsing ? pickFeatured(locale) : Promise.resolve(null),
+    getPostCounts(department),
+    getPostDepartments(locale),
+    browsing && page === 1 ? getPostPage(locale, { withDepartment: true }, 1, 3) : Promise.resolve(null),
+  ]);
+  const filters = { category, department, query: query.trim(), sort, exclude: featured?.id };
+  const requested = await getPostPage(locale, filters, page, PAGE_SIZE);
+  // A page number past the end shows the last page.
+  const totalPages = Math.max(1, requested.pageCount);
   const current = Math.min(page, totalPages);
-  const shown = ordered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const shown = current === page ? requested.items : (await getPostPage(locale, filters, current, PAGE_SIZE)).items;
   const keep = { department: department || undefined, q: query.trim() || undefined, sort: sort === "oldest" ? sort : undefined };
   const hrefFor = (c: PostCategory | "") => {
     const params = new URLSearchParams();
@@ -150,30 +161,16 @@ async function NewsList({
   };
 
   // Only departments that have news, with how many items each has.
-  const byDepartment = new Map<string, { slug: string; name: string; count: number }>();
-  for (const p of posts) {
-    if (!p.department || !p.departmentSlug) continue;
-    const entry = byDepartment.get(p.departmentSlug) ?? { slug: p.departmentSlug, name: p.department.name.value, count: 0 };
-    entry.count += 1;
-    byDepartment.set(p.departmentSlug, entry);
-  }
-  const departments = [...byDepartment.values()].sort((a, b) => a.name.localeCompare(b.name, locale));
-  const departmentNews = posts.filter((p) => p.department).slice(0, 3);
+  const departments = [...departmentList].sort((a, b) => a.name.localeCompare(b.name, locale));
 
   const options = [
-    {
-      key: "all",
-      label: t("categories.all"),
-      href: hrefFor(""),
-      active: !category,
-      count: inDepartment.length,
-    },
+    { key: "all", label: t("categories.all"), href: hrefFor(""), active: !category, count: counts.all },
     ...POST_CATEGORIES.map((c) => ({
       key: c,
       label: t(`categories.${c}`),
       href: hrefFor(c),
       active: category === c,
-      count: inDepartment.filter((p) => p.category === c).length,
+      count: counts[c],
     })),
   ];
 
@@ -216,7 +213,7 @@ async function NewsList({
           pageOf: (n, total) => t("pagination.pageOf", { page: n, total }),
         }}
       />
-      {browsing && current === 1 && departmentNews.length ? (
+      {departmentNews?.items.length ? (
         <section aria-labelledby="department-news" className="mt-6 flex flex-col gap-6 border-t border-line pt-section-sm">
           <HomeSectionHeader id="department-news" locale={locale} eyebrow={t("departmentNewsEyebrow")} title={t("departmentNews")} intro={t("departmentNewsIntro")} />
           <FilterLinks
@@ -224,7 +221,7 @@ async function NewsList({
             options={departments.map((d) => ({ key: d.slug, label: d.name, href: `${newsHref}?department=${d.slug}`, active: false, count: d.count, scroll: true }))}
           />
           <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {departmentNews.map((post) => (
+            {departmentNews.items.map((post) => (
               <li key={post.id} className="flex flex-col gap-2">
                 <p lang={post.department && post.department.name.lang !== locale ? post.department.name.lang : undefined} className="text-body-sm font-semibold text-accent-text">
                   {post.department?.name.value}

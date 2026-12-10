@@ -1,7 +1,8 @@
 /**
  * Lists imported entries that publish students' or job applicants' personal data (names with roll numbers,
  * marks, father's names, CNICs): merit lists, exam/GAT results, scholarship and laptop lists, "provisional
- * status of applicants". Read only: it changes nothing in Strapi. Output: docs/migration/PERSONAL_DATA.md
+ * status of applicants". Read only: it changes nothing in Strapi. Output: .cache/personal-data.json (the list
+ * hide-personal-data.ts hides) and .cache/PERSONAL_DATA-check.md; the final list is docs/migration/PERSONAL_DATA.md
  *
  *   npm i --prefix tools/wp-migrate          # once: unpdf (Mozilla pdf.js) reads the downloaded PDFs
  *   node tools/wp-migrate/src/personal-data.ts
@@ -18,7 +19,6 @@ import { htmlToBlocks, type Inline, type Block } from "./html-blocks.ts";
 import { STRAPI_URL } from "./strapi.ts";
 import { POSTS_PATH, type WpPost, isPdf, plainText, uploadLinks } from "./wp.ts";
 
-const ROOT = join(import.meta.dirname, "..", "..", "..");
 const STATE_FILE = join(import.meta.dirname, "..", ".cache", "import-state.json");
 
 /** Titles worth a closer look. */
@@ -53,6 +53,18 @@ interface Finding {
   evidence: string;
   confidence: "confirmed" | "probable";
   existing: boolean;
+  /** What personal data the list shows: names, father's name, roll no, marks, CNIC... */
+  why: string[];
+  /** Rows (text list, numbered PDF rows) or CNIC numbers found; null when not read. */
+  count: number | null;
+}
+
+interface Evidence { text: string; why: string[]; count: number }
+
+/** The kinds of person columns a text shows ("name" is implied: these are lists of named people). */
+function personColumns(text: string): string[] {
+  const found = PERSON_COLUMNS.filter(([, re]) => re.test(text)).map(([label]) => label);
+  return found.includes("name") ? found : ["name", ...found];
 }
 
 interface StateEntry { wpId: number; type: string; documentId: string; existing: boolean }
@@ -65,7 +77,7 @@ function blockText(b: Block): string {
 }
 
 /** "scanned" when the PDF has no text layer (a scanned image), so it could not be read. */
-async function pdfEvidence(url: string): Promise<string | null> {
+async function pdfEvidence(url: string): Promise<Evidence | "scanned" | null> {
   let file: string;
   try {
     const dl = await getFile(url); // offline: only files phase B downloaded
@@ -83,12 +95,17 @@ async function pdfEvidence(url: string): Promise<string | null> {
     const cnics = (text.match(CNIC) ?? []).length;
     // So do blank bank challans (fee deposit slips), printed in three copies without underscores.
     if (/challan|deposit slip|bank copy/i.test(text) && cnics === 0) return null;
-    if (cnics >= 3) return `PDF lists people (${cnics} CNIC numbers)`;
+    if (cnics >= 3) {
+      const why = personColumns(text);
+      return { text: `PDF lists people (${cnics} CNIC numbers)`, why: why.includes("CNIC") ? why : [...why, "CNIC"], count: cnics };
+    }
     // A list's column headings: at least two different kinds (one word like "CNIC" also appears in adverts).
     const columns = PERSON_COLUMNS.filter(([, re]) => re.test(text)).map(([label]) => label);
     // A filled-in list: many lines that start with a serial number.
     const numbered = text.split("\n").filter((l) => /^\s*\d{1,4}[\s.)]/.test(l)).length;
-    return columns.length >= 2 && numbered >= 10 ? `PDF lists people (columns ${columns.join(", ")}; ${numbered} numbered rows)` : null;
+    return columns.length >= 2 && numbered >= 10
+      ? { text: `PDF lists people (columns ${columns.join(", ")}; ${numbered} numbered rows)`, why: personColumns(text), count: numbered }
+      : null;
   } catch {
     return null;
   }
@@ -113,10 +130,11 @@ async function main(): Promise<void> {
     const titled = LIST_TITLE.test(title);
     const listTitle = LIST_IMAGES_TITLE.test(title);
 
-    let evidence: string | null = null;
+    let evidence: Evidence | null = null;
     let confidence: Finding["confidence"] = "confirmed";
     if (rows.length >= 3 && (header || listTitle)) {
-      evidence = `List in the text (${rows.length} rows${header ? `, column "${header.trim()}"` : ""})`;
+      const text = `List in the text (${rows.length} rows${header ? `, column "${header.trim()}"` : ""})`;
+      evidence = { text, why: personColumns(rows.join("\n")), count: rows.length };
     }
     let scanned = 0;
     if (!evidence) {
@@ -132,12 +150,12 @@ async function main(): Promise<void> {
       }
     }
     if (!evidence && scanned && listTitle) {
-      evidence = `Scanned PDF${scanned > 1 ? "s" : ""} (no text to read); the title says it is a list`;
+      evidence = { text: `Scanned PDF${scanned > 1 ? "s" : ""} (no text to read); the title says it is a list`, why: ["names (not read)"], count: 0 };
       confidence = "probable";
     }
     const images = (post.content.rendered.match(/<img\b/gi) ?? []).length;
     if (!evidence && images && listTitle) {
-      evidence = `List published as ${images} image${images > 1 ? "s" : ""} (on the old site; not read)`;
+      evidence = { text: `List published as ${images} image${images > 1 ? "s" : ""} (on the old site; not read)`, why: ["names (not read)"], count: 0 };
       confidence = "probable";
     }
     if (!evidence) {
@@ -147,7 +165,8 @@ async function main(): Promise<void> {
     findings.push({
       kind: JOB.test(title) || entry.type === "jobs" ? "applicants" : "students",
       type: entry.type, documentId: entry.documentId, title, date: post.date.slice(0, 10), link: post.link,
-      evidence, confidence, existing: entry.existing,
+      evidence: evidence.text, confidence, existing: entry.existing,
+      why: evidence.why, count: confidence === "probable" ? null : evidence.count,
     });
   }
 
@@ -201,7 +220,9 @@ ${announcedOnly.sort().map((t) => `- ${esc(t)}`).join("\n")}
 
 </details>
 `;
-  await writeFile(join(ROOT, "docs", "migration", "PERSONAL_DATA.md"), md);
+  await writeFile(join(import.meta.dirname, "..", ".cache", "PERSONAL_DATA-check.md"), md);
+  // The list hide-personal-data reads (git-ignored cache, like the import state).
+  await writeFile(join(import.meta.dirname, "..", ".cache", "personal-data.json"), JSON.stringify(findings, null, 2));
   const count = (k: Kind, c: string): number => findings.filter((f) => f.kind === k && f.confidence === c).length;
   console.log(`students: ${count("students", "confirmed")} confirmed + ${count("students", "probable")} probable; applicants: ${count("applicants", "confirmed")} confirmed + ${count("applicants", "probable")} probable; announced only: ${announcedOnly.length}; unreadable PDF links: ${pdfsMissing}`);
 }

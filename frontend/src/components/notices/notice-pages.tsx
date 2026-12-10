@@ -4,11 +4,13 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Briefcase, CalendarClock, ExternalLink, FileStack, Info, Tag } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@/i18n/locale";
-import { routing, type Locale } from "@/i18n/routing";
+import { redirect } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 import { jsonLd, localePath, pageMetadata, SITE_URL } from "@/lib/seo";
 import { langAttr, OFFLINE_SLUG } from "@/lib/strapi/academics-model";
 import { blocksToText } from "@/lib/strapi/blocks";
-import { formatDay, getJobs, getTenders, type Notice, type NoticeKind, jobsLoaded, tendersLoaded } from "@/lib/strapi/notices";
+import { formatDay, getLatestSlugs, getNoticeBySlug, getNoticePage, type Notice, type NoticeKind, jobsLoaded, tendersLoaded } from "@/lib/strapi/notices";
+import { hiddenEntryTarget } from "@/lib/strapi/hidden";
 import { HeroChip } from "@/components/academics/academic-hero";
 import { FacultyArt, accentStyle } from "@/components/academics/faculty-art";
 import { HomeSectionHeader } from "@/components/home/home-section-header";
@@ -18,7 +20,7 @@ import { ButtonLink, buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { RichText } from "@/components/ui/rich-text";
 import { LiveStatus } from "./live-status";
-import { NoticeList, NoticeListFromUrl, listHref, noticeFacts } from "./notice-views";
+import { NOTICE_PAGE_SIZE, NoticeList, NoticeListFromUrl, listHref, noticeFacts } from "./notice-views";
 import { ShareButtons } from "./share-buttons";
 import { Documents, SourceNote } from "./shared";
 import { ClientMessages } from "@/i18n/client-messages";
@@ -28,8 +30,6 @@ import { ContentStatusNote } from "@/components/layout/content-status-note";
  * Tenders and Jobs share one layout: a filterable, paginated list and a detail page per notice.
  * The route files under app/[locale]/tenders and app/[locale]/jobs only pick the kind.
  */
-
-const load = (kind: NoticeKind, locale: Locale) => (kind === "tender" ? getTenders(locale) : getJobs(locale));
 
 const copy = (kind: NoticeKind) =>
   kind === "tender"
@@ -68,8 +68,9 @@ export async function NoticeListPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const locale = await resolveLocale();
-  const [notices, t, tCommon] = await Promise.all([
-    load(kind, locale),
+  // Only the first page (cached): its total labels the hero; the list below asks for the page in the URL.
+  const [first, t, tCommon] = await Promise.all([
+    getNoticePage(kind, locale, "", "", 1, NOTICE_PAGE_SIZE),
     getTranslations({ locale, namespace: "notices" }),
     getTranslations({ locale, namespace: "common" }),
   ]);
@@ -85,13 +86,13 @@ export async function NoticeListPage({
           eyebrow={t(c.eyebrow)}
           title={t(c.title)}
           intro={t(c.intro)}
-          meta={notices.length ? <HeroChip icon={c.icon}>{t("itemsCount", { count: notices.length })}</HeroChip> : null}
+          meta={first.total ? <HeroChip icon={c.icon}>{t("itemsCount", { count: first.total })}</HeroChip> : null}
         />
         {/* Small bottom padding: with the footer's apply card above it, about one section gap. */}
         <Container as="section" size="wide" aria-labelledby="notices" className="flex flex-col gap-8 pt-section-sm pb-6 sm:pb-8">
           <HomeSectionHeader id="notices" locale={locale} eyebrow={t("eyebrows.list")} title={kind === "tender" ? t("allTenders") : t("allJobs")} />
-          <Suspense fallback={<NoticeList kind={kind} notices={notices} status="" page={1} now={null} locale={locale} />}>
-            <NoticeListFromUrl kind={kind} notices={notices} searchParams={searchParams} locale={locale} />
+          <Suspense fallback={<NoticeList kind={kind} status="" page={1} now={null} locale={locale} />}>
+            <NoticeListFromUrl kind={kind} searchParams={searchParams} locale={locale} />
           </Suspense>
         </Container>
       </div>
@@ -99,17 +100,28 @@ export async function NoticeListPage({
   );
 }
 
-export async function noticeStaticParams(kind: NoticeKind, localeParam: string) {
-  const locale: Locale = (routing.locales as readonly string[]).includes(localeParam) ? (localeParam as Locale) : routing.defaultLocale;
-  const notices = await load(kind, locale);
-  return notices.length ? notices.map((n) => ({ slug: n.slug })) : [{ slug: OFFLINE_SLUG }];
+/**
+ * Only the newest are prerendered at build time (hundreds were imported from the old site); every other one
+ * renders on its first visit and is then cached like the rest, until Strapi's webhook refreshes it.
+ */
+export const PRERENDER_LATEST = 30;
+
+/** The same slugs for both languages (slugs are shared). */
+export async function noticeStaticParams(kind: NoticeKind) {
+  const slugs = await getLatestSlugs(kind === "tender" ? "/tenders" : "/jobs", PRERENDER_LATEST);
+  return slugs.length ? slugs.map((slug) => ({ slug })) : [{ slug: OFFLINE_SLUG }];
 }
 
 async function find(kind: NoticeKind, params: Promise<{ slug: string }>): Promise<{ locale: Locale; notice: Notice }> {
   const { slug } = await params;
   const locale = await resolveLocale();
-  const notice = (await load(kind, locale)).find((n) => n.slug === slug);
-  if (!notice) notFound();
+  const notice = await getNoticeBySlug(kind, locale, slug);
+  if (!notice) {
+    // Not published: hidden entries (personal data) go to the News page; anything else is a 404.
+    const target = await hiddenEntryTarget(`${listHref(kind)}/${slug}`);
+    if (target) redirect({ href: target, locale });
+    notFound();
+  }
   return { locale, notice };
 }
 

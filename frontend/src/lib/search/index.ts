@@ -4,7 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { createTranslator } from "next-intl";
 import { routing, type Locale } from "@/i18n/routing";
 import { loadAcademicIndex, loadFacultyMembers, memberHref } from "@/lib/strapi/academics";
-import { formatDay, loadDownloads, loadJobs, loadPosts, loadTenders, noticeStatus, type Notice } from "@/lib/strapi/notices";
+import { formatDay, loadDownloads, loadJobs, loadPosts, loadTenders, noticeStatus, type NoticeSummary } from "@/lib/strapi/notices";
 import { loadFacilities, loadOffices, loadResearchProjects, researchHref } from "@/lib/strapi/organisation";
 import { guarded, unwrap, type Loaded } from "@/lib/strapi/query";
 import { loadSiteChrome } from "@/lib/strapi/site";
@@ -106,7 +106,7 @@ async function collect(locale: Locale): Promise<SearchDoc[]> {
   }
 
   /* Tenders and jobs. */
-  const notice = (n: Notice) => {
+  const notice = (n: NoticeSummary) => {
     const status = noticeStatus(n, now);
     docs.push({
       id: `${n.kind}:${n.slug}`,

@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowRight, Building2, CalendarDays, Clock, MapPin } from "lucide-react";
-import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@/i18n/locale";
-import { Link } from "@/i18n/navigation";
-import { routing, type Locale } from "@/i18n/routing";
+import { Link, redirect } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
 import { absoluteUrl, jsonLd, localePath, pageMetadata, SITE_URL } from "@/lib/seo";
 import { langAttr, OFFLINE_SLUG } from "@/lib/strapi/academics-model";
 import { blocksToText } from "@/lib/strapi/blocks";
-import { formatDateTime, formatDay, getPosts, newsHref, schemaDateTime, postsLoaded } from "@/lib/strapi/notices";
+import { formatDateTime, formatDay, getLatestSlugs, getPostBySlug, getPostPage, newsHref, schemaDateTime, postsLoaded, type PostCategory } from "@/lib/strapi/notices";
+import { hiddenEntryTarget } from "@/lib/strapi/hidden";
 import { HeroChip } from "@/components/academics/academic-hero";
 import { EnglishOnlyNote } from "@/components/academics/panels";
 import { HomeSectionHeader } from "@/components/home/home-section-header";
@@ -26,22 +26,39 @@ import { ContentStatusNote } from "@/components/layout/content-status-note";
 
 type Props = PageProps<"/[locale]/news/[slug]">;
 
-/** Posts published after the build render on their first visit and are then cached. */
+/**
+ * Only the newest posts are prerendered at build time (hundreds were imported from the old site). Every other
+ * post, and any published after the build, renders on its first visit and is then cached until Strapi's
+ * webhook refreshes it (cacheTag "posts").
+ */
 export const instant = false;
+const PRERENDER_LATEST = 30;
 
-export async function generateStaticParams({ params }: { params: { locale: string } }) {
-  const locale: Locale = hasLocale(routing.locales, params.locale) ? params.locale : routing.defaultLocale;
-  const posts = await getPosts(locale);
-  return posts.length ? posts.map((p) => ({ slug: p.slug })) : [{ slug: OFFLINE_SLUG }];
+export async function generateStaticParams() {
+  const slugs = await getLatestSlugs("/posts", PRERENDER_LATEST);
+  return slugs.length ? slugs.map((slug) => ({ slug })) : [{ slug: OFFLINE_SLUG }];
 }
 
+/** This post only, asked from Strapi by its slug. */
 async function load(params: Props["params"]) {
   const { slug } = await params;
   const locale = await resolveLocale();
-  const posts = await getPosts(locale);
-  const post = posts.find((p) => p.slug === slug);
-  if (!post) notFound();
-  return { locale, post, posts };
+  const post = await getPostBySlug(locale, slug);
+  if (!post) {
+    // Not published: hidden posts (personal data) go to the News page; anything else is a 404.
+    const target = await hiddenEntryTarget(`${newsHref}/${slug}`);
+    if (target) redirect({ href: target, locale });
+    notFound();
+  }
+  return { locale, post };
+}
+
+/** Three more posts: the same category first, then the newest of the others. */
+async function relatedPosts(locale: Locale, post: { id: string; category: PostCategory }) {
+  const same = await getPostPage(locale, { category: post.category, exclude: post.id }, 1, 3);
+  if (same.items.length >= 3) return same.items;
+  const others = await getPostPage(locale, { notCategory: post.category, exclude: post.id }, 1, 3 - same.items.length);
+  return [...same.items, ...others.items];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -59,13 +76,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PostPage({ params }: Props) {
-  const { locale, post, posts } = await load(params);
-  const [t, tCommon] = await Promise.all([getTranslations({ locale, namespace: "notices" }), getTranslations({ locale, namespace: "common" })]);
+  const { locale, post } = await load(params);
+  const [t, tCommon, related] = await Promise.all([
+    getTranslations({ locale, namespace: "notices" }),
+    getTranslations({ locale, namespace: "common" }),
+    relatedPosts(locale, post),
+  ]);
   const url = `${SITE_URL}${localePath(post.href, locale)}`;
   const isEvent = post.category === "event";
-  // Same category first, then the newest of the others, so there are always three when the site has them.
-  const others = posts.filter((p) => p.id !== post.id);
-  const related = [...others.filter((p) => p.category === post.category), ...others.filter((p) => p.category !== post.category)].slice(0, 3);
   // The body is left out when it only repeats the excerpt (short notices).
   const body = post.content && blocksToText(post.content.value).trim() !== post.excerpt?.value.trim() ? post.content : null;
   const image = post.image ?? post.attachments.find((a) => a.image)?.image ?? null;

@@ -2361,9 +2361,60 @@ strings need native review.
 - Backup before the import: `pg_dump` to `D:\uswat-backups\before-wp-import.sql`, plus git tag `before-wp-import`.
 
 ### Next steps
-- **Old-URL redirects:** fill the redirect map, add 301s from old URLs (`/YYYY/MM/slug/`, `/?p=ID`, page slugs,
-  `/wp-content/uploads/...`) and a "This page has moved" page with search. Not built yet.
-- **Personal data:** some imported posts publish students' or job applicants' names, CNICs, roll numbers or
-  marks (merit lists, results, scholarship lists, quantification sheets). `docs/migration/PERSONAL_DATA.md` is a
-  first, unreviewed draft list made by `tools/wp-migrate/src/personal-data.ts` (read-only). The University should
-  decide before going live whether these stay public.
+- ~~Old-URL redirects~~ and ~~personal data~~: done on 10 Dec 2026, see the next section.
+
+## Migration finished: personal data hidden, old URLs redirected (10 Dec 2026)
+
+- **Safety first:** `pg_dump` to `D:\uswat-backups\before-final.sql` (portable pg_dump in
+  `D:\uswat-backups\pgtools`) and git tag `before-final`.
+- **Personal data hidden:** the checker (`tools/wp-migrate/src/personal-data.ts`, read only) now records what each
+  list shows (names, father's names, roll numbers, marks, registration numbers, CNICs) and how many rows.
+  `tools/wp-migrate/src/hide-personal-data.ts` **unpublished 53 entries** (34 news posts, 19 jobs: 45 confirmed,
+  8 probable) with Strapi's own document service (`strapi.documents(uid).unpublish`). They are kept as drafts,
+  nothing is deleted, and each importNote gets "Hidden: contains students'/applicants' personal data – the
+  University should decide". Re-running it changes nothing (checked: 0 hidden, 53 already hidden). The final list,
+  with admin links, is in `docs/migration/PERSONAL_DATA.md`.
+- **Old-URL redirects:** `tools/wp-migrate/src/redirects.ts` fills **Old Website Redirect** with **3,809** old
+  addresses: all 1,221 posts (`/yyyy/mm/slug/` and `/?p=ID` → `/news|/jobs|/tenders/<slug>`; hidden or unpublished
+  ones → `/news`), all 219 pages (`/slug/` and `/?page_id=ID` → department, program, office, About, Admissions,
+  Downloads… sections; 36 with no counterpart → `/moved`), 5 categories (`/category/…`, `/?cat=ID`) and the 923
+  files the import copied (`/wp-content/uploads/…` → the Media Library file). Editors' own entries (source:
+  manual) are never overwritten, and re-running changes nothing (checked: 3,809 the same).
+- **Website:** `src/proxy.ts` answers old addresses with a **301**, from an in-memory copy of the map refreshed
+  every 5 minutes (`lib/legacy-redirects.ts`; `lib/legacy-key.ts` normalizes old paths the same way for the
+  script and the site). It now also sees `/wp-content/*` and `/index.php`.
+- **"This page has moved"** (`/moved`, English + Urdu): any other address only WordPress had (archives, feeds,
+  missing PDFs, unknown `?p=` IDs) gets a **302** there. The page shows the old address, up to five pages that
+  match its words (the Ctrl+K search; it retries without numbers, so `fee-structure-2018` finds *Fee Structure*), a
+  search box filled in with those words, and the main sections. noindex. The search result row moved to
+  `components/search/result-row.tsx` so both pages share it.
+- **Tested:** 36 old addresses (posts, `?p=`, `?page_id=`, `?cat=`, `index.php?p=`, pages, an Urdu slug, PDFs, an
+  image, hidden posts, unknown ones, capital letters, trailing slashes): all correct, and every final page answers
+  200. Results in `docs/migration/REDIRECTS.md`, overview in `docs/migration/README.md`.
+- Old addresses ending in `/` take two hops (Next.js's own 308, then the 301). Both are permanent, so search
+  engines credit them. Avoiding it would need `skipTrailingSlashRedirect`, a site-wide change left for later.
+
+## News, tenders and jobs scale to the imported archive (10 Dec 2026)
+
+- **Why:** since the import, every one of ~1,170 posts, tenders and jobs was prerendered in both languages, and
+  each of those pages (and every department page) loaded the whole list again. The build grew to 3,232 pages and
+  timed out (60 s per page, hours in total).
+- **Detail pages** (`/news/[slug]`, `/tenders/[slug]`, `/jobs/[slug]`): only the **30 newest** of each are
+  prerendered (`generateStaticParams`). Every other one renders on its first visit and is then cached
+  (`instant = false`; with Cache Components this is `cacheLife` + the `posts`/`tenders`/`jobs` cache tags, which
+  the existing Strapi webhook expires). Each page loads only its own entry by slug. "More news" is two small
+  queries of up to 3 posts.
+- **List pages** (`/news`, `/tenders`, `/jobs`) ask Strapi for one page of **12**: category, department,
+  search words, sort and open/closed are Strapi filters; the chip counts are count-only queries. Department pages
+  ask for their own 6 newest news and 6 newest events. The news-list search box now matches the English title and
+  summary (in Strapi); the site-wide Ctrl+K search is unchanged.
+- **Light summaries:** `PostSummary` / `NoticeSummary` (no body, files or SEO) for lists, cards, the search index,
+  the sitemap and the research page; `Post` / `Notice` (full) only on the entry's own page.
+- **Real statuses for unpublished entries:** pages stream their shell with 200 before loading the entry, so the
+  proxy now decides first (`lib/entry-guard.ts`: published slugs in memory, refreshed every 5 minutes, a missing
+  slug checked once with Strapi). A hidden entry's own address (`/news/provisional-status`, `/ur/news/…`,
+  `/jobs/…`) gets a **307 to News** while it stays unpublished (the redirect script now adds these 53 entries:
+  3,862 in all); an unknown slug gets a **404** with the localized 404 page. Other dynamic routes (departments,
+  offices, profiles, programs) still answer an unknown slug with the 404 page under status 200, as before.
+- **Build:** 1,074 pages in 69–81 s (was 3,232 pages, not finishing). Checked on `next start`: hidden → 307,
+  unknown → 404 (English and Urdu), real posts, lists, filters and old-URL redirects as before.

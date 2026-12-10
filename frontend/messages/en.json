@@ -167,6 +167,22 @@
       "text": "The content server isn’t responding, so we can’t show this page at the moment. Please try again in a few minutes, or start from one of these:"
     }
   },
+  "moved": {
+    "eyebrow": "Old website address",
+    "title": "This page has moved",
+    "intro": "The University of Swat has a new website, and the address you followed was on the old one. The page may have a new address, or its content may now be part of another page. These links should help you find it.",
+    "oldAddress": "You followed:",
+    "matches": "Pages that may be what you were looking for",
+    "searchLabel": "Search the new website",
+    "sections": "Or start from a main section",
+    "links": {
+      "admissions": "Admissions",
+      "academics": "Academics",
+      "news": "News & Events",
+      "administration": "Administration",
+      "contact": "Contact"
+    }
+  },
   "home": {
     "heroLabel": "Highlights",
     "slideLabel": "Slide {current} of {total}",

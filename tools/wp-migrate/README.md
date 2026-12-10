@@ -8,7 +8,15 @@ Node 22 (runs the TypeScript directly, no dependencies to install).
 | Import phase A: text, dates, categories, departments, source links | `node tools/wp-migrate/src/import.ts --phase=a` | Yes. Reads the old site only from the dry run's cache (no requests to it) |
 | Import phase B: PDFs + one-off featured images | `node tools/wp-migrate/src/import.ts --phase=b` | Yes. Downloads from the old site, 4 s apart |
 | Try a few first | add `--limit=3` to either phase | Yes |
+| Find posts with personal data (merit lists, results, applicants) | `node tools/wp-migrate/src/personal-data.ts` | No. Writes `.cache/personal-data.json` (needs `npm i --prefix tools/wp-migrate` once, to read PDFs) |
+| Hide them (unpublish, keep as drafts, add a note) | `node tools/wp-migrate/src/hide-personal-data.ts` | Yes. Writes `docs/migration/PERSONAL_DATA.md` |
+| Old-URL redirect map | `node tools/wp-migrate/src/redirects.ts` (`--dry-run` to count only) | Yes, Old Website Redirect entries. Report: `docs/migration/REDIRECTS.md` |
 | Type check | `frontend/node_modules/.bin/tsc -p tools/wp-migrate` | No |
+
+The last three boot Strapi inside the script (`src/strapi-app.ts`, from `cms/dist`, no HTTP server) and use its
+document service, so they need no admin login or API token, and a running `npm run develop` is not restarted.
+Hiding fires the website's revalidate webhook as usual. The redirect script switches webhooks off for its own
+process, because redirects change no page. See [docs/migration/README.md](../../docs/migration/README.md).
 
 Both phases can be run again safely. An old post is skipped when Strapi already has its source URL (drafts
 included), the same title on the same date, or when `.cache/import-state.json` records it as imported. Phase B

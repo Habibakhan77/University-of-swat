@@ -27,7 +27,7 @@ import {
   departmentLoaded,
 } from "@/lib/strapi/academics";
 import { getDepartmentSections } from "@/lib/strapi/department";
-import { getPosts, newsHref } from "@/lib/strapi/notices";
+import { getPostPage, newsHref } from "@/lib/strapi/notices";
 import { HeroChip } from "@/components/academics/academic-hero";
 import {
   AboutStatements,
@@ -75,12 +75,14 @@ export async function generateStaticParams({ params }: { params: { locale: strin
 async function load(params: Props["params"]) {
   const { faculty: facultySlug, department: slug } = await params;
   const locale = await resolveLocale();
-  const [index, detail, members, sections, posts] = await Promise.all([
+  const [index, detail, members, sections, newsPage, eventsPage] = await Promise.all([
     getAcademicIndex(locale),
     getDepartmentDetail(slug, locale),
     getDepartmentMembers(slug, locale),
     getDepartmentSections(slug, locale),
-    getPosts(locale),
+    // Only this department's six newest of each, asked from Strapi.
+    getPostPage(locale, { department: slug, notCategory: "event" }, 1, 6),
+    getPostPage(locale, { department: slug, category: "event" }, 1, 6),
   ]);
   const department = index.departments.find((d) => d.slug === slug);
   if (!department || !detail) notFound();
@@ -89,9 +91,8 @@ async function load(params: Props["params"]) {
   const faculty = index.faculties.find((f) => f.slug === department.facultySlug);
   if (!faculty) notFound();
   const programs = index.programs.filter((p) => p.departmentSlug === slug);
-  const own = posts.filter((p) => p.department?.href === department.href);
-  const news = own.filter((p) => p.category !== "event").slice(0, 6);
-  const events = own.filter((p) => p.category === "event").slice(0, 6);
+  const news = newsPage.items;
+  const events = eventsPage.items;
   return { locale, department, detail, members, faculty, programs, sections, news, events };
 }
 

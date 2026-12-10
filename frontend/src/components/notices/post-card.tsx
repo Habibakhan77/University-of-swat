@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import { displaySerif } from "@/lib/hero-font";
 import { langAttr } from "@/lib/strapi/academics-model";
-import { formatDateTime, formatDay, type Post } from "@/lib/strapi/notices-model";
+import { formatDateTime, formatDay, type PostSummary } from "@/lib/strapi/notices-model";
 
 import { ImageCredit } from "@/components/ui/image-credit";
 import { CATEGORY_STYLE, CategoryBadge, PostCover } from "./shared";
@@ -26,7 +26,7 @@ const TONE = {
 } as const;
 
 /** When it happens (events) or when it was published, with the venue for events. */
-function PostWhen({ post, className }: { post: Post; className?: string }) {
+function PostWhen({ post, className }: { post: PostSummary; className?: string }) {
   const locale = useLocale() as Locale;
   const isEvent = post.category === "event" && post.eventStart;
   return (
@@ -46,7 +46,7 @@ function PostWhen({ post, className }: { post: Post; className?: string }) {
 }
 
 interface PostCardProps {
-  post: Post;
+  post: PostSummary;
   headingLevel?: "h2" | "h3";
   priority?: boolean;
   /** Smaller card for dense pages (department microsites): tighter padding, title and summary two lines each. */
@@ -128,7 +128,7 @@ export function PostCard({ post, headingLevel = "h2", priority, compact = false,
 }
 
 /** The lead story as one large horizontal card (photo on the start side), like the homepage's featured news. */
-export function FeaturedPostCard({ post, labels }: { post: Post; labels: { featured: string; read: string } }) {
+export function FeaturedPostCard({ post, labels }: { post: PostSummary; labels: { featured: string; read: string } }) {
   const locale = useLocale() as Locale;
   const serif = langAttr(post.title, locale) === undefined && locale === "en" ? displaySerif.className : undefined;
   return (

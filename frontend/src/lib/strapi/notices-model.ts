@@ -40,14 +40,17 @@ export interface Seo {
   noIndex: boolean;
 }
 
-export interface Post {
+/**
+ * A post as lists, cards, the search index and the sitemap need it. The body, files and SEO are left out, so a
+ * list of hundreds of posts stays small; the post's own page loads them (`Post`).
+ */
+export interface PostSummary {
   id: string;
   slug: string;
   href: string;
   category: PostCategory;
   title: Localized<string>;
   excerpt: Localized<string> | null;
-  content: Localized<Block[]> | null;
   /** Calendar day ("2026-11-08"). */
   date: string;
   image: SiteImage | null;
@@ -56,10 +59,17 @@ export interface Post {
   eventLocation: Localized<string> | null;
   department: RelatedUnit | null;
   departmentSlug: string | null;
-  attachments: FileItem[];
-  sourceUrl: string | null;
   /** Marked "Featured" in Strapi (Post → isFeatured): leads the News & Events page. */
   featured: boolean;
+  /** SEO → "no index": left out of the sitemap. */
+  noIndex: boolean;
+}
+
+/** One post in full, for its own page. */
+export interface Post extends PostSummary {
+  content: Localized<Block[]> | null;
+  attachments: FileItem[];
+  sourceUrl: string | null;
   seo: Seo;
 }
 
@@ -69,15 +79,14 @@ export type NoticeKind = "tender" | "job";
 export const JOB_TYPES = ["faculty", "administrative", "project", "contract", "internship"] as const;
 export type JobType = (typeof JOB_TYPES)[number];
 
-/** A tender or a job advertisement. */
-export interface Notice {
+/** A tender or a job advertisement as lists and the search index need it (no body or files: see `Notice`). */
+export interface NoticeSummary {
   kind: NoticeKind;
   id: string;
   slug: string;
   href: string;
   title: Localized<string>;
   summary: Localized<string> | null;
-  description: Localized<Block[]> | null;
   referenceNumber: string | null;
   /** As set by the editor; the status shown also closes it once `deadline` has passed. */
   state: NoticeState;
@@ -90,6 +99,13 @@ export interface Notice {
   positions: number | null;
   office: RelatedUnit | null;
   department: RelatedUnit | null;
+  /** How many documents are attached (the list shows the count). */
+  documentCount: number;
+}
+
+/** One tender or job in full, for its own page. */
+export interface Notice extends NoticeSummary {
+  description: Localized<Block[]> | null;
   documents: FileItem[];
   applyUrl: string | null;
   sourceUrl: string | null;
@@ -140,7 +156,7 @@ export interface DownloadItem {
 }
 
 /** Shown status: an "open" notice closes by itself once its deadline has passed. */
-export function noticeStatus(notice: Pick<Notice, "state" | "deadline">, now: number): NoticeState {
+export function noticeStatus(notice: Pick<NoticeSummary, "state" | "deadline">, now: number): NoticeState {
   if (notice.state !== "open") return notice.state;
   if (notice.deadline && Date.parse(notice.deadline) < now) return "closed";
   return "open";

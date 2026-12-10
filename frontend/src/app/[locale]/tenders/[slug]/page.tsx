@@ -5,7 +5,7 @@ type Props = PageProps<"/[locale]/tenders/[slug]">;
 /** Notices published after the build render on their first visit and are then cached. */
 export const instant = false;
 
-export const generateStaticParams = ({ params }: { params: { locale: string } }) => noticeStaticParams("tender", params.locale);
+export const generateStaticParams = () => noticeStaticParams("tender");
 
 export const generateMetadata = ({ params }: Props) => noticeMetadata("tender", params);
 

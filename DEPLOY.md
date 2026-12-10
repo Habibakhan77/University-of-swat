@@ -224,6 +224,20 @@ Choose one:
   *Settings → Transfer Tokens* on the **new** server create a push token, then on the source machine run
   `npx strapi transfer --to https://cms.uswat.edu.pk/admin --to-token <token>` (copies content and media).
 
+**Content from the old WordPress site** (done on the development database, see `docs/migration/README.md`): a
+transfer or a database restore brings it all along: the 1,221 imported posts with their PDFs, the **53 entries
+hidden because they contain students' or applicants' personal data** (drafts, waiting for the University's
+decision; list in `docs/migration/PERSONAL_DATA.md`) and the **old-URL redirect map** (3,809 *Old Website
+Redirect* entries; `docs/migration/REDIRECTS.md`). Nothing else needs doing for redirects: the website reads the
+map from Strapi. If the content was seeded instead, run the three commands under "On the server" in
+`docs/migration/README.md` after the import.
+
+Before pointing the domain at this server, move any service that lives on a **path** of uswat.edu.pk to its own
+address. e-Office is linked as `https://uswat.edu.pk/e-office/`. After the switch that path belongs to the new website
+(it shows the "This page has moved" page), so give e-Office a subdomain such as `eoffice.uswat.edu.pk` and update
+the link in *Site Settings* (English and Urdu), and the address `frontend/src/lib/university-systems.ts` uses to
+recognise e-Office links.
+
 Then rebuild the website once, so the pages built during the first build (when Strapi was still empty) are
 replaced straight away:
 
@@ -255,6 +269,11 @@ curl -sI https://uswat.edu.pk | head -20             # 200, strict-transport-sec
 curl -sI https://www.uswat.edu.pk | grep -i location  # https://uswat.edu.pk/
 curl -sI https://cms.uswat.edu.pk/_health             # 204
 curl -s  https://uswat.edu.pk/sitemap.xml | head
+# Old WordPress addresses: 301 to the new page (hidden posts to /news), unknown old ones 302 to /moved
+curl -sI "https://uswat.edu.pk/?p=117" | grep -iE "^(HTTP|location)"               # 301 → /news/date-sheet-…
+curl -sI https://uswat.edu.pk/about-university | grep -iE "^(HTTP|location)"        # 301 → /about
+curl -sI https://uswat.edu.pk/wp-content/uploads/2026/12/NBP-Bank-Slip.pdf | grep -iE "^(HTTP|location)"  # 301 → /uploads/…
+curl -sI https://uswat.edu.pk/2018/01/no-such-post/ | grep -iE "^(HTTP|location)"   # 308, then 302 → /moved?from=…
 ```
 
 - Publish a small change to a news item in Strapi. It should appear on the website within a few seconds

@@ -116,6 +116,55 @@ export async function fetchPairs<T extends Doc>(path: string, query: Record<stri
   return en.map((d) => ({ en: d, tr: byId.get(d.documentId) }));
 }
 
+export interface PairPage<T> {
+  pairs: Pair<T>[];
+  /** Entries matching the query (all pages). */
+  total: number;
+  pageCount: number;
+}
+
+/**
+ * One page of a query, like `fetchPairs`: the filters, sort and paging run on the English entries (the base
+ * locale holds the shared fields and relations), then the Urdu translations of just that page are fetched by
+ * documentId. Two requests at most, whatever the size of the collection.
+ */
+export async function fetchPairPage<T extends Doc>(
+  path: string,
+  query: Record<string, QueryValue>,
+  locale: Locale,
+  page: number,
+  pageSize: number,
+): Promise<PairPage<T>> {
+  const res = await strapiGet<Collection<T>>(path, {
+    ...query,
+    locale: routing.defaultLocale,
+    "pagination[page]": page,
+    "pagination[pageSize]": pageSize,
+  });
+  const total = res.meta?.pagination?.total ?? res.data.length;
+  const pageCount = res.meta?.pagination?.pageCount ?? 1;
+  if (locale === routing.defaultLocale || res.data.length === 0) {
+    return { pairs: res.data.map((en) => ({ en, tr: undefined })), total, pageCount };
+  }
+  // Same fields and relations, without the English filters and sort: only these entries, in Urdu.
+  const shape = Object.fromEntries(Object.entries(query).filter(([key]) => !key.startsWith("filters") && !key.startsWith("sort")));
+  const ids = Object.fromEntries(res.data.map((d, i) => [`filters[documentId][$in][${i}]`, d.documentId]));
+  const tr = await strapiGet<Collection<T>>(path, { ...shape, ...ids, locale, "pagination[pageSize]": res.data.length });
+  const byId = new Map(tr.data.map((d) => [d.documentId, d]));
+  return { pairs: res.data.map((en) => ({ en, tr: byId.get(en.documentId) })), total, pageCount };
+}
+
+/** How many entries match a query (one request, no entries transferred). */
+export async function countMatching(path: string, query: Record<string, QueryValue>): Promise<number> {
+  const res = await strapiGet<Collection<unknown>>(path, {
+    ...query,
+    locale: routing.defaultLocale,
+    "fields[0]": "documentId",
+    "pagination[pageSize]": 1,
+  });
+  return res.meta?.pagination?.total ?? 0;
+}
+
 const isEmpty = (value: unknown) =>
   value === null || value === undefined || (typeof value === "string" && value.trim() === "") || (Array.isArray(value) && value.length === 0);
 
