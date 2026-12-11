@@ -48,8 +48,9 @@ function SlideTitle({ slide }: { slide: HeroSlide }) {
 /**
  * Homepage hero, following the WAI-ARIA carousel pattern.
  *
- * Layout: on phones (below 640px) the photo fills a hero about 65% of the screen tall, centred on the gate,
- * and the text (two buttons side by side) sits in the bottom 45%, the only part that darkens. From 1280px the slide photo fills the whole hero; the text sits on it on the reading side (left in
+ * Layout: on phones (below 640px) the hero is about 65% of the screen tall. The photo, centred on the gate, fills
+ * its top 62% and stays clear; only its lower edge fades into the green, where the text (two buttons side by
+ * side) sits in the bottom 45%. The photo is drawn at a shape close to its own, so it is barely enlarged. From 1280px the slide photo fills the whole hero; the text sits on it on the reading side (left in
  * English, right in Urdu) over a soft dark gradient that keeps the photo bright. On narrower screens the photo is a
  * 3:2 (2:1 on tablets) box above the text, so wide subjects such as the main gate are shown whole. A soft wave in the page colour
  * closes the section.
@@ -76,8 +77,9 @@ export function HeroSlider({ slides, locale, heading, labels }: HeroSliderProps)
       aria-label={labels.region}
       className="group/hero relative isolate overflow-hidden bg-forest-950 text-white max-sm:flex max-sm:min-h-[max(65svh,28rem)] max-sm:flex-col max-sm:justify-end"
     >
-      {/* Phones and from 1280px the photo fills the hero and the text sits on it; in between the whole photo sits above the text. */}
-      <div className="relative -z-10 isolate aspect-[3/2] overflow-hidden max-sm:absolute max-sm:inset-0 max-sm:aspect-auto sm:aspect-[2/1] xl:absolute xl:inset-0 xl:aspect-auto">
+      {/* Phones: the photo fills the top 62% of the hero and fades into the green behind the text. From 1280px it
+          fills the hero and the text sits on it; in between the whole photo sits above the text. */}
+      <div className="relative -z-10 isolate aspect-[3/2] overflow-hidden max-sm:absolute max-sm:inset-x-0 max-sm:top-0 max-sm:h-[62%] max-sm:aspect-auto sm:aspect-[2/1] xl:absolute xl:inset-0 xl:aspect-auto">
         {/* First photo; the interactive part stacks the others above it and hides this one (data-off). */}
         <div aria-hidden data-hero-first className="absolute inset-0 -z-20 transition-opacity duration-1000 ease-out data-off:opacity-0">
           {first.image ? (
