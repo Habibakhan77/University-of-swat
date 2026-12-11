@@ -2455,3 +2455,22 @@ Branch `quality-pack` (tag `before-quality-pack` marks the start). Before/after 
 - **Lighthouse (lab, this laptop):** desktop 96 → 97–99 (homepage and /news), accessibility, best practices
   and SEO 100. Mobile stays at about 80–83 here (target 85): to be confirmed with PageSpeed Insights on the
   server.
+
+## Preview snapshot for Vercel, no Strapi (11 Dec 2026, `preview` branch only)
+
+- `SNAPSHOT_MODE=true`: the website reads published content from `frontend/snapshot/content.json` instead of
+  Strapi. A small engine (`frontend/src/lib/snapshot/engine.ts`) answers the same Strapi REST queries
+  (filters, sort, fields, populate, pagination, EN/UR), so the page loaders are unchanged. The proxy's slug
+  guard and the 3,862 old-URL redirects read the snapshot too.
+- `scripts/export-snapshot.ts`: exports published entries only, in both languages, from the public API; no
+  drafts, hidden personal-data posts, private fields, admin users or tokens. It refuses to write if a private
+  field or an `.env` secret appears. Images → WebP (322 files, 18.6 MB). PDFs are not copied: they link to
+  their uswat.edu.pk originals (565 direct files, 25 via the page that published them, 0 office-only).
+- `scripts/verify-snapshot.ts`: 84 queries, identical answers from Strapi and the snapshot.
+- Preview safety: EN/UR banner on every page, noindex/nofollow meta + `X-Robots-Tag`, `robots.txt`
+  `Disallow: /`, empty sitemap, no admin links or `/admin`, forms replaced by "Forms are disabled in the
+  preview". A file with no known address shows "Available at the university office".
+- Fix: in the preview, the Downloads page's Download button would have shortened the uswat.edu.pk file URL
+  to `/uploads/…`; it now keeps the full address.
+- Smoke test: snapshot mode (preview rules instead of Strapi admin/API/demo checks). Build without Strapi:
+  148 s, 1,075 pages; smoke 639/639. Vercel steps in `docs/PREVIEW.md`.

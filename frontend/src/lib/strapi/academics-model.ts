@@ -191,6 +191,8 @@ export interface ProgramDownload {
   href: string;
   /** The seeded file is a stand-in PDF until the office uploads the real one. */
   isPlaceholder: boolean;
+  /** Preview (snapshot mode) only: no copy and no known original address; "Available at the university office". */
+  officeOnly: boolean;
   date: string | null;
   sizeKb: number | null;
 }

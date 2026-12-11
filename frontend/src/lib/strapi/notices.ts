@@ -4,6 +4,7 @@ import { routing, type Locale } from "@/i18n/routing";
 import type { Block } from "./blocks";
 import { loadAcademicIndex } from "./academics";
 import { strapiGet, strapiMediaUrl, type QueryValue } from "./client";
+import { isOfficeOnly } from "../snapshot/office-only";
 import { normalizeHref } from "./site";
 import {
   countMatching,
@@ -145,6 +146,7 @@ const seoPopulate = {
 
 function toFile(file: StrapiFile): FileItem {
   const format = (file.ext ?? file.name.slice(file.name.lastIndexOf("."))).replace(".", "").toUpperCase();
+  if (isOfficeOnly(file.url)) return { url: "", title: file.alternativeText || file.name, format, sizeKb: null, image: null, officeOnly: true };
   const isImage = file.mime?.startsWith("image/") ?? false;
   return {
     url: strapiMediaUrl(file.url),

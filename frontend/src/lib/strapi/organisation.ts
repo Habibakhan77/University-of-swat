@@ -19,6 +19,10 @@ import {
 } from "./organisation-model";
 import { fetchPairs, guarded, unwrap, loads, localizedSingle, safely, pick, populateImage, selectFields, toImage, toRealImage, type Doc, type Pair, type Loaded } from "./query";
 import { strapiMediaUrl } from "./client";
+import { isOfficeOnly } from "../snapshot/office-only";
+
+/** An attached file the website can link to (in the preview, one with a known original address). */
+const hasFile = (file: { url: string } | null | undefined): file is { url: string } => Boolean(file?.url) && !isOfficeOnly(file?.url);
 import { contactOf, httpsOrNull, seoOf, seoPopulate, type StrapiSeo } from "./shared";
 import { toNavLink } from "./site";
 import type { StrapiContact, StrapiLink, StrapiMedia } from "./types";
@@ -264,8 +268,8 @@ async function loadAbout(locale: Locale): Promise<Loaded<AboutPage | null>> {
         category: r.category || null,
         rank: r.rank,
         year: r.year ?? null,
-        url: r.file?.url ? strapiMediaUrl(r.file.url) : httpsOrNull(r.url),
-        source: r.file?.url ? httpsOrNull(r.url) : null,
+        url: hasFile(r.file) ? strapiMediaUrl(r.file.url) : httpsOrNull(r.url),
+        source: hasFile(r.file) ? httpsOrNull(r.url) : null,
       })),
       sourceUrl: httpsOrNull(about.sourceUrl),
       seo: plainSeo(about.seo),

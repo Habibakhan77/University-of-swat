@@ -1,4 +1,6 @@
 import "server-only";
+import { snapshotGet } from "../snapshot/engine";
+import { SNAPSHOT_MODE } from "../snapshot/mode";
 
 /** Server-side base URL (inside Docker this is the internal service name). */
 const STRAPI_URL = (process.env.STRAPI_URL ?? "http://localhost:1337").replace(/\/$/, "");
@@ -25,6 +27,12 @@ const TIMEOUT_MS = 20_000;
 
 /** GET a Strapi REST endpoint. `query` keys are used verbatim, e.g. { "populate[logo]": true }. */
 export async function strapiGet<T>(path: string, query: Record<string, QueryValue> = {}): Promise<T> {
+  if (SNAPSHOT_MODE) {
+    // Preview build: the same query, answered from frontend/snapshot/content.json (docs/PREVIEW.md).
+    const answer = snapshotGet(path, query);
+    if (answer.status !== 200) throw new StrapiError(`Snapshot ${answer.status} for ${path}`, answer.status);
+    return answer.body as T;
+  }
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) search.set(key, String(value));
   const url = `${STRAPI_URL}/api${path}${search.size ? `?${search.toString()}` : ""}`;
@@ -86,6 +94,7 @@ const healthKey = Symbol.for("uswat.strapiHealthyAt");
 const store = globalThis as typeof globalThis & { [healthKey]?: number };
 
 export async function isStrapiAvailable(): Promise<boolean> {
+  if (SNAPSHOT_MODE) return true;
   if (Date.now() - (store[healthKey] ?? 0) < HEALTH_TTL_MS) return true;
   try {
     const response = await fetch(`${STRAPI_URL}/_health`, { cache: "no-store", signal: AbortSignal.timeout(2_500) });
@@ -114,6 +123,8 @@ export function strapiMediaUrl(url: string): string {
  * so the caller can tell validation errors (400) from an outage, and the answer. Never cached.
  */
 export async function strapiPostJson(path: string, body: unknown, headers: Record<string, string> = {}): Promise<{ status: number; data: unknown }> {
+  // The preview has no Strapi to write to: forms are switched off there, and a direct call is refused.
+  if (SNAPSHOT_MODE) return { status: 503, data: null };
   const response = await fetch(`${STRAPI_URL}/api${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json", ...headers },

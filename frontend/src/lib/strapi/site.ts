@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { routing, type Locale } from "@/i18n/routing";
 import { StrapiError, strapiGet, strapiMediaUrl } from "./client";
+import { isOfficeOnly } from "../snapshot/office-only";
 import { guarded, safely, unwrap, type Loaded } from "./query";
 import type { StrapiCta, StrapiLink, StrapiMedia, StrapiSingleResponse, StrapiSiteSettings, StrapiSocialPlatform } from "./types";
 
@@ -100,7 +101,8 @@ export function toNavLink(link: StrapiLink): NavLink {
   const href = normalizeHref(link.url);
   // A Link with a file opens that file (served by us, so it works when uswat.edu.pk is slow or down);
   // its URL is the official original, kept as the source.
-  if (link.file?.url) {
+  // In the preview, a file with no known original address is skipped: the Link's own URL is used.
+  if (link.file?.url && !isOfficeOnly(link.file.url)) {
     return {
       label: link.label,
       href: strapiMediaUrl(link.file.url),

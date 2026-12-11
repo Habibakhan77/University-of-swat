@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { Mail, MapPin, MessageSquare, Phone, type LucideIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@/i18n/locale";
+import { SNAPSHOT_MODE } from "@/lib/snapshot/mode";
+import { FormsDisabledNote } from "@/components/layout/forms-disabled-note";
 import { jsonLd, pageMetadata, SITE_URL } from "@/lib/seo";
 import { langAttr, scriptLang } from "@/lib/strapi/academics-model";
 import { contactHref, getContactPage, getPhoneDirectory, phoneNumber, contactPageLoaded } from "@/lib/strapi/organisation";
@@ -167,7 +169,7 @@ export default async function ContactPage() {
               <HomeSectionHeader id="message" locale={locale} eyebrow={t("eyebrows.message")} title={t("sendMessage")} intro={page?.formIntro ?? t("formIntro")} introLang={lang} />
             </div>
             <div className="rounded-3xl border border-line bg-surface p-5 shadow-xs sm:p-8">
-              <ContactForm />
+              {SNAPSHOT_MODE ? <FormsDisabledNote /> : <ContactForm />}
             </div>
           </Container>
         </div>

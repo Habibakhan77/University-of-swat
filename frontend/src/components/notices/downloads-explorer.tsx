@@ -14,6 +14,7 @@ import { OfficialLanguageNote } from "@/components/ui/language-note";
 import { cn } from "@/lib/cn";
 import { SourceLink } from "@/components/ui/source-link";
 import { FormatIcon } from "./shared";
+import { SNAPSHOT_MODE } from "@/lib/snapshot/mode";
 
 /** An odd last card spans the row and centres at half width, so the 2-column grid never ends on an orphan. */
 const CENTRE_ODD_LAST =
@@ -156,6 +157,8 @@ export function DownloadsExplorer({ items, initial }: { items: DownloadItem[]; i
  * `download` attribute for files of the same site.
  */
 const ownPath = (url: string) => {
+  // The preview has no copies: its files are the originals on uswat.edu.pk (/wp-content/uploads/…), kept whole.
+  if (SNAPSHOT_MODE) return url;
   const at = url.indexOf("/uploads/");
   return at === -1 ? url : url.slice(at);
 };
@@ -167,7 +170,10 @@ const ownPath = (url: string) => {
 function DownloadRow({ item, locale }: { item: DownloadItem; locale: Locale }) {
   const t = useTranslations("notices");
   const tCommon = useTranslations("common");
-  const viewUrl = item.file ? (item.file.format === "PDF" || item.file.image ? item.file.url : null) : item.sourceUrl;
+  // Preview only: a file with no copy and no known address keeps its card, with a note instead of buttons.
+  const officeOnly = Boolean(item.file?.officeOnly);
+  const file = officeOnly ? null : item.file;
+  const viewUrl = file ? (file.format === "PDF" || file.image ? file.url : null) : officeOnly ? null : item.sourceUrl;
   if (!item.file && !viewUrl) return null;
   const size = formatSize(item.file?.sizeKb ?? null);
 
@@ -213,10 +219,11 @@ function DownloadRow({ item, locale }: { item: DownloadItem; locale: Locale }) {
               </span>
             </a>
           ) : null}
-          {item.file ? (
+          {officeOnly ? <p className="text-body-sm font-semibold text-fg-muted">{tCommon("officeOnlyFile")}</p> : null}
+          {file ? (
             <a
-              href={ownPath(item.file.url)}
-              download={`${item.title.value.replace(/[\\/:*?"<>|]+/g, "-")}.${item.file.format.toLowerCase()}`}
+              href={ownPath(file.url)}
+              download={`${item.title.value.replace(/[\\/:*?"<>|]+/g, "-")}.${file.format.toLowerCase()}`}
               className={buttonVariants({ variant: "primary", size: "sm" })}
             >
               <Download aria-hidden />
@@ -224,7 +231,7 @@ function DownloadRow({ item, locale }: { item: DownloadItem; locale: Locale }) {
               <span className="sr-only">: {item.title.value}</span>
             </a>
           ) : null}
-          {item.file && item.sourceUrl ? <SourceLink href={item.sourceUrl} name={item.title.value} className="self-center" /> : null}
+          {file && item.sourceUrl ? <SourceLink href={item.sourceUrl} name={item.title.value} className="self-center" /> : null}
         </div>
       </div>
     </li>

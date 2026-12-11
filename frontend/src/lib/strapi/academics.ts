@@ -32,6 +32,7 @@ import { fetchPairs, guarded, unwrap, isPlaceholderMedia, loads, safely, pick, p
 export * from "./academics-model";
 import { normalizeHref, isExternalHref } from "./site";
 import { strapiMediaUrl } from "./client";
+import { isOfficeOnly } from "../snapshot/office-only";
 import { degreeSubject } from "@/lib/degree-subject";
 import type { StrapiContact, StrapiMedia } from "./types";
 
@@ -486,8 +487,9 @@ async function loadProgram(slug: string, locale: Locale): Promise<Loaded<Program
           {
             id: d.documentId,
             title: tr?.title ? { value: tr.title, lang: locale } : { value: d.title, lang: en },
-            href: strapiMediaUrl(d.file.url),
+            href: isOfficeOnly(d.file.url) ? "" : strapiMediaUrl(d.file.url),
             isPlaceholder: isPlaceholderMedia(d.file),
+            officeOnly: isOfficeOnly(d.file.url),
             date: d.publishDate,
             sizeKb: typeof d.file.size === "number" ? Math.max(1, Math.round(d.file.size)) : null,
           },

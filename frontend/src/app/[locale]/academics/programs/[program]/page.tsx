@@ -446,6 +446,9 @@ export default async function ProgramPage({ params }: Props) {
                   .filter((d) => d.href !== schemeFile?.href)
                   .map((d) => (
                     <li key={d.id}>
+                      {d.officeOnly ? (
+                        <OfficeOnlyRow title={d.title.value} titleLang={langAttr(d.title, locale)} note={tCommon("officeOnlyFile")} />
+                      ) : (
                       <DownloadRow
                         href={d.href}
                         title={d.title.value}
@@ -454,6 +457,7 @@ export default async function ProgramPage({ params }: Props) {
                         newTab={newTab}
                         sample={d.isPlaceholder ? t("sampleFile") : undefined}
                       />
+                      )}
                     </li>
                   ))}
               </ul>
@@ -507,6 +511,23 @@ function DownloadRow({ href, title, titleLang, meta, newTab, sample }: { href: s
       </span>
       <span className="sr-only">{newTab}</span>
     </a>
+  );
+}
+
+/** Preview only: a file with no copy and no known original address, so no link. */
+function OfficeOnlyRow({ title, titleLang, note }: { title: string; titleLang?: string; note: string }) {
+  return (
+    <div className="flex items-center gap-3 rounded-xl border border-line p-3">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-fac-soft text-fac">
+        <FileText aria-hidden className="size-5" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span lang={titleLang} className="text-body-sm font-semibold text-fg">
+          {title}
+        </span>
+        <span className="text-caption text-fg-subtle">{note}</span>
+      </span>
+    </div>
   );
 }
 

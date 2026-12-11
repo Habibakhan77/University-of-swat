@@ -13,6 +13,9 @@
  * Each section applies the same rules as its page (src/lib/strapi/academics.ts): a department a Super Admin
  * hid (isActive false) has no page, and neither do its programs or the profiles of its members.
  */
+import { snapshotGet } from "./snapshot/engine";
+import { SNAPSHOT_MODE } from "./snapshot/mode";
+
 const STRAPI_URL = (process.env.STRAPI_URL ?? "http://localhost:1337").replace(/\/$/, "");
 const REFRESH_MS = 5 * 60_000;
 const RETRY_MS = 30_000;
@@ -110,6 +113,7 @@ async function fetchSlugs(section: Section, extra: Record<string, string>, page:
     "pagination[page]": String(page),
     "pagination[pageSize]": String(pageSize),
   });
+  if (SNAPSHOT_MODE) return snapshotGet(section.path, Object.fromEntries(query)).body as SlugPage;
   const response = await fetch(`${STRAPI_URL}/api${section.path}?${query.toString()}`, { cache: "no-store", signal: AbortSignal.timeout(5_000) });
   if (!response.ok) throw new Error(`${section.path} slugs: HTTP ${response.status}`);
   return (await response.json()) as SlugPage;

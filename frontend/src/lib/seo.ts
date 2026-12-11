@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { routing, type Locale } from "@/i18n/routing";
 import type { SiteImage } from "@/lib/strapi/site";
+import { SNAPSHOT_MODE } from "@/lib/snapshot/mode";
 import en from "../../messages/en.json";
 import ur from "../../messages/ur.json";
 
@@ -84,9 +85,12 @@ export function pageMetadata({
       images,
     },
     twitter: { card: "summary_large_image", title: ogTitle, description: desc, images },
-    robots: noIndex ? { index: false, follow: true } : undefined,
+    robots: SNAPSHOT_MODE ? PREVIEW_ROBOTS : noIndex ? { index: false, follow: true } : undefined,
   };
 }
+
+/** The preview (snapshot mode) is never indexed and its links never followed: it is not the official website. */
+export const PREVIEW_ROBOTS = { index: false, follow: false } as const;
 
 function truncate(text: string, max: number): string {
   const clean = text.replace(/\s+/g, " ").trim();

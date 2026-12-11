@@ -5,6 +5,9 @@ import { securityHeaders } from "./src/lib/security-headers";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+/** Preview build without Strapi: content from snapshot/content.json (docs/PREVIEW.md). */
+const SNAPSHOT_MODE = process.env.SNAPSHOT_MODE === "true";
+
 /** Where Strapi runs (server side): http://localhost:1337 in development, http://cms:1337 in Docker. */
 const STRAPI_ORIGIN = (process.env.STRAPI_URL ?? "http://localhost:1337").replace(/\/+$/, "");
 
@@ -29,6 +32,10 @@ const nextConfig: NextConfig = {
   // (.next/standalone) with only the node_modules it needs. Local builds keep `next start`.
   output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
   cacheComponents: true,
+  // Client components (preview banner, hidden admin links, disabled forms) read the same switch.
+  env: { NEXT_PUBLIC_SNAPSHOT_MODE: SNAPSHOT_MODE ? "true" : "false" },
+  // The snapshot is read with fs at run time (src/lib/snapshot/engine.ts): ship it with every server function.
+  outputFileTracingIncludes: SNAPSHOT_MODE ? { "/*": ["./snapshot/content.json"] } : undefined,
   partialPrefetching: true,
   experimental: {
     // app/global-not-found.tsx: the root layout is app/[locale]/layout.tsx, so there is no single
@@ -57,7 +64,8 @@ const nextConfig: NextConfig = {
   // the admin panel doesn't use it, and the website's server reaches Strapi directly (STRAPI_URL).
   async rewrites() {
     return {
-      beforeFiles: STRAPI_ADMIN_PREFIXES.flatMap((prefix) => [
+      // The preview has no Strapi and no admin panel.
+      beforeFiles: SNAPSHOT_MODE ? [] : STRAPI_ADMIN_PREFIXES.flatMap((prefix) => [
         { source: `/${prefix}`, destination: `${STRAPI_ORIGIN}/${prefix}` },
         { source: `/${prefix}/:path*`, destination: `${STRAPI_ORIGIN}/${prefix}/:path*` },
       ]),
@@ -71,7 +79,9 @@ const nextConfig: NextConfig = {
     const mediaOrigins = [process.env.NEXT_PUBLIC_STRAPI_URL, process.env.STRAPI_URL, "http://localhost:1337"]
       .filter((value): value is string => Boolean(value))
       .map((value) => new URL(value).origin);
-    return securityHeaders({ production: process.env.NODE_ENV === "production", mediaOrigins });
+    const headers = securityHeaders({ production: process.env.NODE_ENV === "production", mediaOrigins });
+    // Preview: never indexed, whatever the page (HTML, images, the OG cards).
+    return SNAPSHOT_MODE ? [...headers, { source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }] : headers;
   },
   // The old WordPress site and printed material use the singular "/admission".
   async redirects() {

@@ -10,6 +10,10 @@
  *   EXPECT_DEMO   "true" if the Strapi under test runs with DEMO_MODE=true. Default: the DEMO_MODE in cms/.env
  *                 when testing localhost, otherwise false (the live server must never be in demo mode).
  *   CONCURRENCY   parallel page requests (default 3; the dev server compiles each route on first visit)
+ *   SNAPSHOT_MODE "true" to test the preview build (docs/PREVIEW.md), which runs without Strapi: content facts
+ *                 are read from frontend/snapshot/content.json through the site's own snapshot engine, the
+ *                 Strapi admin/API/demo checks are skipped (there is no Strapi), and the preview's own rules
+ *                 are checked instead (banner, noindex, robots.txt, no admin link, forms switched off).
  *
  * What it checks: important routes in English and Urdu (status, <title>, no "undefined"/"NaN" in the visible
  * text), real 404s for unknown slugs, redirects (short paths, old WordPress addresses, hidden personal-data posts),
@@ -29,6 +33,14 @@ const STRAPI = (process.env.STRAPI_URL ?? "http://localhost:1337").replace(/\/+$
 const CONCURRENCY = Number(process.env.CONCURRENCY ?? 3);
 const TIMEOUT_MS = 180_000;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SNAPSHOT = process.env.SNAPSHOT_MODE === "true";
+/** The site's own snapshot engine (it reads <cwd>/snapshot/content.json), loaded only in snapshot mode. */
+const snapshotEngine = SNAPSHOT
+  ? await (async () => {
+      process.chdir(path.join(ROOT, "frontend"));
+      return import("../frontend/src/lib/snapshot/engine.ts");
+    })()
+  : null;
 
 // ---------- tiny runner ----------
 
@@ -78,6 +90,12 @@ function pathOf(location: string | null): string {
 }
 
 async function strapiJson<T>(apiPath: string): Promise<T> {
+  if (snapshotEngine) {
+    const [route = "", search = ""] = apiPath.split("?");
+    const answer = snapshotEngine.snapshotGet(route, Object.fromEntries(new URLSearchParams(search)));
+    if (answer.status !== 200) throw new Error(`${apiPath}: snapshot ${answer.status}`);
+    return answer.body as T;
+  }
   const response = await fetch(`${STRAPI}/api${apiPath}`, { signal: AbortSignal.timeout(30_000) });
   if (!response.ok) throw new Error(`${apiPath}: HTTP ${response.status}`);
   return (await response.json()) as T;
@@ -129,6 +147,12 @@ async function checkPage(route: string): Promise<void> {
   const bad = /\b(undefined|NaN)\b/.exec(visibleText(page.body)) ?? /="[^"]*\b(undefined|NaN)\b[^"]*"/.exec(markup(page.body));
   const at = bad ? markup(page.body).indexOf(bad[0]) : -1;
   check(group, `${route} shows no undefined/NaN`, !bad, bad ? `found "${bad[0]}" near …${markup(page.body).slice(Math.max(0, at - 60), at + 40).replace(/\s+/g, " ")}…` : "");
+  if (SNAPSHOT) {
+    check("preview", `${route} has the preview banner`, /Preview version — not the official University of Swat website|پریویو ورژن — یونیورسٹی آف سوات کی سرکاری ویب سائٹ نہیں/.test(page.body));
+    check("preview", `${route} has <meta robots noindex, nofollow>`, /<meta name="robots" content="noindex, nofollow"\/?>/.test(page.body));
+    check("preview", `${route} sends X-Robots-Tag noindex`, /noindex/.test(page.headers.get("x-robots-tag") ?? ""));
+    check("preview", `${route} has no admin link`, !/href="\/admin"/.test(page.body));
+  }
   if (route.startsWith("/ur")) check(group, `${route} is Urdu, right-to-left`, /<html[^>]*lang="ur"[^>]*dir="rtl"|<html[^>]*dir="rtl"[^>]*lang="ur"/.test(page.body));
 }
 
@@ -161,9 +185,9 @@ function expectDemoMode(): boolean {
 
 async function main(): Promise<void> {
   const started = Date.now();
-  console.log(`Smoke test: site ${BASE}, Strapi ${STRAPI}`);
+  console.log(SNAPSHOT ? `Smoke test (snapshot mode, no Strapi): site ${BASE}` : `Smoke test: site ${BASE}, Strapi ${STRAPI}`);
 
-  // Real slugs from Strapi, so the test follows the content.
+  // Real slugs from Strapi (or the snapshot), so the test follows the content.
   const [faculty, office, facility, post, job, tender] = await Promise.all([
     firstSlug("faculties"),
     firstSlug("offices"),
@@ -311,7 +335,28 @@ async function main(): Promise<void> {
     check("headers", "CSP report endpoint refuses oversized bodies", big.status === 413, `got ${big.status}`);
   }
 
+  // Preview (snapshot mode): nothing to crawl, no admin panel, forms switched off.
+  if (SNAPSHOT) {
+    console.log("Preview rules…");
+    const robots = await get(`${BASE}/robots.txt`);
+    check("preview", "robots.txt disallows everything", /Disallow: \/\s*$/m.test(robots.body) && !/Allow: \/(?!api\/og)/.test(robots.body), robots.body.trim());
+    check("preview", "robots.txt offers no sitemap", !/Sitemap:/i.test(robots.body));
+    const sitemap = await get(`${BASE}/sitemap.xml`);
+    check("preview", "sitemap.xml lists no page", !/<loc>/.test(sitemap.body), `${(sitemap.body.match(/<loc>/g) ?? []).length} <loc>`);
+    for (const p of ["/admin", "/admin/auth/login", "/content-manager/collection-types/api::post.post"]) await expectStatus("preview", p, 404);
+    for (const p of ["/contact", "/ur/contact", "/alerts"]) {
+      const res = await get(BASE + p);
+      check("preview", `${p}: forms switched off`, /Forms are disabled in the preview|پریویو میں فارم بند ہیں/.test(res.body) && !/<form[^>]*>[\s\S]*?name="message"/.test(res.body));
+    }
+    const knowledge = await get(`${BASE}/api/assistant/en`);
+    check("preview", "assistant answers from the snapshot (FAQ knowledge, no API key)", knowledge.status === 200 && knowledge.body.length > 1000, `status ${knowledge.status}`);
+    const search = await get(`${BASE}/api/search/en`);
+    check("preview", "search index is served", search.status === 200 && search.body.length > 1000, `status ${search.status}`);
+  }
+
   // 6. Admin and private APIs refuse requests without a token (Strapi directly, and through the site's /admin proxy).
+  // Not in snapshot mode: there is no Strapi and no admin panel (checked above).
+  if (!SNAPSHOT) {
   console.log("Admin APIs…");
   const adminPaths: [string, string][] = [
     ["GET", "/admin/users/me"],
@@ -346,9 +391,11 @@ async function main(): Promise<void> {
     const res = await get(`${BASE}/api/revalidate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
     check("admin", "POST /api/revalidate without the secret → 401", res.status === 401, `got ${res.status}`);
   }
+  }
 
-  // 7. Public API: no password field anywhere, no private email field.
-  console.log("Public API fields…");
+  // 7. Public API: no password field anywhere, no private email field. In snapshot mode the same checks run on
+  // the snapshot itself, which is what the preview publishes.
+  console.log(SNAPSHOT ? "Snapshot fields…" : "Public API fields…");
   const collections = ["faculties", "departments", "programs", "faculty-members", "posts", "tenders", "jobs", "downloads", "offices", "campuses", "facilities", "publications", "phone-entries"];
   const singles = ["homepage", "about", "vc-message", "site-setting", "admissions-page", "research-page", "contact-page", "welcome-popup"];
   /** Published contact addresses the website shows (official, per office, department or person). */
@@ -399,13 +446,14 @@ async function main(): Promise<void> {
       check("fields", `${name}: no CNIC numbers in published text`, cnic === 0, `${cnic} in ${[...where].slice(0, 5).join(", ")}`);
     }
   }
-  {
+  if (!SNAPSHOT) {
     const res = await get(`${STRAPI}/api/faculty-members?fields[0]=accountEmail`);
     check("fields", "faculty-members accountEmail is private", res.status === 400, `got ${res.status}`);
   }
 
   // 8. Demo panel: only in demo mode. Without it the route doesn't exist, so the sign-in page adds nothing.
-  {
+  // Not in snapshot mode: no Strapi (the preview has no admin panel at all, checked above).
+  if (!SNAPSHOT) {
     const demo = expectDemoMode();
     const res = await get(`${STRAPI}/uswat/demo-accounts`, { headers: { Accept: "application/json" } });
     let accounts = -1;

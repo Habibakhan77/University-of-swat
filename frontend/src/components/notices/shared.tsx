@@ -139,6 +139,22 @@ export function FileRow({ file, lang, meta, as: Tag = "li" }: { file: FileItem; 
   const t = useTranslations("notices");
   const tCommon = useTranslations("common");
   const size = formatSize(file.sizeKb);
+  if (file.officeOnly) {
+    // Preview only: no copy and no known original address, so no link.
+    return (
+      <Tag className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-xs">
+        <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-fg">
+          <FormatIcon format={file.format} className="size-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p lang={lang} className="line-clamp-2 text-body font-semibold text-fg rtl:text-right">
+            {file.title}
+          </p>
+          <p className="mt-0.5 text-body-sm text-fg-subtle">{tCommon("officeOnlyFile")}</p>
+        </div>
+      </Tag>
+    );
+  }
   return (
     <Tag className="group/file relative flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-xs transition-[border-color,box-shadow] hover:border-primary-text/40 hover:shadow-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
       <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-fg">
@@ -243,7 +259,7 @@ export function Documents({ files, headingId, lang }: { files: FileItem[]; headi
       {others.length ? (
         <ul className="grid gap-3">
           {others.map((f) => (
-            <FileRow key={f.url} file={f} lang={lang} />
+            <FileRow key={f.url || f.title} file={f} lang={lang} />
           ))}
         </ul>
       ) : null}

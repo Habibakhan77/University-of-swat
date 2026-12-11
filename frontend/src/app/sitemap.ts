@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SNAPSHOT_MODE } from "@/lib/snapshot/mode";
 import { cacheLife, cacheTag } from "next/cache";
 import { routing } from "@/i18n/routing";
 import { languageAlternates, localePath, SITE_URL } from "@/lib/seo";
@@ -50,6 +51,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // (a build without Strapi would otherwise keep a sitemap of the static sections only).
   cacheTag("sitemap");
   cacheLife("hours");
+  // The preview (snapshot mode) is not to be indexed: an empty sitemap, and robots.txt does not offer it.
+  if (SNAPSHOT_MODE) return [];
 
   const loaded = await Promise.all([
     loadAcademicIndex(en),

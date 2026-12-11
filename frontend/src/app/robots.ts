@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
+import { SNAPSHOT_MODE } from "@/lib/snapshot/mode";
 
 /**
  * /robots.txt. Everything public is crawlable except the API and the internal style guide. The social
@@ -8,6 +9,8 @@ import { SITE_URL } from "@/lib/seo";
  * appear in search engines.
  */
 export default function robots(): MetadataRoute.Robots {
+  // The preview (snapshot mode) is not the official website: nothing is crawled, no sitemap is offered.
+  if (SNAPSHOT_MODE) return { rules: [{ userAgent: "*", disallow: "/" }] };
   return {
     rules: [{ userAgent: "*", allow: ["/", "/api/og"], disallow: ["/api/", "/styleguide", "/ur/styleguide"] }],
     sitemap: `${SITE_URL}/sitemap.xml`,

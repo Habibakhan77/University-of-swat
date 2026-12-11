@@ -1,4 +1,6 @@
 import { legacyKey, looksLikeOldAddress } from "./legacy-key";
+import { snapshotGet } from "./snapshot/engine";
+import { SNAPSHOT_MODE } from "./snapshot/mode";
 
 /**
  * Old-website redirects, read from Strapi's "Old Website Redirect" entries (filled by
@@ -34,6 +36,8 @@ async function fetchPage(page: number): Promise<Page> {
     "pagination[pageSize]": String(PAGE_SIZE),
     sort: "id",
   });
+  // Preview build: the map comes from the snapshot (frontend/snapshot/content.json).
+  if (SNAPSHOT_MODE) return snapshotGet("/legacy-redirects", Object.fromEntries(query)).body as Page;
   const response = await fetch(`${STRAPI_URL}/api/legacy-redirects?${query.toString()}`, {
     cache: "no-store",
     signal: AbortSignal.timeout(5_000),

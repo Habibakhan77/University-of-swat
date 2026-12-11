@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { Settings2 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@/i18n/locale";
+import { SNAPSHOT_MODE } from "@/lib/snapshot/mode";
+import { FormsDisabledNote } from "@/components/layout/forms-disabled-note";
 import { tokenFrom } from "@/lib/alerts-model";
 import { getSubscription } from "@/lib/strapi/alerts";
 import { AlertNotice } from "@/components/alerts/alert-notice";
@@ -26,6 +28,7 @@ export default function ManagePage({ searchParams }: PageProps<"/[locale]/alerts
 
 async function Manage({ searchParams }: Pick<PageProps<"/[locale]/alerts/manage">, "searchParams">) {
   const token = tokenFrom(await searchParams);
+  if (SNAPSHOT_MODE) return <FormsDisabledNote />;
   const locale = await resolveLocale();
   const t = await getTranslations({ locale, namespace: "alerts" });
   const subscription = token ? await getSubscription(token) : "unknownLink";

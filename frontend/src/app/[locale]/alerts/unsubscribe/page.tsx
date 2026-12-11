@@ -3,6 +3,8 @@ import { BellOff } from "lucide-react";
 import { LinkForm } from "@/components/alerts/link-form";
 import { AlertsCard, AlertsPage, privatePageMetadata } from "@/components/alerts/alerts-page";
 import { tokenFrom } from "@/lib/alerts-model";
+import { SNAPSHOT_MODE } from "@/lib/snapshot/mode";
+import { FormsDisabledNote } from "@/components/layout/forms-disabled-note";
 
 export const generateMetadata = () => privatePageMetadata("unsubscribe");
 
@@ -20,5 +22,6 @@ export default function UnsubscribePage({ searchParams }: PageProps<"/[locale]/a
 }
 
 async function Unsubscribe({ searchParams }: Pick<PageProps<"/[locale]/alerts/unsubscribe">, "searchParams">) {
-  return <LinkForm kind="unsubscribe" token={tokenFrom(await searchParams)} />;
+  const token = tokenFrom(await searchParams);
+  return SNAPSHOT_MODE ? <FormsDisabledNote /> : <LinkForm kind="unsubscribe" token={token} />;
 }

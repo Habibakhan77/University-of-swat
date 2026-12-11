@@ -3,6 +3,8 @@ import { MailCheck } from "lucide-react";
 import { LinkForm } from "@/components/alerts/link-form";
 import { AlertsCard, AlertsPage, privatePageMetadata } from "@/components/alerts/alerts-page";
 import { tokenFrom } from "@/lib/alerts-model";
+import { SNAPSHOT_MODE } from "@/lib/snapshot/mode";
+import { FormsDisabledNote } from "@/components/layout/forms-disabled-note";
 
 export const generateMetadata = () => privatePageMetadata("confirm");
 
@@ -20,5 +22,6 @@ export default function ConfirmPage({ searchParams }: PageProps<"/[locale]/alert
 }
 
 async function Confirm({ searchParams }: Pick<PageProps<"/[locale]/alerts/confirm">, "searchParams">) {
-  return <LinkForm kind="confirm" token={tokenFrom(await searchParams)} />;
+  const token = tokenFrom(await searchParams);
+  return SNAPSHOT_MODE ? <FormsDisabledNote /> : <LinkForm kind="confirm" token={token} />;
 }

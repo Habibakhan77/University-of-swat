@@ -26,6 +26,8 @@ export interface FileItem {
   sizeKb: number | null;
   /** Set for images, which pages show in full rather than as a download row. */
   image: SiteImage | null;
+  /** Preview (snapshot mode) only: no copy and no known original address; "Available at the university office". */
+  officeOnly?: boolean;
 }
 
 export interface RelatedUnit {

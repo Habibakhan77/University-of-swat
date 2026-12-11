@@ -33,6 +33,7 @@ import { azHref, sitemapHref } from "@/lib/sitemap-model";
 import { alertsHref } from "@/lib/alerts-model";
 import { cn } from "@/lib/cn";
 import { ADMIN_PATH } from "@/lib/cms-admin";
+import { SNAPSHOT_MODE } from "@/lib/snapshot/mode";
 import { SmartLink } from "./smart-link";
 
 interface SiteFooterProps {
@@ -359,16 +360,19 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
               </Link>
               {/* The CMS admin panel, served from this same address (Next.js rewrite in development,
                   Nginx in production), in a new tab. A plain link: it is not a localised page of the website. */}
-              <a
-                href={ADMIN_PATH}
-                target="_blank"
-                rel="noopener"
-                className="inline-flex items-center gap-2 rounded-sm py-1 text-body-sm text-forest-100 transition-colors hover:text-white"
-              >
-                <KeyRound aria-hidden className="size-4 text-white" />
-                {t("adminLogin")}
-                <span className="sr-only"> {tCommon("opensInNewTab")}</span>
-              </a>
+              {/* The preview (snapshot mode) has no admin panel. */}
+              {SNAPSHOT_MODE ? null : (
+                <a
+                  href={ADMIN_PATH}
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-flex items-center gap-2 rounded-sm py-1 text-body-sm text-forest-100 transition-colors hover:text-white"
+                >
+                  <KeyRound aria-hidden className="size-4 text-white" />
+                  {t("adminLogin")}
+                  <span className="sr-only"> {tCommon("opensInNewTab")}</span>
+                </a>
+              )}
               <a
                 href="#top"
                 className="inline-flex items-center gap-2 rounded-sm py-1 text-body font-semibold text-white transition-colors hover:text-white sm:border-s sm:border-white/20 sm:ps-6"

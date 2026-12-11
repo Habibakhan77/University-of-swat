@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { BellRing, MailCheck, MessageSquare } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { resolveLocale } from "@/i18n/locale";
+import { SNAPSHOT_MODE } from "@/lib/snapshot/mode";
+import { FormsDisabledNote } from "@/components/layout/forms-disabled-note";
 import { alertsHref } from "@/lib/alerts-model";
 import { pageMetadata } from "@/lib/seo";
 import { academicIndexLoaded } from "@/lib/strapi/academics";
@@ -48,7 +50,7 @@ export default async function SubscribePage() {
           <h2 id="sign-up" className="mb-6 text-heading-md text-fg">
             {t("formTitle")}
           </h2>
-          <AlertsForm departments={departments} />
+          {SNAPSHOT_MODE ? <FormsDisabledNote /> : <AlertsForm departments={departments} />}
         </section>
       </div>
     </AlertsPage>
