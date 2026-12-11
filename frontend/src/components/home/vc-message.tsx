@@ -113,7 +113,7 @@ export function VcMessage({ vc, locale, labels }: VcMessageProps) {
                   <span aria-hidden className={cn("-mt-2 shrink-0 text-[3.25rem] max-sm:text-[2.5rem] leading-none sm:-mt-3 text-accent select-none sm:text-[5.5rem]", displaySerif.className)}>
                     &ldquo;
                   </span>
-                  <blockquote cite={vc.sourceUrl ?? undefined} className="border-l-2 border-accent pl-4 sm:pl-5 text-left text-body-lg text-pretty text-fg">
+                  <blockquote cite={vc.sourceUrl ?? undefined} className="border-l-2 border-accent pl-4 sm:pl-5 text-left text-body-lg text-pretty text-fg max-sm:line-clamp-5">
                     <p>{vc.excerpt}</p>
                   </blockquote>
                 </div>
@@ -136,7 +136,7 @@ export function VcMessage({ vc, locale, labels }: VcMessageProps) {
                     <SmartLink
                       href={vc.sourceUrl}
                       external
-                      className="mt-1 inline-flex w-fit items-center gap-1 text-body-sm font-medium text-primary-text underline-offset-4 hover:underline"
+                      className="mt-1 inline-flex w-fit items-center gap-1 text-body-sm font-medium text-primary-text max-sm:min-h-11 underline-offset-4 hover:underline"
                     >
                       {labels.source}
                       <ArrowUpRight aria-hidden className="size-3.5 rtl:-scale-x-100" />

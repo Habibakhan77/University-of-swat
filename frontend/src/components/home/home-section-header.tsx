@@ -38,7 +38,8 @@ export function HomeSectionHeader({ id, locale, eyebrow, title, intro, introLang
         <h2 id={id} className={cn(md ? "text-heading-xl sm:text-[2rem] sm:leading-tight" : "text-display-lg", "text-balance text-forest-900 dark:text-grey-50", serif)}>
           {title}
         </h2>
-        {intro ? <p lang={introLang} className={cn("text-pretty text-fg-muted", md ? "text-body" : "text-body-lg")}>{intro}</p> : null}
+        {/* Phones skip the intro to keep the page short; the section's cards say the same. */}
+        {intro ? <p lang={introLang} className={cn("text-pretty text-fg-muted max-sm:hidden", md ? "text-body" : "text-body-lg")}>{intro}</p> : null}
       </div>
       {art ? <div className="mx-auto hidden min-w-0 shrink items-end gap-6 lg:flex">{art}</div> : null}
       {action ? <div className="shrink-0 lg:ms-auto">{action}</div> : null}

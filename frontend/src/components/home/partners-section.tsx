@@ -7,6 +7,7 @@ import { Container } from "@/components/ui/container";
 import { SmartLink } from "@/components/layout/smart-link";
 import { HomeSectionHeader } from "@/components/home/home-section-header";
 import { cn } from "@/lib/cn";
+import { swipeItem, swipeRow } from "@/components/ui/swipe-row";
 
 const LG_COLS = { 1: "lg:grid-cols-1", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4" } as const;
 
@@ -53,7 +54,7 @@ export function PartnersSection({ partners, locale, labels }: PartnersSectionPro
             </>
           }
         />
-        <ul className={cn("grid gap-5 max-sm:gap-3 sm:grid-cols-2", LG_COLS[desktopColumns(partners.length)])}>
+        <ul className={cn("grid gap-5 max-sm:gap-3 sm:grid-cols-2", swipeRow, LG_COLS[desktopColumns(partners.length)])}>
           {partners.map((partner, i) => {
             const body = (
               <>
@@ -85,7 +86,7 @@ export function PartnersSection({ partners, locale, labels }: PartnersSectionPro
             const card =
               "flex h-full w-full items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-md max-sm:gap-3 max-sm:p-4 dark:border-line";
             return (
-              <li key={partner.name} className={cn("flex", tabletSpan(partners.length, i))}>
+              <li key={partner.name} className={cn("flex", swipeItem, tabletSpan(partners.length, i))}>
                 {partner.href ? (
                   <SmartLink
                     href={partner.href}

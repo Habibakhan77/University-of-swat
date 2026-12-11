@@ -168,9 +168,16 @@ export function NewsSection({ news, locale, labels }: NewsSectionProps) {
         </div>
 
         <div className="grid gap-6 max-sm:gap-3 lg:grid-cols-12 lg:gap-8">
-          <Reveal className="lg:col-span-7">
+          <Reveal className="lg:col-span-7 max-sm:hidden">
             <FeaturedCard item={lead} locale={locale} labels={labels} serif={serif} />
           </Reveal>
+
+          {/* Phones: the lead is a row like the others, so all three stories look the same. */}
+          <ul className="flex flex-col gap-3 sm:hidden">
+            <li>
+              <CompactCard item={lead} locale={locale} serif={serif} />
+            </li>
+          </ul>
 
           {rest.length ? (
             <ul className="flex flex-col gap-4 max-sm:gap-3 lg:col-span-5 lg:gap-5">

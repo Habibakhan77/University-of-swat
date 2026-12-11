@@ -37,7 +37,7 @@ export async function EmptyState({ icon: Icon = Inbox, children, locale }: { ico
 }
 
 const SourceLink = ({ href, children }: { href: string; children: ReactNode }) => (
-  <a href={href} className="inline-flex items-center gap-1 text-body-sm font-medium text-fac hover:underline" rel="noopener">
+  <a href={href} className="inline-flex items-center gap-1 text-body-sm font-medium text-fac hover:underline max-sm:min-h-11" rel="noopener">
     {children}
     <ExternalLink aria-hidden className="size-3.5" />
   </a>
@@ -204,7 +204,7 @@ export async function LabGrid({ labs, locale, className = "sm:grid-cols-2", comp
           {lab.name.value}
         </h3>
         {lab.department?.href ? (
-          <Link href={lab.department.href} lang={langAttr(lab.department.name, locale)} className="text-body-sm font-medium text-fac hover:underline">
+          <Link href={lab.department.href} lang={langAttr(lab.department.name, locale)} className="text-body-sm font-medium text-fac hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">
             {lab.department.name.value}
           </Link>
         ) : null}

@@ -491,6 +491,25 @@
     unicode-bidi: isolate;
   }
 
+  /*
+   * Phones: every tap target at least 44px. In the base layer with zero specificity, so a component's own
+   * size utilities (min-h-12, h-13…) still win; it only lifts the smaller ones (h-9 chips, size-10 icon
+   * buttons, text links standing alone in lists). Links inside running text are left alone, and stretched-link
+   * cards are already large.
+   */
+  @media (width < 40rem) {
+    :where(a[href], button, summary, select, [role="tab"]):where(.flex, .inline-flex, .grid):where(:not(.sr-only)) {
+      min-height: 2.75rem;
+    }
+    :where(a[href], button):where([class*="size-9"], [class*="size-10"], [class*="min-w-10"]) {
+      min-width: 2.75rem;
+    }
+    :where(li, dd) > :where(a[href]:not([class*="flex"], [class*="block"], [class*="after:absolute"], .sr-only)) {
+      display: inline-block;
+      padding-block: 0.6875rem;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -893,6 +912,10 @@
    */
   .m-sans.m-sans:not(:lang(ur)) {
     font-family: var(--font-sans);
+  }
+  /* The homepage already has the admissions band just above, so the footer's "Ready to apply?" card is skipped there. */
+  body:has(#home-admissions) .footer-apply {
+    display: none;
   }
 }
 /* The reverse: section titles that are serif only on phones (where all section titles match) keep the UI sans from 640px. */

@@ -97,7 +97,7 @@ export function QuickActions({ actions, label, applyImage }: QuickActionsProps) 
                   </span>
                   <span className="flex min-w-0 flex-col gap-0.5 pe-1">
                     <span className="text-heading-sm font-bold sm:text-heading-md sm:leading-tight">{action.label}</span>
-                    {action.description ? <span className="text-caption text-fg-subtle sm:text-body-sm">{action.description}</span> : null}
+                    {action.description ? <span className="text-caption text-fg-subtle max-sm:hidden sm:text-body-sm">{action.description}</span> : null}
                   </span>
                   <span
                     aria-hidden

@@ -203,7 +203,7 @@ export function PersonCard({ member, department, headingLevel: Heading = "h3", h
             href={department.href}
             external={false}
             lang={langAttr(department.name, locale)}
-            className="relative z-20 w-fit text-body-sm text-fg-subtle underline decoration-line-strong underline-offset-3 hover:text-primary-text hover:decoration-primary-text"
+            className="relative z-20 w-fit text-body-sm text-fg-subtle underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center decoration-line-strong underline-offset-3 hover:text-primary-text hover:decoration-primary-text"
           >
             {department.name.value}
           </SmartLink>

@@ -66,7 +66,7 @@ export function Breadcrumbs({
       {parent?.href ? (
         <Link
           href={parent.href}
-          className="inline-flex items-center gap-1 rounded-sm font-medium text-fg-muted transition-colors hover:text-primary-text sm:hidden"
+          className="inline-flex min-h-11 items-center gap-1 rounded-sm font-medium text-fg-muted transition-colors hover:text-primary-text sm:hidden"
         >
           <ChevronLeft aria-hidden className="size-4 rtl:-scale-x-100" />
           <span>

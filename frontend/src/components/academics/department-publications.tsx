@@ -148,7 +148,7 @@ export function DepartmentPublications({ publications, members, initial }: Depar
                     aria-current={token === page ? "page" : undefined}
                     aria-label={tp("page", { page: token })}
                     className={cn(
-                      "inline-flex h-10 min-w-10 items-center justify-center rounded-lg px-3 text-body-sm font-semibold tabular transition-colors",
+                      "inline-flex h-10 max-sm:h-11 min-w-10 max-sm:min-w-11 items-center justify-center rounded-lg px-3 text-body-sm font-semibold tabular transition-colors",
                       token === page ? "bg-fac text-white" : "text-fg-muted hover:bg-fac-soft hover:text-fac",
                     )}
                   >

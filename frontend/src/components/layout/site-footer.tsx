@@ -15,7 +15,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
-import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -33,6 +32,7 @@ import { azHref, sitemapHref } from "@/lib/sitemap-model";
 import { alertsHref } from "@/lib/alerts-model";
 import { cn } from "@/lib/cn";
 import { ADMIN_PATH } from "@/lib/cms-admin";
+import { FooterColumn } from "./footer-column";
 import { SmartLink } from "./smart-link";
 
 interface SiteFooterProps {
@@ -53,6 +53,11 @@ const FALLBACK_LOGO = {
  */
 const COLUMN_ICONS: LucideIcon[] = [GraduationCap, Landmark, Layers];
 
+/** A column's icon, rendered here (the column itself is a client component). */
+function columnIcon(Icon: LucideIcon) {
+  return <Icon aria-hidden className="size-6 shrink-0" strokeWidth={1.75} />;
+}
+
 /** Adds the Sitemap link right after the A–Z index, unless an editor already lists it in Strapi. */
 function withSitemap(links: NavLink[], label: string): NavLink[] {
   const at = links.findIndex((link) => link.href === azHref);
@@ -72,7 +77,7 @@ const SOCIAL_BG: Record<SocialPlatform, string> = {
 };
 
 const linkClass =
-  "inline-flex items-center gap-1.5 rounded-sm py-1 text-body text-forest-50 transition-colors duration-150 hover:text-white max-sm:min-h-11";
+  "inline-flex items-center gap-1.5 rounded-sm py-1 text-body text-forest-50 transition-colors duration-150 hover:text-white max-sm:min-h-11 max-sm:w-full";
 
 /**
  * Site footer. On top, the "Ready to apply?" card (Site Settings → applyCta) straddles the edge between
@@ -102,7 +107,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
     <footer className="relative isolate mt-auto text-forest-50">
       {/* The apply card sits half on the page, half on the footer (no negative margins, so nothing shifts). */}
       {cta ? (
-        <div className="bg-[linear-gradient(to_bottom,transparent_calc(50%-2px),var(--color-grey-300)_calc(50%-2px)_50%,var(--color-forest-800)_50%)] pt-10 sm:pt-14">
+        <div className="footer-apply bg-[linear-gradient(to_bottom,transparent_calc(50%-2px),var(--color-grey-300)_calc(50%-2px)_50%,var(--color-forest-800)_50%)] pt-10 sm:pt-14">
           <Container size="wide">
             <section
               aria-labelledby="footer-apply"
@@ -297,14 +302,10 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
             {/* Strapi link columns + online services: 2 columns on phones, 4 from 640px. */}
             <nav
               aria-label={t("footerNavigation")}
-              className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 xl:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.2fr)] xl:gap-x-6"
+              className="grid grid-cols-1 gap-x-6 gap-y-8 max-sm:gap-y-0 max-sm:divide-y max-sm:divide-white/15 max-sm:border-y max-sm:border-white/15 sm:grid-cols-4 xl:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.2fr)] xl:gap-x-6"
             >
               {(chrome?.footerColumns ?? []).map((column, i) => (
-                <FooterColumn
-                  key={column.title}
-                  title={column.title}
-                  icon={COLUMN_ICONS[Math.min(i, COLUMN_ICONS.length - 1)]}
-                >
+                <FooterColumn key={column.title} title={column.title} icon={columnIcon(COLUMN_ICONS[Math.min(i, COLUMN_ICONS.length - 1)])}>
                   {withSitemap(column.links, t("sitemap")).map((link) => (
                     <li key={`${link.label}-${link.href}`}>
                       <SmartLink
@@ -319,7 +320,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
                 </FooterColumn>
               ))}
               {chrome?.externalSystems.length ? (
-                <FooterColumn title={t("onlineServices")} icon={Monitor}>
+                <FooterColumn title={t("onlineServices")} icon={columnIcon(Monitor)}>
                   {chrome.externalSystems.map((link) => (
                     <li key={link.href}>
                       <SmartLink
@@ -353,7 +354,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
               <Link
                 href={alertsHref}
-                className="inline-flex items-center gap-2 rounded-sm py-1 text-body-sm text-forest-100 transition-colors hover:text-white"
+                className="inline-flex items-center gap-2 rounded-sm py-1 text-body-sm text-forest-100 transition-colors hover:text-white max-sm:min-h-11"
               >
                 <Bell aria-hidden className="size-4 text-white" />
                 {t("getAlerts")}
@@ -364,7 +365,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
                 href={ADMIN_PATH}
                 target="_blank"
                 rel="noopener"
-                className="inline-flex items-center gap-2 rounded-sm py-1 text-body-sm text-forest-100 transition-colors hover:text-white"
+                className="inline-flex items-center gap-2 rounded-sm py-1 text-body-sm text-forest-100 transition-colors hover:text-white max-sm:min-h-11"
               >
                 <KeyRound aria-hidden className="size-4 text-white" />
                 {t("adminLogin")}
@@ -372,7 +373,7 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
               </a>
               <a
                 href="#top"
-                className="inline-flex items-center gap-2 rounded-sm py-1 text-body font-semibold text-white transition-colors hover:text-white sm:border-s sm:border-white/20 sm:ps-6"
+                className="inline-flex items-center gap-2 rounded-sm py-1 text-body font-semibold text-white transition-colors hover:text-white max-sm:min-h-11 sm:border-s sm:border-white/20 sm:ps-6"
               >
                 <ArrowUp aria-hidden className="size-5 text-white" />
                 {t("backToTop")}
@@ -382,25 +383,5 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
         </div>
       </div>
     </footer>
-  );
-}
-
-function FooterColumn({
-  title,
-  icon: Icon,
-  children,
-}: {
-  title: string;
-  icon: LucideIcon;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex min-w-0 flex-col gap-3">
-      <h2 className="flex items-center gap-2 text-[0.9375rem] leading-snug font-bold tracking-[0.05em] text-white uppercase xl:whitespace-nowrap">
-        <Icon aria-hidden className="size-6 shrink-0" strokeWidth={1.75} />
-        {title}
-      </h2>
-      <ul className="flex flex-col gap-1">{children}</ul>
-    </div>
   );
 }

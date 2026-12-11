@@ -35,7 +35,7 @@ export function StatsBand({ stats, eyebrow, title, intlLocale, serifTitle, image
       <Container size="wide">
         <div className="relative isolate flex flex-col overflow-hidden rounded-3xl border border-line bg-surface text-fg shadow-lg xl:block">
           {image ? (
-            <div aria-hidden className="relative h-44 w-full max-sm:h-32 sm:h-56 lg:h-64 xl:absolute xl:inset-y-0 xl:end-0 xl:h-auto xl:w-[32%]">
+            <div aria-hidden className="relative h-44 w-full max-sm:hidden sm:h-56 lg:h-64 xl:absolute xl:inset-y-0 xl:end-0 xl:h-auto xl:w-[32%]">
               <Image src={image.src} alt="" fill sizes="(min-width: 1280px) 32vw, 100vw" className="object-cover object-[50%_40%]" />
               {/* Melts into the card: from the bottom up to 1279px, from the text side from 1280px. */}
               <span className="absolute inset-0 bg-linear-to-t from-surface via-surface/15 to-transparent xl:bg-linear-to-r xl:from-surface xl:via-surface/40 xl:via-30% xl:to-transparent xl:to-60% rtl:xl:bg-linear-to-l" />

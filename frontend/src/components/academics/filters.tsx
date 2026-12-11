@@ -146,7 +146,7 @@ export function ChipGroup<V extends string>({
               aria-pressed={active}
               onClick={() => onChange(o.value)}
               className={cn(
-                "inline-flex h-10 items-center gap-2 rounded-full border px-4 text-body-sm font-medium transition-colors",
+                "inline-flex h-10 max-sm:h-11 items-center gap-2 rounded-full border px-4 text-body-sm font-medium transition-colors",
                 active
                   ? "border-primary bg-primary text-primary-fg"
                   : "border-line-strong bg-surface text-fg-muted hover:border-primary-text/50 hover:text-fg",
@@ -204,7 +204,7 @@ export function FacultyChip({
       onClick={onClick}
       style={accent ? accentStyle(accent) : undefined}
       className={cn(
-        "inline-flex min-h-10 max-w-full items-center gap-2 rounded-full border px-4 py-1.5 text-start text-body-sm font-medium transition-colors",
+        "inline-flex min-h-10 max-sm:min-h-11 max-w-full items-center gap-2 rounded-full border px-4 py-1.5 text-start text-body-sm font-medium transition-colors",
         active
           ? accent
             ? "border-transparent bg-fac text-white shadow-sm"

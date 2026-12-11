@@ -83,9 +83,9 @@ export function ProgramQuickFinder({ programs, faculties, action, labels }: Prog
           action={action}
           method="get"
           onSubmit={onSubmit}
-          className="grid gap-3 rounded-2xl border border-line bg-field p-4 shadow-md sm:p-5 md:grid-cols-2 lg:grid-cols-[auto_repeat(3,minmax(0,1fr))_auto] lg:items-end lg:gap-4"
+          className="grid gap-3 rounded-2xl border border-line bg-field p-4 shadow-md max-sm:grid-cols-2 sm:p-5 md:grid-cols-2 lg:grid-cols-[auto_repeat(3,minmax(0,1fr))_auto] lg:items-end lg:gap-4"
         >
-          <h2 id={`${id}-title`} className="flex items-center gap-2.5 text-heading-sm text-forest-900 md:col-span-2 lg:col-span-1 lg:self-center lg:pe-2 dark:text-grey-50">
+          <h2 id={`${id}-title`} className="flex items-center gap-2.5 text-heading-sm text-forest-900 max-sm:col-span-2 md:col-span-2 lg:col-span-1 lg:self-center lg:pe-2 dark:text-grey-50">
             <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary-soft-fg">
               <GraduationCap className="size-5" />
             </span>
@@ -113,7 +113,7 @@ export function ProgramQuickFinder({ programs, faculties, action, labels }: Prog
               </option>
             ))}
           </Select>
-          <Select id={`${id}-program`} label={labels.program} value={program} onChange={setProgram}>
+          <Select id={`${id}-program`} className="max-sm:col-span-2" label={labels.program} value={program} onChange={setProgram}>
             <option value="">{labels.anyProgram}</option>
             {programOptions.map((p) => (
               <option key={p.slug} value={p.slug} lang={p.lang}>
@@ -123,7 +123,7 @@ export function ProgramQuickFinder({ programs, faculties, action, labels }: Prog
           </Select>
           <button
             type="submit"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-body-sm font-semibold text-primary-fg shadow-sm transition-colors hover:bg-primary-hover md:col-span-2 lg:col-span-1"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-body-sm font-semibold text-primary-fg shadow-sm transition-colors hover:bg-primary-hover max-sm:col-span-2 md:col-span-2 lg:col-span-1"
           >
             {labels.go}
             <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
@@ -141,16 +141,18 @@ function Select({
   value,
   onChange,
   children,
+  className,
 }: {
   id: string;
   name?: string;
+  className?: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1">
+    <div className={cn("flex min-w-0 flex-col gap-1", className)}>
       <label htmlFor={id} className="text-caption font-semibold text-fg-muted">
         {label}
       </label>

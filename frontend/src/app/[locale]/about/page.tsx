@@ -287,7 +287,7 @@ export default async function AboutPage() {
                       </p>
                       {r.url ? (
                         <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
-                          <SmartLink href={r.url} external className="text-body-sm font-semibold text-primary-text hover:underline">
+                          <SmartLink href={r.url} external className="text-body-sm font-semibold text-primary-text hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">
                             {t("viewEvidence")}
                           </SmartLink>
                           {/* Evidence opens our copy; this is the original on uswat.edu.pk. */}

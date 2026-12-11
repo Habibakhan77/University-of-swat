@@ -174,7 +174,7 @@ export default function HeroInteractive({ slides, labels }: { slides: HeroSlide[
             aria-label={fillTemplate(labels.goTo, { number: i + 1 })}
             aria-controls={`${HERO_ID}-slide-${i}`}
             aria-current={i === index ? "true" : undefined}
-            className="group/dot flex h-11 min-w-6 items-center justify-center rounded-full"
+            className="group/dot flex h-11 min-w-11 items-center justify-center rounded-full"
           >
             <span
               className={cn(
