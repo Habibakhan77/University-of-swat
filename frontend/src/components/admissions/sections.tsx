@@ -431,7 +431,7 @@ export function OfficeCard({ office }: { office: OfficeContact }) {
         {office.website ? (
           <li className={row}>
             <Globe aria-hidden className={icon} />
-            <SmartLink href={office.website} external className="font-semibold text-primary-text hover:underline">
+            <SmartLink href={office.website} external className="font-semibold text-primary-text hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">
               {t("website")}
             </SmartLink>
           </li>

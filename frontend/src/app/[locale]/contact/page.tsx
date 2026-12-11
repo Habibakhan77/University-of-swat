@@ -37,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const tel = (n: string) => `tel:${n.replace(/[^\d+]/g, "")}`;
 
 /** A link inside a contact card: numbers and emails always read left to right. */
-const valueLink = "font-semibold text-primary-text tabular hover:underline";
+const valueLink = "font-semibold text-primary-text tabular hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center";
 
 /** General contacts and map, key offices, the searchable phone directory and the contact form. */
 export default async function ContactPage() {

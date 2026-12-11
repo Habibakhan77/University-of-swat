@@ -252,7 +252,7 @@ export default async function AboutPage() {
                               </span>
                             ) : null}
                             {c.mapUrl ? (
-                              <SmartLink href={c.mapUrl} external className="font-semibold text-primary-text hover:underline">
+                              <SmartLink href={c.mapUrl} external className="font-semibold text-primary-text hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">
                                 {t("openMap")}
                               </SmartLink>
                             ) : null}
@@ -315,7 +315,7 @@ export default async function AboutPage() {
             <SourceNote url={about.sourceUrl} kind="page" />
             <p className="text-body-sm text-fg-muted">
               {t("questions")}{" "}
-              <Link href={contactHref} className="font-semibold text-primary-text hover:underline">
+              <Link href={contactHref} className="font-semibold text-primary-text hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">
                 {t("contactUs")}
               </Link>
             </p>

@@ -85,7 +85,7 @@ export default async function AdmissionGuidePage() {
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-body-sm" lang={langAttr(page.meritLists, locale)}>
               {page.meritLists.value.map((l) => (
                 <li key={l.href}>
-                  <SmartLink href={l.href} external={l.external} className="font-semibold text-primary-text hover:underline">
+                  <SmartLink href={l.href} external={l.external} className="font-semibold text-primary-text hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">
                     {l.label}
                   </SmartLink>
                 </li>
