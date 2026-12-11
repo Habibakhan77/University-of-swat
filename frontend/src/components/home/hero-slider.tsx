@@ -118,8 +118,9 @@ export function HeroSlider({ slides, locale, heading, labels }: HeroSliderProps)
       <div className="hero-text-shadow pointer-events-none relative mx-auto flex w-full max-w-[calc(var(--container-wide)+2*var(--spacing-gutter))] items-end px-gutter pt-8 pb-12 max-sm:pt-24 max-sm:pb-5 sm:pb-16 xl:min-h-[max(41rem,36vw)] xl:items-center xl:pt-12 xl:pb-24 xl:rtl:items-end xl:rtl:pb-6 min-[120rem]:items-end">
         <div className="pointer-events-auto relative isolate flex w-full min-w-0 max-w-[35rem] flex-col xl:w-[46%]">
           <div aria-hidden className="hero-text-shade hidden xl:block" />
-          {/* The mountain mark is centred over the eyebrow; the pair sits on the reading side. */}
-          <h1 className="mb-5 flex w-fit max-sm:mb-2 max-sm:[&>svg]:hidden flex-col items-center gap-2.5 text-overline tracking-[0.3em] text-white uppercase">
+          {/* The mountain mark is centred over the eyebrow; the pair sits on the reading side. Phones keep it for
+              screen readers only: it repeats the slide title, and there it would sit on the clear photo. */}
+          <h1 className="mb-5 flex w-fit max-sm:sr-only flex-col items-center gap-2.5 text-overline tracking-[0.3em] text-white uppercase">
             <MountainMark />
             {heading}
           </h1>
