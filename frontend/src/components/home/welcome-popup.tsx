@@ -9,16 +9,10 @@ import { Initials } from "@/components/ui/initials";
 import { cn } from "@/lib/cn";
 import { buttonVariants } from "@/components/ui/button";
 import type { WelcomePopup as Popup } from "@/lib/strapi/welcome-popup";
+import { WELCOME_STORAGE_KEY, welcomeDue } from "./welcome-popup-state";
 
-const STORAGE_KEY = "uswat-welcome-seen";
-/** Opens a moment after load, so it never competes with the page's first paint. */
+/** Opens a moment after it loads, so it never competes with the page. */
 const OPEN_DELAY = 1200;
-
-/** Today in the visitor's time zone, as YYYY-MM-DD (Strapi dates are plain dates). */
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
 
 interface Labels {
   title: string;
@@ -33,6 +27,8 @@ interface Labels {
  * his published message, his name and title, and "Read message" / "Continue". A native <dialog> (focus
  * stays inside, Esc closes, the page behind is inert); a click outside closes it too. Shown once per
  * version (localStorage), only between its start and end dates. Reduced motion: no entrance animation.
+ * Loaded by WelcomePopupLazy after the page is interactive. Every way out (Continue, ×, Esc, the
+ * backdrop, "Read message", leaving the page) closes the modal, so scrolling and clicks always come back.
  */
 export function WelcomePopup({ popup, labels, messageHref }: { popup: Popup; labels: Labels; messageHref: string }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -42,22 +38,26 @@ export function WelcomePopup({ popup, labels, messageHref }: { popup: Popup; lab
     if (!dialog) return;
     let seen = false;
     try {
-      seen = window.localStorage.getItem(STORAGE_KEY) === popup.version;
+      seen = window.localStorage.getItem(WELCOME_STORAGE_KEY) === popup.version;
     } catch {
       // Storage blocked: show it, it just won't be remembered.
     }
-    const day = today();
-    const inWindow = (!popup.startDate || day >= popup.startDate) && (!popup.endDate || day <= popup.endDate);
-    if (seen || !inWindow) return;
+    if (seen || !welcomeDue(popup.startDate, popup.endDate)) return;
     const timer = window.setTimeout(() => {
       if (!dialog.open) dialog.showModal();
     }, OPEN_DELAY);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      // Leaving the page while it is open ("Read message", the Back button): the router keeps the homepage
+      // mounted but hidden, and a modal <dialog> still open there would keep the next page inert and the
+      // document unscrollable (html:has(dialog:modal) in globals.css). Close it whenever it is hidden.
+      if (dialog.open) dialog.close();
+    };
   }, [popup.version, popup.startDate, popup.endDate]);
 
   const remember = () => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, popup.version);
+      window.localStorage.setItem(WELCOME_STORAGE_KEY, popup.version);
     } catch {
       // Not remembered; nothing else to do.
     }
@@ -122,7 +122,7 @@ export function WelcomePopup({ popup, labels, messageHref }: { popup: Popup; lab
             <button type="button" onClick={close} autoFocus className={buttonVariants({ variant: "outline", size: "lg" })}>
               {labels.continue}
             </button>
-            <Link href={messageHref} onClick={remember} className={buttonVariants({ variant: "primary", size: "lg" })}>
+            <Link href={messageHref} onClick={close} className={buttonVariants({ variant: "primary", size: "lg" })}>
               {labels.readMessage}
               <ArrowRight aria-hidden className="rtl:-scale-x-100" />
             </Link>

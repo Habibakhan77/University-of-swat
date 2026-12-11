@@ -25,7 +25,7 @@ import { ProgramQuickFinder, type QuickFinderFaculty, type QuickFinderProgram } 
 import { QuickActions } from "@/components/home/quick-actions";
 import { StatsBand } from "@/components/home/stats-band";
 import { VcMessage } from "@/components/home/vc-message";
-import { WelcomePopup } from "@/components/home/welcome-popup";
+import { WelcomePopupLazy } from "@/components/home/welcome-popup-lazy";
 import { getWelcomePopup } from "@/lib/strapi/welcome-popup";
 import { ContentStatusNote } from "@/components/layout/content-status-note";
 
@@ -304,7 +304,7 @@ export default async function HomePage() {
         />
       </div>
       {welcome ? (
-        <WelcomePopup
+        <WelcomePopupLazy
           popup={welcome}
           messageHref="/about/vice-chancellor"
           labels={{ title: t("welcome.title"), readMessage: t("welcome.readMessage"), continue: t("welcome.continue"), close: t("welcome.close"), source: t("welcome.source") }}

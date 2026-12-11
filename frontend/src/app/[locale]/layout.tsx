@@ -8,7 +8,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { PageTransition } from "@/components/layout/page-transition";
 import { RevealObserver } from "@/components/ui/reveal-observer";
-import { AssistantLauncher } from "@/components/assistant/assistant-launcher";
+import { AssistantLazy } from "@/components/assistant/assistant-lazy";
 import { assistantVersion } from "@/lib/assistant";
 import { getSiteChrome } from "@/lib/strapi/site";
 import { fontVariables } from "@/lib/fonts";
@@ -73,7 +73,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
           </main>
           <RevealObserver />
           <SiteFooter locale={locale} chrome={chrome} />
-          <AssistantLauncher
+          <AssistantLazy
             version={assistantKnowledgeVersion}
             labels={{
               open: tAssistant("open"),
