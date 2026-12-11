@@ -94,7 +94,7 @@ export function ProfileActions({ email, links, url, title, labels }: ProfileActi
           type="button"
           onClick={() => void copy(email, "email")}
           title={labels.copyEmail}
-          className="inline-flex min-h-8 max-w-full cursor-copy items-center gap-2 rounded-lg text-body-sm text-fg-muted transition-colors hover:text-fg"
+          className="inline-flex min-h-8 max-sm:min-h-11 max-w-full cursor-copy items-center gap-2 rounded-lg text-body-sm text-fg-muted transition-colors hover:text-fg"
         >
           <Mail aria-hidden className="size-4 shrink-0 text-fac" />
           <span lang="en" dir="ltr" className="min-w-0 break-all">

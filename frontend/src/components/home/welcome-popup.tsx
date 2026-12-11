@@ -112,7 +112,7 @@ export function WelcomePopup({ popup, labels, messageHref }: { popup: Popup; lab
               <span className="text-body font-semibold text-fg">{popup.name}</span>
               {popup.designation ? <span className="text-body-sm text-fg-muted">{popup.designation}</span> : null}
               {popup.sourceUrl ? (
-                <SmartLink href={popup.sourceUrl} external className="mt-1 text-caption text-fg-subtle underline underline-offset-3 hover:text-primary-text">
+                <SmartLink href={popup.sourceUrl} external className="mt-1 text-caption text-fg-subtle underline underline-offset-3 hover:text-primary-text max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">
                   {labels.source}
                 </SmartLink>
               ) : null}

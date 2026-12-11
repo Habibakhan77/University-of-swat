@@ -167,7 +167,7 @@ function Avatar({ member }: { member: FacultyMember }) {
 }
 
 const pill =
-  "inline-flex min-h-7 max-w-full items-center rounded-full px-3 py-0.5 text-caption font-semibold";
+  "inline-flex min-h-7 max-sm:min-h-11 max-w-full items-center rounded-full px-3 py-0.5 text-caption font-semibold";
 
 export default async function FacultyProfilePage({ params }: Props) {
   const {
@@ -481,7 +481,7 @@ export default async function FacultyProfilePage({ params }: Props) {
                 {headerInterests.map((item) => (
                   <li
                     key={item}
-                    className="inline-flex min-h-7 max-w-full items-center rounded-full bg-fac-soft px-3 py-0.5 text-caption font-semibold text-fac"
+                    className="inline-flex min-h-7 max-sm:min-h-11 max-w-full items-center rounded-full bg-fac-soft px-3 py-0.5 text-caption font-semibold text-fac"
                   >
                     {item}
                   </li>
