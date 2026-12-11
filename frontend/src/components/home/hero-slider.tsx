@@ -207,7 +207,7 @@ export function HeroSlider({ slides, locale, heading, labels }: HeroSliderProps)
               {/* Look-alike of the dots (not interactive) until the real controls are portaled in here. */}
               <div aria-hidden className="flex items-center gap-1 group-data-enhanced/hero:hidden">
                 {slides.map((slide, i) => (
-                  <span key={slide.id} className="flex h-11 min-w-11 items-center justify-center">
+                  <span key={slide.id} className="flex h-11 min-w-6 max-sm:min-w-11 items-center justify-center">
                     <span className={cn("block h-2.5 rounded-full", i === 0 ? "w-8 bg-[var(--logo-gold,var(--color-grey-25))]" : "w-2.5 ring-[1.5px] ring-white/85 ring-inset")} />
                   </span>
                 ))}

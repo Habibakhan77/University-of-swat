@@ -150,7 +150,7 @@ export default async function AcademicsPage() {
                     </span>
                     <p className="text-overline text-forest-100 uppercase">{typeLabel}</p>
                     <h3 id={`faculty-${faculty.slug}`} lang={nameLang} className="text-heading-lg text-balance">
-                      <Link href={faculty.href} className="rounded-sm hover:underline hover:decoration-white/50 hover:underline-offset-4">
+                      <Link href={faculty.href} className="rounded-sm hover:underline hover:decoration-white/50 hover:underline-offset-4 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">
                         {faculty.name.value}
                       </Link>
                     </h3>
