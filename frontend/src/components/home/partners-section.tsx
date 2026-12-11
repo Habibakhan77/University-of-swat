@@ -59,7 +59,7 @@ export function PartnersSection({ partners, locale, labels }: PartnersSectionPro
               <>
                 {partner.logo ? (
                   <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-grey-25 ring-1 ring-line">
-                    <Image src={partner.logo.src} alt="" width={partner.logo.width} height={partner.logo.height} className="size-10 object-contain" />
+                    <Image src={partner.logo.src} alt="" width={partner.logo.width} height={partner.logo.height} sizes="40px" className="size-10 object-contain" />
                   </span>
                 ) : (
                   <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-maroon-100 text-forest-800 dark:bg-maroon-950 dark:text-forest-100">

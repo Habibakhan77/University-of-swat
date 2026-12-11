@@ -50,7 +50,10 @@ export function Brand({ siteName, tagline, logo, homeLabel, tone = "surface", co
           "rounded-full ring-1",
           tone === "inverted" ? "ring-[var(--logo-gold,rgb(255_255_255/0.25))]" : "ring-[var(--logo-gold,transparent)]",
         )}
-        priority
+        // In the header (compact) it is above the fold: load it at once, but without a preload, so on the
+        // homepage the hero's first photo is the only image fetched at high priority. In the mobile menu it
+        // waits until the menu opens.
+        loading={compact ? "eager" : "lazy"}
       />
       <span className={cn("flex min-w-0 flex-col", compact && "xl:group-data-[scrolled=true]/header:sr-only")}>
         <span
