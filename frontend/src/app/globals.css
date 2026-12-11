@@ -639,6 +639,18 @@
   .hero-scrim {
     background: linear-gradient(to top, var(--color-forest-950) 0%, rgb(0 31 17 / 0) 14%);
   }
+  /* Phones: the text sits on the photo's lower half, so a deep gradient rises behind it. */
+  @media (width < 40rem) {
+    .hero-scrim {
+      background: linear-gradient(
+        to top,
+        rgb(0 31 17 / 0.96) 0%,
+        rgb(0 31 17 / 0.86) 40%,
+        rgb(0 31 17 / 0.5) 62%,
+        rgb(0 31 17 / 0) 82%
+      );
+    }
+  }
   @media (width >= 80rem) {
     .hero-scrim {
       --hero-scrim-dir: to right;
@@ -663,12 +675,15 @@
       pointer-events: none;
     }
   }
-  /* "I am a…" card photos: a diagonal cut on the side facing the text (mirrored in Urdu). */
-  .pathway-cut {
-    clip-path: polygon(34% 0, 100% 0, 100% 100%, 0 100%);
-  }
-  [dir="rtl"] .pathway-cut {
-    clip-path: polygon(0 0, 66% 0, 100% 100%, 0 100%);
+  /* "I am a…" card photos: a diagonal cut on the side facing the text (mirrored in Urdu). Phones show the
+     photo whole across the top of the card instead. */
+  @media (width >= 40rem) {
+    .pathway-cut {
+      clip-path: polygon(34% 0, 100% 0, 100% 100%, 0 100%);
+    }
+    [dir="rtl"] .pathway-cut {
+      clip-path: polygon(0 0, 66% 0, 100% 100%, 0 100%);
+    }
   }
 
   .hero-text-shadow {
@@ -854,4 +869,35 @@
   --dept-hero-muted: #c5cabf;
   --dept-accent: #e2a9aa;
   --dept-chip-bg: rgb(255 255 255 / 0.07);
+}
+
+/*
+ * Phones (below 640px): one mobile system for every page. The same 16px side padding, 40px between
+ * sections, one card radius (2xl) and one type scale: section titles 26px (serif in English), card titles
+ * 17px sans semibold (text-heading-sm, see .m-sans), body 16px, labels 12px uppercase (text-overline).
+ * Tablet and desktop keep their own values.
+ */
+@media (width < 40rem) {
+  :root {
+    --spacing-gutter: 1rem;
+    --spacing-section: 2.5rem;
+    --text-display-lg: 1.625rem;
+    --text-display-lg--line-height: 1.2;
+    --text-body-lg: 1rem;
+    --text-body-lg--line-height: 1.65;
+    --radius-3xl: 1.5rem;
+  }
+  /*
+   * Card titles that use the serif face on larger screens switch to the UI sans on phones. Two classes beat
+   * the font class next/font adds (which is not in a Tailwind layer); Urdu keeps Nastaliq.
+   */
+  .m-sans.m-sans:not(:lang(ur)) {
+    font-family: var(--font-sans);
+  }
+}
+/* The reverse: section titles that are serif only on phones (where all section titles match) keep the UI sans from 640px. */
+@media (width >= 40rem) {
+  .d-sans.d-sans:not(:lang(ur)) {
+    font-family: var(--font-sans);
+  }
 }

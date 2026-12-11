@@ -72,7 +72,7 @@ const SOCIAL_BG: Record<SocialPlatform, string> = {
 };
 
 const linkClass =
-  "inline-flex items-center gap-1.5 rounded-sm py-1 text-body text-forest-50 transition-colors duration-150 hover:text-white";
+  "inline-flex items-center gap-1.5 rounded-sm py-1 text-body text-forest-50 transition-colors duration-150 hover:text-white max-sm:min-h-11";
 
 /**
  * Site footer. On top, the "Ready to apply?" card (Site Settings → applyCta) straddles the edge between
@@ -342,7 +342,8 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
           </Container>
         </div>
 
-        <div className="border-t border-[var(--logo-gold-soft,rgb(255_255_255/0.1))] bg-forest-950">
+        {/* Phones: bottom padding so the floating chat button (48px, 16px up) never covers the last line. */}
+        <div className="border-t border-[var(--logo-gold-soft,rgb(255_255_255/0.1))] bg-forest-950 max-sm:pb-[calc(4rem+env(safe-area-inset-bottom))]">
           <Container
             size="wide"
             // End padding keeps "Back to top" and the copyright clear of the floating assistant button.

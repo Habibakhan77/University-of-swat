@@ -8,13 +8,18 @@ import { langAttr } from "@/lib/strapi/academics-model";
 import { formatDateTime, formatDay, type PostSummary } from "@/lib/strapi/notices-model";
 
 import { ImageCredit } from "@/components/ui/image-credit";
-import { CATEGORY_STYLE, CategoryBadge, PostCover } from "./shared";
+import { CATEGORY_STYLE, CategoryBadge, PostCover, PostPlaceholder } from "./shared";
 
 /** Lift and shadow on hover; the photo zooms a little. Both off for reduced motion. */
 const shell =
   "group/post relative isolate flex h-full flex-col overflow-hidden rounded-2xl bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-14px_rgb(0_66_37/0.18)] ring-1 ring-line transition-[translate,box-shadow] duration-300 ease-out-expo hover:-translate-y-1 hover:shadow-[0_2px_4px_rgb(0_0_0/0.05),0_18px_40px_-16px_rgb(0_66_37/0.3)] focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:shadow-black/40";
 const zoom =
   "[&_img]:transition-transform [&_img]:duration-700 [&_img]:ease-out-expo group-hover/post:[&_img]:scale-[1.04] motion-reduce:[&_img]:transition-none motion-reduce:group-hover/post:[&_img]:scale-100";
+/** Phones: every card is one row with the same 72px rounded square thumbnail at the start. */
+const phoneRow = "max-sm:flex-row max-sm:items-center";
+const phoneThumb = "max-sm:ms-3 max-sm:aspect-square max-sm:size-18 max-sm:rounded-xl";
+const phoneText = "max-sm:gap-1 max-sm:p-3";
+
 /** The title link covers the whole card: one link per card for keyboard and screen readers. */
 const stretched = "outline-none after:absolute after:inset-0 after:z-10 after:content-['']";
 
@@ -59,7 +64,8 @@ interface PostCardProps {
  * A news, announcement or event card. With a photo: the photo, then date, title and summary. Without one
  * (most announcements and notices): a text card with a small icon tile in the category's colour instead of
  * a large drawn placeholder. Titles and summaries stop at three lines (two when compact), so cards in a row
- * line up.
+ * line up. Phones: a row with a 72px thumbnail (the photo, or the crest placeholder), the category, date and
+ * title; the summary is left for the post page.
  */
 export function PostCard({ post, headingLevel = "h2", priority, compact = false, horizontal = false }: PostCardProps) {
   const locale = useLocale() as Locale;
@@ -80,18 +86,21 @@ export function PostCard({ post, headingLevel = "h2", priority, compact = false,
     </Heading>
   );
   const summary = post.excerpt ? (
-    <p lang={langAttr(post.excerpt, locale)} className={cn(compact && !horizontal ? "line-clamp-2" : "line-clamp-3", "text-body-sm text-fg-muted")}>
+    <p lang={langAttr(post.excerpt, locale)} className={cn(compact && !horizontal ? "line-clamp-2" : "line-clamp-3", "text-body-sm text-fg-muted max-sm:hidden")}>
       {post.excerpt.value}
     </p>
   ) : null;
 
   if (!post.image) {
     return (
-      <article className={shell}>
-        <span aria-hidden className={cn("absolute inset-x-0 top-0 h-1", tone.bar)} />
-        <div className={cn("flex flex-1 flex-col", compact ? "gap-2 p-4 sm:p-5" : "gap-3 p-5 sm:p-6")}>
+      <article className={cn(shell, phoneRow)}>
+        <span aria-hidden className={cn("absolute inset-x-0 top-0 h-1 max-sm:hidden", tone.bar)} />
+        <div aria-hidden className={cn("relative hidden shrink-0 overflow-hidden bg-surface-sunken max-sm:block", phoneThumb)}>
+          <PostPlaceholder />
+        </div>
+        <div className={cn("flex flex-1 flex-col", compact ? "gap-2 p-4 sm:p-5" : "gap-3 p-5 sm:p-6", phoneText)}>
           <div className="flex items-center gap-3">
-            <span aria-hidden className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", tone.tile)}>
+            <span aria-hidden className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl max-sm:hidden", tone.tile)}>
               <Icon className="size-5" />
             </span>
             <span className={cn("text-overline uppercase", tone.text)}>
@@ -107,16 +116,17 @@ export function PostCard({ post, headingLevel = "h2", priority, compact = false,
   }
 
   return (
-    <article className={cn(shell, horizontal && "md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]")}>
-      <div className={cn("relative aspect-video shrink-0 overflow-hidden bg-surface-sunken", horizontal && "md:aspect-auto md:min-h-56", zoom)}>
+    <article className={cn(shell, phoneRow, horizontal && "md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]")}>
+      <div className={cn("relative aspect-video shrink-0 overflow-hidden bg-surface-sunken", phoneThumb, horizontal && "md:aspect-auto md:min-h-56", zoom)}>
         <PostCover
           image={post.image}
           priority={priority}
-          sizes={horizontal ? "(min-width: 768px) 500px, 100vw" : "(min-width: 1280px) 400px, (min-width: 640px) 50vw, 100vw"}
+          sizes={horizontal ? "(min-width: 768px) 500px, (min-width: 640px) 100vw, 72px" : "(min-width: 1280px) 400px, (min-width: 640px) 50vw, 72px"}
         />
-        <CategoryBadge category={post.category} className="absolute start-3 top-3 z-20 shadow-sm" />
+        <CategoryBadge category={post.category} className="absolute start-3 top-3 z-20 shadow-sm max-sm:hidden" />
       </div>
-      <div className={cn("flex flex-1 flex-col", compact ? "gap-2 p-4 sm:p-5" : "gap-3 p-5 sm:p-6", horizontal && "md:justify-center md:p-6 lg:p-8")}>
+      <div className={cn("flex flex-1 flex-col", compact ? "gap-2 p-4 sm:p-5" : "gap-3 p-5 sm:p-6", phoneText, horizontal && "md:justify-center md:p-6 lg:p-8")}>
+        <span className={cn("text-overline uppercase sm:hidden", tone.text)}>{t(post.category)}</span>
         <PostWhen post={post} />
         {title}
         {summary}
