@@ -1,7 +1,7 @@
 "use client";
 
 import "./globals.css";
-import { inter, nastaliq } from "@/lib/fonts";
+import { fontVariables } from "@/lib/fonts";
 
 /**
  * Last-resort error page, used only when the root layout itself fails (so there is no header, footer
@@ -9,7 +9,7 @@ import { inter, nastaliq } from "@/lib/fonts";
  */
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <html lang="en" className={`${inter.variable} ${nastaliq.variable}`}>
+    <html lang="en" className={fontVariables}>
       <body className="flex min-h-dvh items-center justify-center bg-canvas p-6 text-fg">
         <main className="flex max-w-lg flex-col items-center gap-5 text-center">
           <p className="text-overline text-accent-text uppercase">University of Swat</p>

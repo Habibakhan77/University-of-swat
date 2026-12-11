@@ -11,8 +11,7 @@ import { RevealObserver } from "@/components/ui/reveal-observer";
 import { AssistantLauncher } from "@/components/assistant/assistant-launcher";
 import { assistantVersion } from "@/lib/assistant";
 import { getSiteChrome } from "@/lib/strapi/site";
-import { inter, nastaliq } from "@/lib/fonts";
-import { cn } from "@/lib/cn";
+import { fontVariables } from "@/lib/fonts";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -54,7 +53,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
       dir={localeDirection[locale]}
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={cn(inter.variable, nastaliq.variable)}
+      className={fontVariables}
     >
       <head>
         <ThemeScript />
