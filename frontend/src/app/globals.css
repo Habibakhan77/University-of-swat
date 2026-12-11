@@ -643,15 +643,18 @@
   .hero-scrim {
     background: linear-gradient(to top, var(--color-forest-950) 0%, rgb(0 31 17 / 0) 14%);
   }
-  /* Phones: only the bottom 45% darkens, behind the text; the rest of the photo stays clear. */
+  /*
+   * Phones: the photo covers the top 62% of the hero; only its lower edge, where the text begins, fades into
+   * the hero's green. Together with the green below, only the bottom 45% of the hero is dark.
+   */
   @media (width < 40rem) {
     .hero-scrim {
       background: linear-gradient(
         to top,
-        rgb(0 31 17 / 0.92) 0%,
-        rgb(0 31 17 / 0.82) 22%,
-        rgb(0 31 17 / 0.5) 36%,
-        rgb(0 31 17 / 0) 45%
+        var(--color-forest-950) 0%,
+        rgb(0 31 17 / 0.8) 14%,
+        rgb(0 31 17 / 0.35) 24%,
+        rgb(0 31 17 / 0) 32%
       );
     }
   }

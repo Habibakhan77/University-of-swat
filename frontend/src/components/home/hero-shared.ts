@@ -24,7 +24,11 @@ export const HERO_BUTTON_CLASS =
   "inline-flex size-11 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/20 backdrop-blur-sm transition-colors ring-inset hover:bg-white/20";
 
 /** The photo fills the whole hero. */
-export const HERO_IMAGE_SIZES = "100vw";
+/**
+ * Phones draw the photo across the top 62% of a 65svh hero (object-fit: cover), which makes it about 1.6–1.8
+ * times the screen width; saying so lets a 3x phone fetch the full-size file instead of a 1200px one.
+ */
+export const HERO_IMAGE_SIZES = "(max-width: 639px) 180vw, 100vw";
 
 /** Hero photos are served a little above the default quality: they fill much of the screen. */
 export const HERO_IMAGE_QUALITY = 85;
