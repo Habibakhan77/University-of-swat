@@ -2418,3 +2418,40 @@ strings need native review.
   offices, profiles, programs) still answer an unknown slug with the 404 page under status 200, as before.
 - **Build:** 1,074 pages in 69–81 s (was 3,232 pages, not finishing). Checked on `next start`: hidden → 307,
   unknown → 404 (English and Urdu), real posts, lists, filters and old-URL redirects as before.
+
+## Quality pack: speed, security, real 404s, smoke tests (11 Dec 2026)
+
+Branch `quality-pack` (tag `before-quality-pack` marks the start). Before/after numbers and how they were taken:
+`docs/QUALITY.md`.
+
+- **Fonts self-hosted** with `next/font/local` (`frontend/src/fonts/`): no Google Fonts request at build or in the
+  browser. English pages no longer download the 235 KB Nastaliq font for the language switcher's one Urdu word
+  (a 2 KB subset of those letters instead). Desktop homepage: 1,272 → 1,077 KB, LCP 1.28 → 1.02 s.
+- **Images:** only the first hero slide is preloaded (the header crest was preloaded on every page; React 19
+  preloads every non-lazy image, so the crest is `fetchPriority="low"`). The other hero photos mount after the
+  page's `load` event instead of downloading alongside the first. Partner logos get `sizes="40px"`. `/public` has
+  no page photos to convert (`og-gate.jpg` is only drawn into the OG image on the server).
+- **Lazy widgets:** the welcome popup loads after the page is idle and only for visitors who haven't seen it; the
+  assistant button loads on first interaction or 6 s after load.
+- **Welcome popup bug fixed:** "Read message" (and Back) left a hidden but open modal behind, so the next page
+  could not scroll or be clicked. The popup now closes whenever it is hidden or unmounted.
+- **Bundle report** with Next.js's Turbopack analyzer (`next experimental-analyze`; `@next/bundle-analyzer` is
+  webpack-only). The five biggest homepage chunks are React DOM, the Next.js router and runtime, next-intl's
+  message formatter and the (already lazy) assistant panel; our own up-front code is ~25 KB.
+- **Security headers** from `next.config.ts` (`src/lib/security-headers.ts`): X-Frame-Options DENY, nosniff,
+  Referrer-Policy, Permissions-Policy (camera off, microphone self, geolocation off), HSTS in production, and a
+  report-only CSP (Strapi media allowed) reporting to `/api/csp-report`. Nginx no longer adds conflicting copies.
+  Cross-Origin-Opener-Policy left out: it made Lighthouse/PageSpeed lose its trace (`NO_NAVSTART`).
+- **Strapi:** per-IP limit on sign-in, registration and password reset (`src/middlewares/auth-rate-limit.ts`,
+  20 per 15 minutes); the built-in per-email limits are now explicit in config. Confirmed: demo panel absent when
+  `DEMO_MODE=false`, no password/token/private-email fields or student data (CNIC, students' phone numbers) in any
+  public API, hidden personal-data posts unreachable (also with `?status=draft`).
+- **Real 404s** for unknown faculty, department, program, office, campus-life and profile slugs (the proxy's entry
+  guard now covers every detail page, with the same hidden-department rules as the pages). Removed from
+  `docs/TODO.md`.
+- **Smoke test:** `npm run test:smoke` at the repository root, 383 HTTP checks (routes in English and Urdu,
+  titles, no undefined/NaN, 404s, redirects, hidden posts, headers, admin APIs without a token, public API
+  fields, demo mode, rate limit). Before: 349/383; after: 383/383 on the production build.
+- **Lighthouse (lab, this laptop):** desktop 96 → 97–99 (homepage and /news), accessibility, best practices
+  and SEO 100. Mobile stays at about 80–83 here (target 85): to be confirmed with PageSpeed Insights on the
+  server.
