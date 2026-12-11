@@ -33,7 +33,7 @@ export function StatsBand({ stats, eyebrow, title, intlLocale, serifTitle, image
   return (
     <section aria-labelledby="home-stats">
       <Container size="wide">
-        <div className="relative isolate flex flex-col overflow-hidden rounded-3xl border border-line bg-surface text-fg shadow-lg xl:block">
+        <div data-chat-avoid className="relative isolate flex flex-col overflow-hidden rounded-3xl border border-line bg-surface text-fg shadow-lg xl:block">
           {image ? (
             <div aria-hidden className="relative h-44 w-full max-sm:hidden sm:h-56 lg:h-64 xl:absolute xl:inset-y-0 xl:end-0 xl:h-auto xl:w-[32%]">
               <Image src={image.src} alt="" fill sizes="(min-width: 1280px) 32vw, 100vw" className="object-cover object-[50%_40%]" />

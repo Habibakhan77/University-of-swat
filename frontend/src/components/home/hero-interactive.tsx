@@ -7,7 +7,7 @@ import { useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore
 import { cn } from "@/lib/cn";
 import type { HeroSlide } from "@/lib/strapi/home";
 import { ImageCredit } from "@/components/ui/image-credit";
-import { fillTemplate, HERO_BUTTON_CLASS, HERO_ID, HERO_IMAGE_QUALITY, HERO_IMAGE_SIZES, heroFraming, type HeroLabels } from "./hero-shared";
+import { fillTemplate, HERO_BUTTON_CLASS, HERO_ID, HERO_IMAGE_POSITION, HERO_IMAGE_QUALITY, HERO_IMAGE_SIZES, heroFraming, type HeroLabels } from "./hero-shared";
 
 const INTERVAL = 7000;
 
@@ -23,7 +23,7 @@ function SlideImage({ image, focalPoint, zoom }: { image: NonNullable<HeroSlide[
       quality={HERO_IMAGE_QUALITY}
       loading="lazy"
       style={style}
-      className={cn("object-cover", zoom && kenBurns && "hero-kenburns")}
+      className={cn("object-cover", HERO_IMAGE_POSITION, zoom && kenBurns && "hero-kenburns")}
     />
   );
 }
