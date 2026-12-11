@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { STRAPI_ADMIN_PREFIXES } from "./src/lib/cms-admin";
+import { securityHeaders } from "./src/lib/security-headers";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -63,6 +64,14 @@ const nextConfig: NextConfig = {
       afterFiles: [],
       fallback: [],
     };
+  },
+  // X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, HSTS (production only) and a report-only
+  // Content-Security-Policy that allows Strapi's media: see src/lib/security-headers.ts.
+  async headers() {
+    const mediaOrigins = [process.env.NEXT_PUBLIC_STRAPI_URL, process.env.STRAPI_URL, "http://localhost:1337"]
+      .filter((value): value is string => Boolean(value))
+      .map((value) => new URL(value).origin);
+    return securityHeaders({ production: process.env.NODE_ENV === "production", mediaOrigins });
   },
   // The old WordPress site and printed material use the singular "/admission".
   async redirects() {
