@@ -73,7 +73,7 @@ function buildHref(basePath: string, page: number, param: string, query: Record<
 }
 
 const itemBase =
-  "inline-flex h-10 min-w-10 items-center justify-center rounded-lg px-3 text-body-sm font-semibold tabular transition-colors duration-200";
+  "inline-flex h-10 max-sm:h-11 min-w-10 max-sm:min-w-11 items-center justify-center rounded-lg px-3 text-body-sm font-semibold tabular transition-colors duration-200";
 
 /** Link-based pagination (works without JavaScript, crawlable, ISR-friendly). */
 export function Pagination({

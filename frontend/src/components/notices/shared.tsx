@@ -130,7 +130,7 @@ export function FilterLinks({
               scroll={o.scroll ?? false}
               aria-current={o.active ? "page" : undefined}
               className={cn(
-                "inline-flex h-10 items-center gap-2 rounded-full border px-4 text-body-sm font-medium whitespace-nowrap transition-colors",
+                "inline-flex h-10 max-sm:h-11 items-center gap-2 rounded-full border px-4 text-body-sm font-medium whitespace-nowrap transition-colors",
                 o.active
                   ? "border-primary bg-primary text-primary-fg"
                   : "border-line-strong bg-surface text-fg-muted hover:border-primary-text/50 hover:text-fg",

@@ -109,7 +109,7 @@ export function PublicationsExplorer({ publications }: { publications: ListedPub
               ) : null}
               <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-3 text-body-sm">
                 {p.department?.href ? (
-                  <Link href={p.department.href} lang={langAttr(p.department.name, locale)} className="font-medium text-fg-muted hover:text-primary-text hover:underline">
+                  <Link href={p.department.href} lang={langAttr(p.department.name, locale)} className="font-medium text-fg-muted hover:text-primary-text hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">
                     {p.department.name.value}
                   </Link>
                 ) : null}

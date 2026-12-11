@@ -144,12 +144,12 @@ export async function SiteHeader({ locale, chrome }: SiteHeaderProps) {
           <div className="flex items-center gap-1 sm:gap-2 xl:gap-1.5 2xl:gap-2">
             <div className="contents xl:group-data-[scrolled=true]/header:hidden">
               <SearchCommand groups={groups} labels={searchLabels} />
-              {/* Very narrow phones have no room for it; the menu has the same link. */}
+              {/* Phones under 408px have no room for a full 44px button; the menu has the same link. */}
               <Link
                 href={alertsHref}
                 aria-label={t("getAlerts")}
                 title={t("getAlerts")}
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-transparent text-fg transition-[border-color,background-color,color] duration-150 ease-out hover:bg-canvas-subtle max-[22.4375rem]:hidden max-sm:w-9 xl:size-10 xl:rounded-full xl:border-line xl:hover:border-primary/40 xl:hover:bg-primary/8 xl:hover:text-primary-text"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-transparent text-fg transition-[border-color,background-color,color] duration-150 ease-out hover:bg-canvas-subtle max-[25.5rem]:hidden xl:size-10 xl:rounded-full xl:border-line xl:hover:border-primary/40 xl:hover:bg-primary/8 xl:hover:text-primary-text"
               >
                 <Bell aria-hidden className="size-5" />
               </Link>
@@ -161,7 +161,7 @@ export async function SiteHeader({ locale, chrome }: SiteHeaderProps) {
                 className={cn(
                   buttonVariants({ variant: "apply", size: "md" }),
                   // Visible at every width, compact on phones: the admissions path is never hidden in a menu.
-                  "group/button inset-ring-0 h-9 gap-1.5 px-3 max-sm:rounded-md sm:h-10 sm:gap-2 sm:px-4.5 xl:px-4 2xl:px-4.5 group-data-[scrolled=true]/header:h-9",
+                  "group/button inset-ring-0 h-11 gap-1.5 px-3 max-sm:rounded-md sm:h-10 sm:gap-2 sm:px-4.5 xl:px-4 2xl:px-4.5 group-data-[scrolled=true]/header:h-9",
                   // A soft maroon shadow that deepens as the button lifts a pixel on hover (no lift with reduced motion).
                   "shadow-[0_2px_8px_-2px_rgb(106_25_27/0.35)] duration-150 hover:-translate-y-px hover:shadow-[0_6px_16px_-4px_rgb(106_25_27/0.45)] motion-reduce:hover:translate-y-0",
                 )}

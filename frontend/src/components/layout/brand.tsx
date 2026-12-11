@@ -32,7 +32,7 @@ export function Brand({ siteName, tagline, logo, homeLabel, tone = "surface", co
       href="/"
       aria-label={label}
       onClick={onNavigate}
-      className={cn("group/brand inline-flex min-w-0 items-center gap-3 rounded-lg", className)}
+      className={cn("group/brand inline-flex min-w-0 items-center gap-3 rounded-lg max-sm:min-h-11", className)}
     >
       <Image
         src={crest.src}

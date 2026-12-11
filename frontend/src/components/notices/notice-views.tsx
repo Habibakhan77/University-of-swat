@@ -222,7 +222,7 @@ export async function NoticeList({
         <div className="flex flex-col items-center gap-4">
           <EmptyState title={emptyTitle} hint={kind === "tender" ? t("tendersIntro") : t("jobsIntro")} />
           {status ? (
-            <Link href={base} className="text-body-sm font-semibold text-primary-text hover:underline">
+            <Link href={base} className="text-body-sm font-semibold text-primary-text hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">
               {kind === "tender" ? t("allTenders") : t("allJobs")}
             </Link>
           ) : null}

@@ -24,8 +24,8 @@ interface AdmissionsBandProps {
 /**
  * The prospective-student path, impossible to miss: a rounded deep-green banner with the Admissions text
  * and button (Homepage → Admissions banner), the main gate blending into the green, and the next steps as stacked cards (Homepage → Admissions links; the first in maroon).
- * 1280px+: text | image | cards. 1024px: text above the image, cards beside both. Phones: text, image,
- * cards. Same colours in dark mode (the banner is already dark); mirrors in Urdu.
+ * 1280px+: text | image | cards. 1024px: text above the image, cards beside both. Phones: text, then
+ * cards (no photo, to keep the page short). Same colours in dark mode (the banner is already dark); mirrors in Urdu.
  * Hidden when an editor switches the banner off.
  */
 export function AdmissionsBand({ banner, links, image, locale, labels }: AdmissionsBandProps) {
@@ -76,7 +76,7 @@ export function AdmissionsBand({ banner, links, image, locale, labels }: Admissi
           </div>
 
           {image ? (
-            <div className="relative h-52 sm:h-64 lg:col-start-1 lg:row-start-2 lg:h-60 xl:col-start-2 xl:row-start-1 xl:h-auto xl:min-h-80">
+            <div className="relative h-52 max-sm:hidden sm:h-64 lg:col-start-1 lg:row-start-2 lg:h-60 xl:col-start-2 xl:row-start-1 xl:h-auto xl:min-h-80">
               <Image
                 src={image.src}
                 alt={image.alt}
