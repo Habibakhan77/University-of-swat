@@ -11,10 +11,9 @@ import type { SiteImage } from "@/lib/strapi/site";
 import { formatSize, type FileItem, type NoticeState, type PostCategory } from "@/lib/strapi/notices-model";
 import { Badge } from "@/components/ui/badge";
 import { ImageCredit } from "@/components/ui/image-credit";
-import { FacultyArt } from "@/components/academics/faculty-art";
 import { HomeSectionHeader } from "@/components/home/home-section-header";
 
-/** Colour and icon per post category, used for the drawn cover of posts without a photo. */
+/** Colour and icon per post category (badges and category headers). */
 export const CATEGORY_STYLE: Record<
   PostCategory,
   {
@@ -28,27 +27,47 @@ export const CATEGORY_STYLE: Record<
   event: { accent: "maroon", icon: CalendarDays, tone: "secondary" },
 };
 
+/** The university crest, the same file the header and footer use. */
+const CREST = { src: "/brand/uswat-logo.png", width: 256, height: 256 } as const;
+
 /**
- * Fills a fixed-ratio frame with the post's real photo, or with artwork in its category's colour when the
- * post has none (posters and notices are shown in full on the post page instead of being cropped here).
+ * Cover for a post with no photo of its own: the university crest, centred on a soft green-grey wash. Not a
+ * stand-in photo; decorative only (the card's title names the post).
+ */
+export function PostPlaceholder() {
+  return (
+    <div
+      aria-hidden
+      className="absolute inset-0 flex items-center justify-center bg-linear-to-br from-forest-50 via-grey-50 to-grey-100 dark:from-forest-900 dark:via-grey-900 dark:to-grey-900"
+    >
+      <Image
+        src={CREST.src}
+        alt=""
+        width={CREST.width}
+        height={CREST.height}
+        sizes="128px"
+        className="aspect-square h-2/5 max-h-32 w-auto rounded-full object-contain opacity-90 ring-1 ring-forest-800/10 dark:opacity-80 dark:ring-white/10"
+      />
+    </div>
+  );
+}
+
+/**
+ * Fills a fixed-ratio frame with the post's real photo, or with the crest placeholder when the post has
+ * none (posters and notices are shown in full on the post page instead of being cropped here).
  */
 export function PostCover({
-  id,
-  category,
   image,
   sizes,
   priority,
   showCredit = false,
 }: {
-  id: string;
-  category: PostCategory;
   image: SiteImage | null;
   sizes: string;
   priority?: boolean;
   showCredit?: boolean;
 }) {
-  const style = CATEGORY_STYLE[category];
-  if (!image) return <FacultyArt id={`post-${id}`} accent={style.accent} icon={style.icon} />;
+  if (!image) return <PostPlaceholder />;
   return (
     <>
       <Image src={image.src} alt={image.alt} fill sizes={sizes} priority={priority} fetchPriority={priority ? "high" : undefined} className="object-cover" />

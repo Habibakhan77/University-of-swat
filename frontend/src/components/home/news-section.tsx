@@ -41,7 +41,7 @@ function FeaturedCard({ item, locale, labels, serif }: { item: NewsItem; locale:
     <article className={cn(cardShell, "h-full flex-col rounded-3xl")}>
       {/* shrink-0: the photo keeps its full height however tall the text gets, so it never slides under it. */}
       <div className={cn("relative aspect-video shrink-0 overflow-hidden rounded-t-3xl lg:aspect-[2/1] bg-surface-sunken", zoom)}>
-        <PostCover id={item.id} category="news" image={item.image} sizes="(min-width: 1024px) 56vw, 100vw" />
+        <PostCover image={item.image} sizes="(min-width: 1024px) 56vw, 100vw" />
         {item.featured ? (
           <span className="absolute start-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-forest-800 px-3.5 py-1.5 text-caption font-semibold tracking-wide text-white uppercase shadow-md ring-1 ring-white/15">
             <Star aria-hidden className="size-3.5 fill-white text-white" />
@@ -94,7 +94,7 @@ function CompactCard({ item, locale, serif }: { item: NewsItem; locale: Locale; 
     <article className={cn(cardShell, "h-full items-stretch rounded-2xl")}>
       {/* Fixed width and ratio; stretches only when the text runs taller. */}
       <div className={cn("relative aspect-[10/9] w-24 shrink-0 self-stretch overflow-hidden rounded-2xl bg-surface-sunken sm:w-44 lg:w-36 xl:w-48", zoom)}>
-        <PostCover id={item.id} category="news" image={item.image} sizes="(min-width: 1280px) 192px, (min-width: 640px) 176px, 96px" />
+        <PostCover image={item.image} sizes="(min-width: 1280px) 192px, (min-width: 640px) 176px, 96px" />
       </div>
       <div className="flex min-w-0 flex-1 items-center gap-2 p-3.5 sm:gap-3 sm:p-5 xl:ps-6">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -120,9 +120,10 @@ function CompactCard({ item, locale, serif }: { item: NewsItem; locale: Locale; 
 }
 
 /**
- * Latest stories: the post marked Featured in Strapi (else the newest with a photo) as a large card, and
- * the next three as horizontal cards. Every card uses the story's own photo, or the branded gradient when it
- * has none (never the logo on every item, as on the old site). Mirrors in Urdu, where titles stay in Nastaliq.
+ * Latest stories: stories with their own photo come first (lib/strapi/home.ts loadNews); the lead is the post
+ * marked Featured in Strapi when it has a photo, else the newest with one, and the next three are horizontal
+ * cards. Only when there are too few photos do stories without one fill in, with the crest placeholder.
+ * Mirrors in Urdu, where titles stay in Nastaliq.
  */
 export function NewsSection({ news, locale, labels }: NewsSectionProps) {
   if (!news.length) return null;

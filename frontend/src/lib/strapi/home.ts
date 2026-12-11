@@ -527,6 +527,15 @@ async function loadStats(locale: Locale): Promise<Loaded<StatItem[]>> {
   });
 }
 
+/** Stories on the homepage: one lead card and three compact ones. */
+const HOME_NEWS_COUNT = 4;
+
+/**
+ * Homepage news: the newest stories that have a real cover photo come first; only when there are fewer than
+ * four of those is the rest filled with the newest stories without one (they get the crest placeholder).
+ * The lead is the newest story marked Featured in Strapi when it has a photo, else the newest with a photo.
+ * /news keeps plain newest-first order.
+ */
 async function loadNews(locale: Locale): Promise<Loaded<NewsItem[]>> {
   "use cache";
   cacheTag("posts", `posts:${locale}`);
@@ -541,32 +550,30 @@ async function loadNews(locale: Locale): Promise<Loaded<NewsItem[]>> {
       "fields[7]": "isFeatured",
       ...populateImage("coverImage"),
     };
-    const [latest, flagged] = await Promise.all([
-      localizedList<StrapiPost>("/posts", query, locale, 4),
-      localizedList<StrapiPost>(
-        "/posts",
-        { ...query, "filters[isFeatured][$eq]": true },
-        locale,
-        1,
-      ),
+    const withCover = { ...query, "filters[coverImage][id][$notNull]": true };
+    // Extra rows: seed placeholders (named placeholder-*) have a cover but no real photo, and are dropped.
+    const [photos, latest, flagged] = await Promise.all([
+      localizedList<StrapiPost>("/posts", withCover, locale, HOME_NEWS_COUNT * 3),
+      localizedList<StrapiPost>("/posts", query, locale, HOME_NEWS_COUNT * 2),
+      localizedList<StrapiPost>("/posts", { ...withCover, "filters[isFeatured][$eq]": true }, locale, 3),
     ]);
     const toItem = (p: (typeof latest)[number]): NewsItem => ({
       ...toNotice(p, locale),
       excerpt: p.excerpt,
-      image: toImage(p.coverImage),
+      image: toRealImage(p.coverImage),
       featured: p.isFeatured === true,
     });
-    // Topped-up English items can arrive after newer Urdu ones; keep the list newest first.
-    const items = latest
+    // Topped-up English items can arrive after newer Urdu ones; keep each list newest first.
+    const newest = (a: NewsItem, b: NewsItem) => b.date.localeCompare(a.date);
+    const withPhoto = photos.map(toItem).filter((i) => i.image).sort(newest);
+    const lead = flagged.map(toItem).filter((i) => i.image).sort(newest)[0] ?? withPhoto[0];
+    const picked = lead ? [lead, ...withPhoto.filter((i) => i.id !== lead.id)] : [];
+    const seen = new Set(picked.map((i) => i.id));
+    const fill = latest
       .map(toItem)
-      .sort((a, b) => b.date.localeCompare(a.date));
-    // Lead story: the newest post marked Featured in Strapi, else the newest with a photo, else the newest.
-    const lead =
-      (flagged[0] ? toItem(flagged[0]) : undefined) ??
-      items.find((i) => i.image) ??
-      items[0];
-    if (!lead) return [];
-    return [lead, ...items.filter((i) => i.id !== lead.id).slice(0, 3)];
+      .filter((i) => !seen.has(i.id))
+      .sort(newest);
+    return [...picked, ...fill].slice(0, HOME_NEWS_COUNT);
   });
 }
 

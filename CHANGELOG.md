@@ -2477,3 +2477,11 @@ Branch `quality-pack` (tag `before-quality-pack` marks the start). Before/after 
 - Preview notice moved: the top banner is gone; instead one small, muted line closes the footer on every page
   ("Student project preview — not the official University of Swat website", Urdu on `/ur`; both on the bare
   404). noindex, `X-Robots-Tag` and `robots.txt` `Disallow: /` are unchanged.
+
+## News covers: photos first on the homepage, crest placeholder (11 Dec 2026)
+
+- Homepage news: the newest stories with a real cover photo from Strapi come first (lead = the newest
+  Featured story with a photo, else the newest with a photo). Only when there are fewer than four of those do
+  the newest stories without a photo fill in. Seed `placeholder-*` media no longer counts as a photo there.
+- Posts without a cover (homepage cards, `/news` list and featured card) show the university crest on a soft
+  green-grey wash instead of the drawn category artwork; `/news` keeps newest-first order. No photos added.
