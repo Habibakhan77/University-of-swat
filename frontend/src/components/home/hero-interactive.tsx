@@ -28,6 +28,18 @@ function SlideImage({ image, focalPoint, zoom }: { image: NonNullable<HeroSlide[
   );
 }
 
+/**
+ * Whether the page has finished loading (window "load"). Until then the other slides' photos are not mounted, so
+ * they never compete with the first photo (the homepage's LCP image): stacked inside the viewport, loading="lazy"
+ * alone would still fetch them at once, at high priority on desktop.
+ */
+function subscribeLoad(onChange: () => void) {
+  window.addEventListener("load", onChange);
+  return () => window.removeEventListener("load", onChange);
+}
+const pageLoaded = () => document.readyState === "complete";
+const pageLoadedOnServer = () => false;
+
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 function subscribeReducedMotion(onChange: () => void) {
   const mql = window.matchMedia(reducedMotionQuery);
@@ -54,6 +66,7 @@ export default function HeroInteractive({ slides, labels }: { slides: HeroSlide[
   const [root] = useState(() => document.getElementById(HERO_ID));
   const [slot] = useState(() => document.getElementById(`${HERO_ID}-controls`));
   const [index, setIndex] = useState(0);
+  const loaded = useSyncExternalStore(subscribeLoad, pageLoaded, pageLoadedOnServer);
   const [userPaused, setUserPaused] = useState(false);
   const [interacting, setInteracting] = useState(() => Boolean(root?.matches(":hover, :focus-within")));
   const reducedMotion = useSyncExternalStore(
@@ -203,7 +216,8 @@ export default function HeroInteractive({ slides, labels }: { slides: HeroSlide[
               i === index ? "opacity-100" : "opacity-0",
             )}
           >
-            {slide.image ? (
+            {/* Mounted after the page has loaded, or at once if a visitor picks this slide earlier. */}
+            {slide.image && (loaded || i === index) ? (
               <SlideImage image={slide.image} focalPoint={slide.focalPoint} zoom={i === index} />
             ) : null}
           </div>
