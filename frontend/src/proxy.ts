@@ -1,16 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
-import { ENTRY_SECTIONS, entryState, type EntrySection } from "./lib/entry-guard";
+import { entryOf, entryState, POST_SECTIONS } from "./lib/entry-guard";
 import { hiddenEntryRedirect, matchLegacy } from "./lib/legacy-redirects";
 
 const intl = createMiddleware(routing);
 
 /** Short addresses for printed material and the homepage finder; the query string (filters) is kept. */
 const SHORT_PATHS: Record<string, string> = { "/programs": "/academics/programs" };
-
-/** A news post, tender or job page: /news/<slug>, /ur/jobs/<slug>… */
-const ENTRY_PAGE = new RegExp(`^(?:/ur)?/(${Object.keys(ENTRY_SECTIONS).join("|")})/([^/]+)/?$`);
 
 const decode = (value: string) => {
   try {
@@ -30,15 +27,16 @@ export default async function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
-  // A post, tender or job that is not published: decided here, so the answer is a real redirect or 404 status
-  // (inside the page it would arrive after the 200 of the streamed shell). See lib/entry-guard.ts.
-  const entry = ENTRY_PAGE.exec(pathname);
+  // A detail page (post, tender, job, faculty, department, program, office, facility, profile) whose slug is not
+  // published: decided here, so the answer is a real redirect or 404 status (inside the page it would arrive after
+  // the 200 of the streamed shell). See lib/entry-guard.ts.
+  const entry = entryOf(urdu ? pathname.slice(3) : pathname);
   if (entry) {
-    const section = entry[1] as EntrySection;
-    const slug = decode(entry[2] ?? "");
+    const { section } = entry;
+    const slug = decode(entry.slug);
     if ((await entryState(section, slug)) === "missing") {
-      // Hidden entries (students' personal data) → the News page, while they stay unpublished.
-      const target = await hiddenEntryRedirect(`/${section}/${slug}`);
+      // Hidden posts, tenders and jobs (students' personal data) → the News page, while they stay unpublished.
+      const target = POST_SECTIONS.has(section) ? await hiddenEntryRedirect(`/${section}/${slug}`) : null;
       if (target) return NextResponse.redirect(new URL(`${urdu ? "/ur" : ""}${target}`, request.nextUrl), 307);
       // Anything else: the localized 404 page with a 404 status (the catch-all route matches no content).
       return NextResponse.rewrite(new URL(`/${urdu ? "ur" : "en"}/_missing/${section}`, request.nextUrl));
