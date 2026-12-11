@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 /** Shared by the server-rendered hero and its interactive part. */
 
 export interface HeroLabels {
@@ -36,10 +38,15 @@ const KEN_BURNS_MIN_WIDTH = 1920;
 /**
  * Framing for a hero photo: object-position from the slide's focal point (also the zoom's origin, so
  * the zoom never pushes the subject out of frame) and whether the photo is large enough to zoom.
+ * The focal point goes through a CSS variable so phones can centre the photo instead (HERO_IMAGE_POSITION):
+ * a portrait screen shows only the middle of a landscape photo, and the gate sits in the middle.
  */
 export function heroFraming(image: { width: number }, focalPoint: string) {
   return {
-    style: { objectPosition: focalPoint, transformOrigin: focalPoint },
+    style: { "--hero-focal": focalPoint, transformOrigin: focalPoint } as CSSProperties,
     kenBurns: image.width >= KEN_BURNS_MIN_WIDTH,
   };
 }
+
+/** object-position: the slide's focal point from 640px, the centre of the photo on phones. */
+export const HERO_IMAGE_POSITION = "object-[var(--hero-focal)] max-sm:object-center";

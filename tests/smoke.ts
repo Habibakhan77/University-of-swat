@@ -129,7 +129,23 @@ async function checkPage(route: string): Promise<void> {
   const bad = /\b(undefined|NaN)\b/.exec(visibleText(page.body)) ?? /="[^"]*\b(undefined|NaN)\b[^"]*"/.exec(markup(page.body));
   const at = bad ? markup(page.body).indexOf(bad[0]) : -1;
   check(group, `${route} shows no undefined/NaN`, !bad, bad ? `found "${bad[0]}" near …${markup(page.body).slice(Math.max(0, at - 60), at + 40).replace(/\s+/g, " ")}…` : "");
+  if (route === "/" || route === "/ur") checkStats(route, page.body);
   if (route.startsWith("/ur")) check(group, `${route} is Urdu, right-to-left`, /<html[^>]*lang="ur"[^>]*dir="rtl"|<html[^>]*dir="rtl"[^>]*lang="ur"/.test(page.body));
+}
+
+/**
+ * Homepage "at a glance" numbers: rendered as text in the server HTML (no count-up that a browser could
+ * leave at 0), so every one must be there and above 0, in every mode, the snapshot preview included.
+ */
+function checkStats(route: string, html: string): void {
+  const band = /id="home-stats"[\s\S]*?<\/dl>/.exec(html)?.[0] ?? "";
+  const numbers = [...band.matchAll(/<dd[^>]*>([\s\S]*?)<\/dd>/g)].map((m) => {
+    const text = m[1].replace(/<[^>]+>/g, "").replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0)).replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+    const digits = text.replace(/\D/g, "");
+    return digits ? Number(digits) : NaN;
+  });
+  check("page", `${route} shows the "at a glance" stats`, numbers.length >= 4, `${numbers.length} found`);
+  check("page", `${route} stats are never 0`, numbers.length > 0 && numbers.every((n) => n > 0), `values ${numbers.join(", ")}`);
 }
 
 async function expectStatus(group: string, route: string, status: number | number[], target?: string): Promise<void> {

@@ -8,7 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { MountainMark } from "@/components/brand/motifs";
 import { SmartLink } from "@/components/layout/smart-link";
 import { ImageCredit } from "@/components/ui/image-credit";
-import { fillTemplate, HERO_ID, HERO_IMAGE_QUALITY, HERO_IMAGE_SIZES, heroFraming, type HeroLabels } from "./hero-shared";
+import { fillTemplate, HERO_ID, HERO_IMAGE_POSITION, HERO_IMAGE_QUALITY, HERO_IMAGE_SIZES, heroFraming, type HeroLabels } from "./hero-shared";
 import { HeroEnhancer } from "./hero-enhancer";
 
 export type { HeroLabels } from "./hero-shared";
@@ -48,8 +48,8 @@ function SlideTitle({ slide }: { slide: HeroSlide }) {
 /**
  * Homepage hero, following the WAI-ARIA carousel pattern.
  *
- * Layout: on phones (below 640px) the photo fills the hero (at most 80% of the screen height) and the text,
- * two buttons side by side, sits at the bottom on a dark gradient. From 1280px the slide photo fills the whole hero; the text sits on it on the reading side (left in
+ * Layout: on phones (below 640px) the photo fills a hero about 65% of the screen tall, centred on the gate,
+ * and the text (two buttons side by side) sits in the bottom 45%, the only part that darkens. From 1280px the slide photo fills the whole hero; the text sits on it on the reading side (left in
  * English, right in Urdu) over a soft dark gradient that keeps the photo bright. On narrower screens the photo is a
  * 3:2 (2:1 on tablets) box above the text, so wide subjects such as the main gate are shown whole. A soft wave in the page colour
  * closes the section.
@@ -74,7 +74,7 @@ export function HeroSlider({ slides, locale, heading, labels }: HeroSliderProps)
       id={HERO_ID}
       aria-roledescription="carousel"
       aria-label={labels.region}
-      className="group/hero relative isolate overflow-hidden bg-forest-950 text-white max-sm:flex max-sm:min-h-[min(80svh,40rem)] max-sm:flex-col max-sm:justify-end"
+      className="group/hero relative isolate overflow-hidden bg-forest-950 text-white max-sm:flex max-sm:min-h-[max(65svh,28rem)] max-sm:flex-col max-sm:justify-end"
     >
       {/* Phones and from 1280px the photo fills the hero and the text sits on it; in between the whole photo sits above the text. */}
       <div className="relative -z-10 isolate aspect-[3/2] overflow-hidden max-sm:absolute max-sm:inset-0 max-sm:aspect-auto sm:aspect-[2/1] xl:absolute xl:inset-0 xl:aspect-auto">
@@ -90,7 +90,7 @@ export function HeroSlider({ slides, locale, heading, labels }: HeroSliderProps)
               preload
               fetchPriority="high"
               style={firstFraming?.style}
-              className={cn("object-cover", firstFraming?.kenBurns && "hero-kenburns")}
+              className={cn("object-cover", HERO_IMAGE_POSITION, firstFraming?.kenBurns && "hero-kenburns")}
             />
           ) : null}
         </div>
@@ -117,7 +117,7 @@ export function HeroSlider({ slides, locale, heading, labels }: HeroSliderProps)
         <div className="pointer-events-auto relative isolate flex w-full min-w-0 max-w-[35rem] flex-col xl:w-[46%]">
           <div aria-hidden className="hero-text-shade hidden xl:block" />
           {/* The mountain mark is centred over the eyebrow; the pair sits on the reading side. */}
-          <h1 className="mb-5 flex w-fit max-sm:mb-3 flex-col items-center gap-2.5 text-overline tracking-[0.3em] text-white uppercase">
+          <h1 className="mb-5 flex w-fit max-sm:mb-2 max-sm:[&>svg]:hidden flex-col items-center gap-2.5 text-overline tracking-[0.3em] text-white uppercase">
             <MountainMark />
             {heading}
           </h1>

@@ -37,6 +37,27 @@ export function AssistantLauncher({ labels, version }: { labels: AssistantLabels
     returnFocus.current = true;
     setOpen(false);
   };
+  // Phones: blocks marked data-chat-avoid (the homepage stats card) keep their text clear of the button: while
+  // one is in the bottom fifth of the screen, where the button floats, the button steps aside.
+  const [avoid, setAvoid] = useState(false);
+  useEffect(() => {
+    const targets = document.querySelectorAll("[data-chat-avoid]");
+    if (!targets.length || !("IntersectionObserver" in window)) return;
+    const inView = new Set<Element>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) inView.add(e.target);
+          else inView.delete(e.target);
+        }
+        setAvoid(inView.size > 0);
+      },
+      { rootMargin: "-80% 0px 0px 0px" },
+    );
+    targets.forEach((t) => observer.observe(t));
+    return () => observer.disconnect();
+  }, []);
+
   // After the render that shows the button again (it is hidden while the panel is open).
   useEffect(() => {
     if (open || !returnFocus.current) return;
@@ -61,10 +82,12 @@ export function AssistantLauncher({ labels, version }: { labels: AssistantLabels
           // Phones: 48px, above the bottom safe area (home indicator); the footer leaves room for it (site-footer.tsx).
           "group fixed end-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 inline-flex h-12 min-w-12 items-center justify-center rounded-full bg-forest-800 text-grey-50 sm:end-6 sm:bottom-6 sm:h-14 sm:min-w-14",
           "shadow-lg shadow-forest-950/30 ring-2 ring-accent",
-          "transition-[background-color,box-shadow] duration-200 ease-out hover:bg-forest-700 hover:shadow-xl",
+          "transition-[background-color,box-shadow,opacity,visibility] duration-200 ease-out hover:bg-forest-700 hover:shadow-xl",
           "focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring print:hidden",
           // The `hidden` attribute alone loses to inline-flex.
           open && "hidden",
+          // Phones only: out of the way (and out of the tab order) while a data-chat-avoid block is under it.
+          avoid && "max-sm:invisible max-sm:opacity-0",
         )}
       >
         <MessageCircleMore aria-hidden className="ms-3 size-6 shrink-0 sm:ms-4" strokeWidth={1.9} />
