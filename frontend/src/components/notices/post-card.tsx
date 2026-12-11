@@ -110,8 +110,6 @@ export function PostCard({ post, headingLevel = "h2", priority, compact = false,
     <article className={cn(shell, horizontal && "md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]")}>
       <div className={cn("relative aspect-video shrink-0 overflow-hidden bg-surface-sunken", horizontal && "md:aspect-auto md:min-h-56", zoom)}>
         <PostCover
-          id={post.id}
-          category={post.category}
           image={post.image}
           priority={priority}
           sizes={horizontal ? "(min-width: 768px) 500px, 100vw" : "(min-width: 1280px) 400px, (min-width: 640px) 50vw, 100vw"}
@@ -134,7 +132,7 @@ export function FeaturedPostCard({ post, labels }: { post: PostSummary; labels: 
   return (
     <article className={cn(shell, "rounded-3xl lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]")}>
       <div className={cn("relative aspect-video shrink-0 overflow-hidden bg-surface-sunken lg:aspect-auto lg:min-h-80", zoom)}>
-        <PostCover id={post.id} category={post.category} image={post.image} priority sizes="(min-width: 1024px) 760px, 100vw" />
+        <PostCover image={post.image} priority sizes="(min-width: 1024px) 760px, 100vw" />
         <span className="absolute start-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-forest-800 px-3.5 py-1.5 text-caption font-semibold tracking-wide text-white uppercase shadow-md ring-1 ring-white/15">
           <Star aria-hidden className="size-3.5 fill-white text-white" />
           {labels.featured}

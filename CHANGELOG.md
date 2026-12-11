@@ -2455,3 +2455,11 @@ Branch `quality-pack` (tag `before-quality-pack` marks the start). Before/after 
 - **Lighthouse (lab, this laptop):** desktop 96 → 97–99 (homepage and /news), accessibility, best practices
   and SEO 100. Mobile stays at about 80–83 here (target 85): to be confirmed with PageSpeed Insights on the
   server.
+
+## News covers: photos first on the homepage, crest placeholder (11 Dec 2026)
+
+- Homepage news: the newest stories with a real cover photo from Strapi come first (lead = the newest
+  Featured story with a photo, else the newest with a photo). Only when there are fewer than four of those do
+  the newest stories without a photo fill in. Seed `placeholder-*` media no longer counts as a photo there.
+- Posts without a cover (homepage cards, `/news` list and featured card) show the university crest on a soft
+  green-grey wash instead of the drawn category artwork; `/news` keeps newest-first order. No photos added.
