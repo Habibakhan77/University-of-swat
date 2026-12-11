@@ -203,6 +203,7 @@ export default async function HomePage() {
 
       <AudiencePathways
         pathways={pathways}
+        locale={locale}
         photos={home?.pathwayPhotos ?? {}}
         labels={{ eyebrow: t("pathways.eyebrow"), title: t("pathways.title") }}
       />
@@ -213,6 +214,7 @@ export default async function HomePage() {
           eyebrow={t("statsEyebrow")}
           title={home?.headings.stats ?? null}
           intlLocale={intlLocale[locale]}
+          serifTitle={locale === "en"}
           image={home?.statsImage ?? null}
         />
       </div>

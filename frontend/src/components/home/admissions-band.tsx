@@ -46,7 +46,7 @@ export function AdmissionsBand({ banner, links, image, locale, labels }: Admissi
           {/* Soft light behind the text, like late sun over the valley. */}
           <div aria-hidden className="absolute -start-24 -top-32 -z-10 size-96 rounded-full bg-forest-600/40 blur-3xl" />
 
-          <div className="flex flex-col items-start gap-4 px-6 pt-8 pb-6 sm:px-10 sm:pt-10 lg:col-start-1 lg:row-start-1 lg:pb-8 xl:py-12 xl:pe-4">
+          <div className="flex flex-col items-start gap-4 px-6 pt-8 pb-6 max-sm:px-4 max-sm:pt-6 sm:px-10 sm:pt-10 lg:col-start-1 lg:row-start-1 lg:pb-8 xl:py-12 xl:pe-4">
             <p className="inline-flex items-center gap-3 text-overline tracking-[0.18em] text-white uppercase">
               <span aria-hidden className="h-0.5 w-9 rounded-full bg-[var(--logo-gold,currentColor)]" />
               {labels.eyebrow}
@@ -103,7 +103,7 @@ export function AdmissionsBand({ banner, links, image, locale, labels }: Admissi
           ) : null}
 
           {links.length ? (
-            <ul className="flex flex-col justify-center gap-3 px-6 pt-6 pb-8 sm:px-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:bg-forest-950/35 lg:px-6 lg:py-8 xl:relative xl:z-20 xl:col-start-3 xl:row-span-1 xl:-ms-8 xl:rounded-s-3xl xl:bg-[color-mix(in_oklab,var(--color-forest-950)_45%,var(--color-forest-900))] xl:shadow-[0_0_40px_rgb(0_0_0/0.25)]">
+            <ul className="flex flex-col justify-center gap-3 px-6 pt-6 pb-8 max-sm:px-4 max-sm:pt-4 max-sm:pb-4 sm:px-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:bg-forest-950/35 lg:px-6 lg:py-8 xl:relative xl:z-20 xl:col-start-3 xl:row-span-1 xl:-ms-8 xl:rounded-s-3xl xl:bg-[color-mix(in_oklab,var(--color-forest-950)_45%,var(--color-forest-900))] xl:shadow-[0_0_40px_rgb(0_0_0/0.25)]">
               {links.map((link, i) => (
                 <li key={link.href}>
                   <AdmissionsLink link={link} highlighted={i === 0} />

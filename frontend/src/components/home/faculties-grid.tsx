@@ -9,6 +9,8 @@ import { Reveal } from "@/components/ui/reveal";
 import { ImageCredit } from "@/components/ui/image-credit";
 import { FacultyArt } from "@/components/academics/faculty-art";
 import { HomeSectionHeader } from "@/components/home/home-section-header";
+import { cn } from "@/lib/cn";
+import { swipeItem, swipeRow } from "@/components/ui/swipe-row";
 
 interface FacultiesGridProps {
   faculties: FacultyCard[];
@@ -34,7 +36,7 @@ export function FacultiesGrid({ faculties, locale, labels }: FacultiesGridProps)
 
   return (
     <section aria-labelledby="home-faculties">
-      <Container size="wide" className="flex flex-col gap-10 lg:gap-12">
+      <Container size="wide" className="flex flex-col gap-10 max-sm:gap-5 lg:gap-12">
         <HomeSectionHeader
           id="home-faculties"
           locale={locale}
@@ -52,9 +54,9 @@ export function FacultiesGrid({ faculties, locale, labels }: FacultiesGridProps)
           }
         />
 
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
+        <ul className={cn("grid gap-6 max-sm:gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7", swipeRow)}>
           {faculties.map((faculty, i) => (
-            <li key={faculty.id}>
+            <li key={faculty.id} className={swipeItem}>
               <Reveal delay={0.05 * (i % 3)} className="h-full">
                 <FacultyCardView faculty={faculty} icon={iconFor(faculty.icon)} locale={locale} labels={labels} />
               </Reveal>
@@ -81,7 +83,7 @@ function FacultyCardView({ faculty, icon: Icon, locale, labels }: FacultyCardVie
     <article className="group/card relative flex h-full flex-col rounded-2xl border border-line bg-surface shadow-md transition-[translate,box-shadow] duration-300 focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-canvas-subtle hover:shadow-xl motion-safe:hover:-translate-y-1 dark:border-line">
       {/* Photo; the icon tile overlaps its bottom-start corner. */}
       <div className="relative">
-        <div className="relative aspect-video overflow-hidden rounded-t-2xl bg-surface-sunken">
+        <div className="relative aspect-video overflow-hidden rounded-t-2xl bg-surface-sunken max-sm:aspect-auto max-sm:h-40">
           {faculty.image ? (
             <Image
               src={faculty.image.src}
@@ -105,8 +107,8 @@ function FacultyCardView({ faculty, icon: Icon, locale, labels }: FacultyCardVie
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 px-6 pt-9 pb-6">
-        <h3 className="text-heading-sm font-bold text-balance text-forest-800 dark:text-forest-100" lang={lang}>
+      <div className="flex flex-1 flex-col gap-2 px-6 pt-9 pb-6 max-sm:px-4 max-sm:pt-8 max-sm:pb-4">
+        <h3 className="text-heading-sm font-bold max-sm:font-semibold text-balance text-forest-800 dark:text-forest-100" lang={lang}>
           <Link href={faculty.href} className="outline-none after:absolute after:inset-0 after:z-10 after:rounded-2xl after:content-['']">
             {faculty.name}
           </Link>

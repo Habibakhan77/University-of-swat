@@ -58,7 +58,8 @@ export function AssistantLauncher({ labels, version }: { labels: AssistantLabels
           setOpen(true);
         }}
         className={cn(
-          "group fixed end-4 bottom-4 z-40 inline-flex h-14 min-w-14 items-center justify-center rounded-full bg-forest-800 text-grey-50 sm:end-6 sm:bottom-6",
+          // Phones: 48px, above the bottom safe area (home indicator); the footer leaves room for it (site-footer.tsx).
+          "group fixed end-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 inline-flex h-12 min-w-12 items-center justify-center rounded-full bg-forest-800 text-grey-50 sm:end-6 sm:bottom-6 sm:h-14 sm:min-w-14",
           "shadow-lg shadow-forest-950/30 ring-2 ring-accent",
           "transition-[background-color,box-shadow] duration-200 ease-out hover:bg-forest-700 hover:shadow-xl",
           "focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring print:hidden",
@@ -66,7 +67,7 @@ export function AssistantLauncher({ labels, version }: { labels: AssistantLabels
           open && "hidden",
         )}
       >
-        <MessageCircleMore aria-hidden className="ms-4 size-6 shrink-0" strokeWidth={1.9} />
+        <MessageCircleMore aria-hidden className="ms-3 size-6 shrink-0 sm:ms-4" strokeWidth={1.9} />
         {/* Collapsed to nothing (still the button's name) until hover or keyboard focus. */}
         <span
           className={cn(
@@ -80,7 +81,7 @@ export function AssistantLauncher({ labels, version }: { labels: AssistantLabels
           </span>
         </span>
         {/* Keeps the icon centred while collapsed: matches the icon's start margin. */}
-        <span aria-hidden className="w-4 shrink-0 group-hover:w-0 group-focus-visible:w-0 motion-safe:transition-[width] motion-safe:duration-300" />
+        <span aria-hidden className="w-3 shrink-0 sm:w-4 group-hover:w-0 group-focus-visible:w-0 motion-safe:transition-[width] motion-safe:duration-300" />
       </button>
       {mounted ? <AssistantPanel id={panelId} open={open} version={version} labels={labels} onClose={close} /> : null}
     </>

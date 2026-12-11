@@ -12,11 +12,15 @@ interface ImageCreditProps {
  * (what CC BY / CC BY-SA ask for). Sits on a dark translucent chip so it reads on any image. The
  * credit is the photo's own metadata, so it is always Latin script, left to right: the
  * language and direction sit on the inner text only (globals.css makes any RTL-page [lang="en"] ltr),
- * so the chip's own logical position (end-3…) follows the page.
+ * so the chip's own logical position (end-3…) follows the page. Hidden on phones unless it names a licence.
  */
 export function ImageCredit({ credit, className }: ImageCreditProps) {
   if (!credit) return null;
+  // Phones hide the university's own photo credits (the alt text stays); a credit naming a licence (CC BY…)
+  // is the attribution the licence requires, so it stays on every screen.
+  const licensed = /\bCC[\s-]?(BY|0)|licen[cs]e|public domain/i.test(credit.text);
   const chip = cn(
+    !licensed && "max-sm:hidden",
     "relative z-10 inline-block truncate rounded-full bg-black/55 px-2.5 py-1 font-sans text-[0.6875rem] leading-4 text-white/90 backdrop-blur-sm",
     className,
   );

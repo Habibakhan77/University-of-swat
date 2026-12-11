@@ -21,6 +21,9 @@ interface HeroSliderProps {
   labels: HeroLabels;
 }
 
+/** Phones: the two buttons share one row, each half the width, text centred (wraps rather than overflows). */
+const heroButtonPhone = "max-sm:h-auto max-sm:min-h-12 max-sm:min-w-0 max-sm:flex-1 max-sm:justify-center max-sm:px-3 max-sm:py-2 max-sm:text-center max-sm:text-body-sm max-sm:leading-tight max-sm:whitespace-normal";
+
 /** Highlighted runs of a title (marked with *asterisks* in Strapi); a run that ends the title gets its own line. */
 function SlideTitle({ slide }: { slide: HeroSlide }) {
   const parts = slide.titleParts;
@@ -45,7 +48,8 @@ function SlideTitle({ slide }: { slide: HeroSlide }) {
 /**
  * Homepage hero, following the WAI-ARIA carousel pattern.
  *
- * Layout: from 1280px the slide photo fills the whole hero; the text sits on it on the reading side (left in
+ * Layout: on phones (below 640px) the photo fills the hero (at most 80% of the screen height) and the text,
+ * two buttons side by side, sits at the bottom on a dark gradient. From 1280px the slide photo fills the whole hero; the text sits on it on the reading side (left in
  * English, right in Urdu) over a soft dark gradient that keeps the photo bright. On narrower screens the photo is a
  * 3:2 (2:1 on tablets) box above the text, so wide subjects such as the main gate are shown whole. A soft wave in the page colour
  * closes the section.
@@ -70,10 +74,10 @@ export function HeroSlider({ slides, locale, heading, labels }: HeroSliderProps)
       id={HERO_ID}
       aria-roledescription="carousel"
       aria-label={labels.region}
-      className="group/hero relative isolate overflow-hidden bg-forest-950 text-white"
+      className="group/hero relative isolate overflow-hidden bg-forest-950 text-white max-sm:flex max-sm:min-h-[min(80svh,40rem)] max-sm:flex-col max-sm:justify-end"
     >
-      {/* Below 1280px the whole photo sits above the text; from 1280px it fills the hero and the text sits on it. */}
-      <div className="relative -z-10 isolate aspect-[3/2] overflow-hidden sm:aspect-[2/1] xl:absolute xl:inset-0 xl:aspect-auto">
+      {/* Phones and from 1280px the photo fills the hero and the text sits on it; in between the whole photo sits above the text. */}
+      <div className="relative -z-10 isolate aspect-[3/2] overflow-hidden max-sm:absolute max-sm:inset-0 max-sm:aspect-auto sm:aspect-[2/1] xl:absolute xl:inset-0 xl:aspect-auto">
         {/* First photo; the interactive part stacks the others above it and hides this one (data-off). */}
         <div aria-hidden data-hero-first className="absolute inset-0 -z-20 transition-opacity duration-1000 ease-out data-off:opacity-0">
           {first.image ? (
@@ -109,11 +113,11 @@ export function HeroSlider({ slides, locale, heading, labels }: HeroSliderProps)
 
       {/* Placed lower in Urdu and on very wide screens, so it never covers the lettering on the gate photo.
           Text on the reading side; the subtle shadow only softens the edges, the gradient carries the contrast. */}
-      <div className="hero-text-shadow pointer-events-none relative mx-auto flex w-full max-w-[calc(var(--container-wide)+2*var(--spacing-gutter))] items-end px-gutter pt-8 pb-12 sm:pb-16 xl:min-h-[max(41rem,36vw)] xl:items-center xl:pt-12 xl:pb-24 xl:rtl:items-end xl:rtl:pb-6 min-[120rem]:items-end">
+      <div className="hero-text-shadow pointer-events-none relative mx-auto flex w-full max-w-[calc(var(--container-wide)+2*var(--spacing-gutter))] items-end px-gutter pt-8 pb-12 max-sm:pt-24 max-sm:pb-5 sm:pb-16 xl:min-h-[max(41rem,36vw)] xl:items-center xl:pt-12 xl:pb-24 xl:rtl:items-end xl:rtl:pb-6 min-[120rem]:items-end">
         <div className="pointer-events-auto relative isolate flex w-full min-w-0 max-w-[35rem] flex-col xl:w-[46%]">
           <div aria-hidden className="hero-text-shade hidden xl:block" />
           {/* The mountain mark is centred over the eyebrow; the pair sits on the reading side. */}
-          <h1 className="mb-5 flex w-fit flex-col items-center gap-2.5 text-overline tracking-[0.3em] text-white uppercase">
+          <h1 className="mb-5 flex w-fit max-sm:mb-3 flex-col items-center gap-2.5 text-overline tracking-[0.3em] text-white uppercase">
             <MountainMark />
             {heading}
           </h1>
@@ -140,7 +144,7 @@ export function HeroSlider({ slides, locale, heading, labels }: HeroSliderProps)
                   aria-hidden={i === 0 ? undefined : true}
                   inert={i !== 0}
                   className={cn(
-                    "col-start-1 row-start-1 flex flex-col items-start gap-6 transition-[opacity,translate] duration-700 ease-out-expo",
+                    "col-start-1 row-start-1 flex flex-col items-start gap-6 max-sm:gap-4 transition-[opacity,translate] duration-700 ease-out-expo",
                     "pointer-events-none translate-y-3 opacity-0 motion-reduce:translate-y-0",
                     "data-current:pointer-events-auto data-current:translate-y-0 data-current:opacity-100",
                   )}
@@ -150,31 +154,31 @@ export function HeroSlider({ slides, locale, heading, labels }: HeroSliderProps)
                     className={cn(
                       "text-pretty text-white",
                       serif
-                        ? cn(heroSerif.className, "text-[clamp(2.125rem,1.2rem+3vw,4rem)] leading-[1.12] tracking-[-0.01em]")
+                        ? cn(heroSerif.className, "text-[clamp(2.125rem,1.2rem+3vw,4rem)] leading-[1.12] tracking-[-0.01em] max-sm:text-[1.875rem]")
                         : "text-display-lg",
                     )}
                   >
                     <SlideTitle slide={slide} />
                   </p>
                   {slide.subtitle ? (
-                    <p lang={lang} className="text-[1.125rem] leading-relaxed text-pretty text-white">
+                    <p lang={lang} className="text-[1.125rem] leading-relaxed text-pretty text-white max-sm:line-clamp-2 max-sm:text-[0.9375rem]">
                       {slide.subtitle}
                     </p>
                   ) : null}
                   {slide.primary || slide.secondary ? (
-                    <div className="mt-1 flex flex-wrap items-center gap-3">
+                    <div className="mt-1 flex flex-wrap items-center gap-3 max-sm:w-full max-sm:flex-nowrap">
                       {slide.primary ? (
                         <SmartLink
                           href={slide.primary.href}
                           external={slide.primary.external}
                           externalIcon={false}
-                          className={cn(buttonVariants({ variant: "accent", size: "lg" }), "group/cta rounded-full bg-grey-25 px-6 text-forest-800 shadow-lg shadow-black/25 hover:bg-forest-50")}
+                          className={cn(buttonVariants({ variant: "accent", size: "lg" }), "group/cta rounded-full bg-grey-25 px-6 text-forest-800 shadow-lg shadow-black/25 hover:bg-forest-50", heroButtonPhone)}
                         >
-                          <GraduationCap aria-hidden />
+                          <GraduationCap aria-hidden className="max-sm:hidden" />
                           {slide.primary.label}
                           <ArrowRight
                             aria-hidden
-                            className="transition-transform duration-150 group-hover/cta:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover/cta:-translate-x-0.5"
+                            className="transition-transform duration-150 max-sm:hidden group-hover/cta:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover/cta:-translate-x-0.5"
                           />
                         </SmartLink>
                       ) : null}
@@ -185,6 +189,7 @@ export function HeroSlider({ slides, locale, heading, labels }: HeroSliderProps)
                           className={cn(
                             buttonVariants({ variant: "ghost", size: "lg" }),
                             "rounded-full bg-white/10 px-6 text-white ring-[1.5px] ring-white/85 ring-inset backdrop-blur-sm hover:bg-white/22 hover:text-white",
+                            heroButtonPhone,
                           )}
                         >
                           {slide.secondary.label}
@@ -198,7 +203,7 @@ export function HeroSlider({ slides, locale, heading, labels }: HeroSliderProps)
           </div>
 
           {count > 1 ? (
-            <div id={`${HERO_ID}-controls`} className="mt-6 flex items-center gap-4 [--ring:var(--color-forest-200)]">
+            <div id={`${HERO_ID}-controls`} className="mt-6 max-sm:mt-2 flex items-center gap-4 [--ring:var(--color-forest-200)]">
               {/* Look-alike of the dots (not interactive) until the real controls are portaled in here. */}
               <div aria-hidden className="flex items-center gap-1 group-data-enhanced/hero:hidden">
                 {slides.map((slide, i) => (

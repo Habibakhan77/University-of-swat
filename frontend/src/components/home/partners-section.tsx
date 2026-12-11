@@ -41,7 +41,7 @@ export function PartnersSection({ partners, locale, labels }: PartnersSectionPro
 
   return (
     <section aria-labelledby="home-partners">
-      <Container size="wide" className="flex flex-col gap-8 lg:gap-10">
+      <Container size="wide" className="flex flex-col gap-8 max-sm:gap-5 lg:gap-10">
         <HomeSectionHeader
           id="home-partners"
           locale={locale}
@@ -53,7 +53,7 @@ export function PartnersSection({ partners, locale, labels }: PartnersSectionPro
             </>
           }
         />
-        <ul className={cn("grid gap-5 sm:grid-cols-2", LG_COLS[desktopColumns(partners.length)])}>
+        <ul className={cn("grid gap-5 max-sm:gap-3 sm:grid-cols-2", LG_COLS[desktopColumns(partners.length)])}>
           {partners.map((partner, i) => {
             const body = (
               <>
@@ -83,7 +83,7 @@ export function PartnersSection({ partners, locale, labels }: PartnersSectionPro
               </>
             );
             const card =
-              "flex h-full w-full items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-md dark:border-line";
+              "flex h-full w-full items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-md max-sm:gap-3 max-sm:p-4 dark:border-line";
             return (
               <li key={partner.name} className={cn("flex", tabletSpan(partners.length, i))}>
                 {partner.href ? (

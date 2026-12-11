@@ -1,10 +1,13 @@
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, BookOpen, Landmark, MapPin, GraduationCap } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/cn";
+import { displaySerif } from "@/lib/hero-font";
 import type { SiteImage } from "@/lib/strapi/site";
 import { Container } from "@/components/ui/container";
 import { SmartLink } from "@/components/layout/smart-link";
+import { swipeItem, swipeRow } from "@/components/ui/swipe-row";
 
 export interface PathwayLink {
   label: string;
@@ -30,6 +33,7 @@ const ICONS: Record<Pathway["id"], LucideIcon> = {
 
 interface AudiencePathwaysProps {
   pathways: Pathway[];
+  locale: Locale;
   labels: { eyebrow: string; title: string };
   /** One real photo per card (Homepage → Pathway photos); a card without one shows the brand green in its place. */
   photos: Partial<Record<Pathway["id"], SiteImage>>;
@@ -41,31 +45,35 @@ interface AudiencePathwaysProps {
  * visitor. Native <details> elements sharing one name, so only one is open at a time, they work
  * with the keyboard and without JavaScript, and nothing is hidden from search engines. The links are
  * built by the page from Strapi (portals, merit lists) and from pages that exist, so none is invented.
+ * Phones: no green band (only the hero and footer run edge to edge); the cards are a swipe row with the
+ * photo, 160px tall, across the top of each card.
  */
-export function AudiencePathways({ pathways, labels, photos }: AudiencePathwaysProps) {
+export function AudiencePathways({ pathways, locale, labels, photos }: AudiencePathwaysProps) {
   const shown = pathways.filter((p) => p.links.length);
   if (!shown.length) return null;
+  // Phones: the serif section title in English, like every other section there (d-sans keeps desktop as it was).
+  const serif = locale === "en" ? displaySerif.className : undefined;
 
   return (
-    <section aria-labelledby="home-pathways" className="mt-section bg-green-deep py-section [--ring:var(--color-forest-100)]">
+    <section aria-labelledby="home-pathways" className="mt-section bg-green-deep py-section [--ring:var(--color-forest-100)] max-sm:bg-none max-sm:py-0 max-sm:[--ring:var(--color-forest-600)]">
       <Container size="wide" className="flex flex-col gap-6">
         <div className="relative flex items-end justify-between gap-6">
           <div className="flex flex-col gap-2">
-            <p className="inline-flex items-center gap-3 text-overline tracking-[0.18em] text-forest-100 uppercase">
+            <p className="inline-flex items-center gap-3 text-overline tracking-[0.18em] text-forest-100 uppercase max-sm:tracking-[0.14em] max-sm:text-forest-900 dark:max-sm:text-grey-100">
               <span aria-hidden className="h-0.5 w-9 rounded-full bg-[var(--logo-gold,currentColor)]" />
               {labels.eyebrow}
             </p>
-            <h2 id="home-pathways" className="text-display-lg text-white">
+            <h2 id="home-pathways" className={cn("d-sans text-display-lg text-white max-sm:text-forest-900 dark:max-sm:text-grey-50", serif)}>
               {labels.title}
             </h2>
           </div>
         </div>
-        <ul className="grid items-start gap-3 sm:grid-cols-2 lg:gap-4 xl:grid-cols-4">
+        <ul className={cn("grid items-start gap-3 sm:grid-cols-2 lg:gap-4 xl:grid-cols-4", swipeRow)}>
           {shown.map((p) => {
             const Icon = ICONS[p.id];
             const photo = photos[p.id];
             return (
-              <li key={p.id}>
+              <li key={p.id} className={swipeItem}>
                 <details
                   name="home-pathways"
                   className={cn(
@@ -79,12 +87,12 @@ export function AudiencePathways({ pathways, labels, photos }: AudiencePathwaysP
                       "relative flex min-h-[9.5rem] cursor-pointer list-none flex-col items-start gap-1.5 rounded-2xl py-4 ps-4 sm:py-5 sm:ps-5 [&::-webkit-details-marker]:hidden",
                       "focus-visible:outline-offset-[-3px] group-open/path:rounded-b-none",
                       // The text never runs under the photo.
-                      "pe-[41%]",
+                      "pe-[41%] max-sm:min-h-0 max-sm:pe-4",
                     )}
                   >
                     {/* A real photo on the end side, cut with a diagonal edge (mirrored in Urdu). Without one the brand
                         green fills the same shape, so every card keeps the same layout. */}
-                    <span aria-hidden className="pathway-cut absolute inset-y-0 end-0 w-[38%] overflow-hidden bg-forest-800">
+                    <span aria-hidden className="pathway-cut absolute inset-y-0 end-0 w-[38%] overflow-hidden bg-forest-800 max-sm:relative max-sm:inset-auto max-sm:-ms-4 max-sm:-mt-4 max-sm:mb-2 max-sm:h-40 max-sm:w-[calc(100%+2rem)] max-sm:shrink-0">
                       {photo ? (
                         <Image src={photo.src} alt="" fill sizes="(min-width: 1024px) 24vw, (min-width: 640px) 40vw, 80vw" className="object-cover object-center" />
                       ) : null}
@@ -92,9 +100,9 @@ export function AudiencePathways({ pathways, labels, photos }: AudiencePathwaysP
                     <span aria-hidden className="mb-1.5 flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-soft-fg">
                       <Icon className="size-6" strokeWidth={1.75} />
                     </span>
-                    <span className="text-heading-sm leading-snug font-bold whitespace-nowrap text-fg">{p.title}</span>
+                    <span className="text-heading-sm leading-snug font-bold whitespace-nowrap text-fg max-sm:font-semibold">{p.title}</span>
                     {/* Two lines in English at every width, and always two lines of space, so every card is the same. */}
-                    <span className="mb-2 min-h-[2lh] max-w-[10.25rem] text-caption text-balance text-fg-muted">{p.summary}</span>
+                    <span className="mb-2 min-h-[2lh] max-w-[10.25rem] max-sm:max-w-none text-caption text-balance text-fg-muted">{p.summary}</span>
                     <span
                       aria-hidden
                       className="mt-auto flex h-7 w-11 items-center justify-center rounded-full bg-primary text-primary-fg transition-colors duration-200 group-hover/path:bg-primary-hover"

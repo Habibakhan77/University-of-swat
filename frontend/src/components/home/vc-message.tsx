@@ -47,10 +47,10 @@ export function VcMessage({ vc, locale, labels }: VcMessageProps) {
   return (
     <section aria-labelledby="home-vc">
       <Container size="wide">
-        <div className="relative isolate grid items-center gap-10 overflow-hidden rounded-3xl border border-line bg-surface p-6 shadow-lg sm:p-10 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] md:gap-12 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:gap-16 lg:p-14 dark:border-line">
+        <div className="relative isolate grid items-center gap-10 overflow-hidden rounded-3xl border border-line bg-surface p-6 shadow-lg max-sm:gap-4 max-sm:p-4 max-sm:shadow-md sm:p-10 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] md:gap-12 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:gap-16 lg:p-14 dark:border-line">
 
-          {/* Portrait: green mat with a thin maroon frame. */}
-          <Reveal className="relative mx-auto w-full max-w-64 sm:max-w-72 md:max-w-none">
+          {/* Portrait: green mat with a thin maroon frame. Phones show the small round photo by the name instead. */}
+          <Reveal className="relative mx-auto w-full max-w-64 max-sm:hidden sm:max-w-72 md:max-w-none">
             <div className="relative aspect-4/5 overflow-hidden rounded-[1.75rem] border-2 border-accent bg-[radial-gradient(120%_90%_at_50%_30%,var(--color-forest-600),var(--color-forest-800)_60%,var(--color-forest-950))] shadow-xl">
               {vc.photo ? (
                 <Image
@@ -64,7 +64,7 @@ export function VcMessage({ vc, locale, labels }: VcMessageProps) {
             </div>
           </Reveal>
 
-          <Reveal delay={0.1} className="flex min-w-0 flex-col items-start gap-6 lg:self-stretch">
+          <Reveal delay={0.1} className="flex min-w-0 flex-col items-start gap-6 max-sm:gap-4 lg:self-stretch">
             <p className="inline-flex items-center gap-3 text-overline text-forest-900 uppercase dark:text-grey-100">
               <span aria-hidden className="h-0.5 w-10 rounded-full bg-[var(--logo-gold,var(--color-accent))]" />
               {labels.eyebrow}
@@ -83,6 +83,25 @@ export function VcMessage({ vc, locale, labels }: VcMessageProps) {
               </h2>
             )}
 
+            {/* Phones: a 72px round photo beside the name and title, the quote below. */}
+            <div className="flex items-center gap-4 sm:hidden">
+              {vc.photo ? (
+                <span className="relative size-18 shrink-0 overflow-hidden rounded-full bg-forest-800 ring-2 ring-accent">
+                  <Image src={vc.photo.src} alt={vc.photo.alt || vc.name} fill sizes="72px" className="object-cover object-top" />
+                </span>
+              ) : null}
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-heading-sm font-semibold text-forest-700 dark:text-forest-200" lang={lang}>
+                  {vc.name}
+                </span>
+                {labels.role ? (
+                  <span className="text-body-sm text-fg-muted" lang={lang}>
+                    {labels.role}
+                  </span>
+                ) : null}
+              </span>
+            </div>
+
             {vc.excerpt ? (
               <figure className="grid w-full gap-x-8 gap-y-6 lg:flex-1 lg:grid-flow-dense lg:content-end lg:grid-cols-[auto_minmax(0,1fr)]">
                 {translatedPage && labels.originalLanguage ? (
@@ -91,7 +110,7 @@ export function VcMessage({ vc, locale, labels }: VcMessageProps) {
 
                 {/* His words stay in the English original, left to right, on both sites. */}
                 <div lang={VC_WORDS_LANG} dir="ltr" className="flex items-start gap-3 sm:gap-5 lg:col-span-2">
-                  <span aria-hidden className={cn("-mt-2 shrink-0 text-[3.25rem] leading-none sm:-mt-3 text-accent select-none sm:text-[5.5rem]", displaySerif.className)}>
+                  <span aria-hidden className={cn("-mt-2 shrink-0 text-[3.25rem] max-sm:text-[2.5rem] leading-none sm:-mt-3 text-accent select-none sm:text-[5.5rem]", displaySerif.className)}>
                     &ldquo;
                   </span>
                   <blockquote cite={vc.sourceUrl ?? undefined} className="border-l-2 border-accent pl-4 sm:pl-5 text-left text-body-lg text-pretty text-fg">
@@ -104,11 +123,12 @@ export function VcMessage({ vc, locale, labels }: VcMessageProps) {
                 </div>
 
                 <figcaption className="flex flex-col items-start gap-1 lg:col-start-1">
-                  <span className="text-heading-md font-bold text-forest-700 dark:text-forest-200" lang={lang}>
+                  {/* On phones the name and title sit beside the round photo above. */}
+                  <span className="text-heading-md font-bold text-forest-700 max-sm:hidden dark:text-forest-200" lang={lang}>
                     {vc.name}
                   </span>
                   {labels.role ? (
-                    <span className="text-body text-fg-muted" lang={lang}>
+                    <span className="text-body text-fg-muted max-sm:hidden" lang={lang}>
                       {labels.role}
                     </span>
                   ) : null}
@@ -122,16 +142,16 @@ export function VcMessage({ vc, locale, labels }: VcMessageProps) {
                       <ArrowUpRight aria-hidden className="size-3.5 rtl:-scale-x-100" />
                     </SmartLink>
                   ) : null}
-                  <ReadButton label={labels.read} className="mt-5" />
+                  <ReadButton label={labels.read} className="mt-5 max-sm:mt-3" />
                 </figcaption>
               </figure>
             ) : (
               <div className="flex flex-col items-start gap-1">
-                <p className="text-heading-md font-bold text-forest-700 dark:text-forest-200" lang={lang}>
+                <p className="max-sm:hidden text-heading-md font-bold text-forest-700 dark:text-forest-200" lang={lang}>
                   {vc.name}
                 </p>
                 {labels.role ? (
-                  <p className="text-body text-fg-muted" lang={lang}>
+                  <p className="text-body text-fg-muted max-sm:hidden" lang={lang}>
                     {labels.role}
                   </p>
                 ) : null}

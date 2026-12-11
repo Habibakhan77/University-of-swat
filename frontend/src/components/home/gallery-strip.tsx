@@ -13,7 +13,7 @@ export function GalleryStrip({ photos, locale, labels }: { photos: SiteImage[]; 
   if (!photos.length) return null;
   return (
     <section aria-labelledby="home-gallery">
-      <Container size="wide" className="flex flex-col gap-8">
+      <Container size="wide" className="flex flex-col gap-8 max-sm:gap-5">
         <HomeSectionHeader
           id="home-gallery"
           locale={locale}
