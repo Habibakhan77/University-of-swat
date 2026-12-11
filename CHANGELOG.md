@@ -2474,3 +2474,6 @@ Branch `quality-pack` (tag `before-quality-pack` marks the start). Before/after 
   to `/uploads/…`; it now keeps the full address.
 - Smoke test: snapshot mode (preview rules instead of Strapi admin/API/demo checks). Build without Strapi:
   148 s, 1,075 pages; smoke 639/639. Vercel steps in `docs/PREVIEW.md`.
+- Preview notice moved: the top banner is gone; instead one small, muted line closes the footer on every page
+  ("Student project preview — not the official University of Swat website", Urdu on `/ur`; both on the bare
+  404). noindex, `X-Robots-Tag` and `robots.txt` `Disallow: /` are unchanged.

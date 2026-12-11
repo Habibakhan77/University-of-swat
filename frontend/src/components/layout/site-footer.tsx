@@ -382,6 +382,14 @@ export async function SiteFooter({ locale, chrome }: SiteFooterProps) {
               </a>
             </div>
           </Container>
+          {/* Snapshot mode only (docs/PREVIEW.md): says this is a preview, not the official website. */}
+          {SNAPSHOT_MODE ? (
+            <Container size="wide" className="pe-20 pb-4 sm:pe-24">
+              <p role="note" className="text-caption text-forest-200">
+                {tCommon("previewNotice")}
+              </p>
+            </Container>
+          ) : null}
         </div>
       </div>
     </footer>

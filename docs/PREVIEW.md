@@ -6,7 +6,8 @@ The `preview` branch holds a version of the website that runs **without Strapi o
 
 It is a **preview**, not the official website:
 
-- a slim banner on every page: "Preview version — not the official University of Swat website" (Urdu on Urdu pages);
+- one small, muted line at the very bottom of the footer on every page: "Student project preview — not the official
+  University of Swat website" (Urdu on Urdu pages);
 - `<meta name="robots" content="noindex, nofollow">` on every page, plus an `X-Robots-Tag: noindex, nofollow` header
   on every response;
 - `robots.txt` is `Disallow: /`, with no sitemap line; `sitemap.xml` is empty. Don't submit anything to search consoles;
@@ -54,7 +55,7 @@ No secrets are needed. The preview talks to no server.
    (Exit 1 means "build", exit 0 means "skip".)
 7. **Deployments → Create Deployment** (or the **⋯ → Redeploy** menu), pick the branch **`preview`**, deploy.
    The build takes about 3–5 minutes (1,075 pages).
-8. **Check** the deployment: open the URL, confirm the maroon preview banner, try `/ur`, Ctrl+K search, the
+8. **Check** the deployment: open the URL, confirm the preview line at the bottom of the footer, try `/ur`, Ctrl+K search, the
    merit calculator, and `<URL>/robots.txt` (should say `Disallow: /`).
 9. If the URL differs from what you typed in step 3, update `NEXT_PUBLIC_SITE_URL` (Settings → Environment
    Variables) and redeploy. It's used for canonical links and social-card URLs.
@@ -116,7 +117,7 @@ BASE_URL=http://localhost:3100 SNAPSHOT_MODE=true npm run test:smoke
 ```
 
 In snapshot mode the smoke test reads content facts from the snapshot. It skips the Strapi admin, API and demo
-checks and checks the preview rules instead: banner, noindex, `X-Robots-Tag`, `robots.txt`, no admin link,
+checks and checks the preview rules instead: footer preview line, noindex, `X-Robots-Tag`, `robots.txt`, no admin link,
 `/admin` → 404, forms switched off. Its private-field and CNIC scans run on the snapshot itself.
 
 ### Last local run (11 Dec 2026, Strapi stopped)

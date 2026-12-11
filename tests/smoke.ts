@@ -13,7 +13,7 @@
  *   SNAPSHOT_MODE "true" to test the preview build (docs/PREVIEW.md), which runs without Strapi: content facts
  *                 are read from frontend/snapshot/content.json through the site's own snapshot engine, the
  *                 Strapi admin/API/demo checks are skipped (there is no Strapi), and the preview's own rules
- *                 are checked instead (banner, noindex, robots.txt, no admin link, forms switched off).
+ *                 are checked instead (footer preview line, noindex, robots.txt, no admin link, forms switched off).
  *
  * What it checks: important routes in English and Urdu (status, <title>, no "undefined"/"NaN" in the visible
  * text), real 404s for unknown slugs, redirects (short paths, old WordPress addresses, hidden personal-data posts),
@@ -148,7 +148,7 @@ async function checkPage(route: string): Promise<void> {
   const at = bad ? markup(page.body).indexOf(bad[0]) : -1;
   check(group, `${route} shows no undefined/NaN`, !bad, bad ? `found "${bad[0]}" near …${markup(page.body).slice(Math.max(0, at - 60), at + 40).replace(/\s+/g, " ")}…` : "");
   if (SNAPSHOT) {
-    check("preview", `${route} has the preview banner`, /Preview version — not the official University of Swat website|پریویو ورژن — یونیورسٹی آف سوات کی سرکاری ویب سائٹ نہیں/.test(page.body));
+    check("preview", `${route} has the preview line in the footer`, /<footer[\s\S]*(Student project preview — not the official University of Swat website|طلبہ کا پروجیکٹ \(پریویو\) — یونیورسٹی آف سوات کی سرکاری ویب سائٹ نہیں)[\s\S]*<\/footer>/.test(page.body));
     check("preview", `${route} has <meta robots noindex, nofollow>`, /<meta name="robots" content="noindex, nofollow"\/?>/.test(page.body));
     check("preview", `${route} sends X-Robots-Tag noindex`, /noindex/.test(page.headers.get("x-robots-tag") ?? ""));
     check("preview", `${route} has no admin link`, !/href="\/admin"/.test(page.body));

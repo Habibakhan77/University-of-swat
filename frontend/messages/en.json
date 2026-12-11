@@ -2,7 +2,7 @@
   "common": {
     "siteName": "University of Swat",
     "skipToContent": "Skip to main content",
-    "previewBanner": "Preview version — not the official University of Swat website",
+    "previewNotice": "Student project preview — not the official University of Swat website",
     "formsDisabledTitle": "Forms are disabled in the preview",
     "formsDisabledText": "This preview has no server behind it, so nothing can be sent from here. Please use the contacts on this page, or the official website uswat.edu.pk.",
     "officeOnlyFile": "Available at the university office",

@@ -3,7 +3,6 @@ import Link from "next/link";
 import "./globals.css";
 import { fontVariables } from "@/lib/fonts";
 import { SNAPSHOT_MODE } from "@/lib/snapshot/mode";
-import { PreviewBanner } from "@/components/layout/preview-banner";
 import en from "../../messages/en.json";
 import ur from "../../messages/ur.json";
 import { ThemeScript } from "@/components/theme/theme-script";
@@ -24,12 +23,6 @@ export default function GlobalNotFound() {
         <ThemeScript />
       </head>
       <body className="flex min-h-dvh items-center justify-center bg-canvas p-6 text-fg">
-        {SNAPSHOT_MODE ? (
-          <div className="fixed inset-x-0 top-0">
-            <PreviewBanner text={en.common.previewBanner} />
-            <PreviewBanner text={ur.common.previewBanner} lang="ur" />
-          </div>
-        ) : null}
         <div className="flex max-w-md flex-col gap-4 text-center">
           <p className="text-overline text-accent-text uppercase">Error 404</p>
           <h1 className="text-heading-xl">Page not found</h1>
@@ -45,6 +38,15 @@ export default function GlobalNotFound() {
             </Link>
           </div>
         </div>
+        {/* Snapshot mode only: the same small preview line as the site footer, in both languages. */}
+        {SNAPSHOT_MODE ? (
+          <div role="note" className="fixed inset-x-0 bottom-0 flex flex-col items-center gap-0.5 px-4 pb-3 text-center text-caption text-fg-muted">
+            <p>{en.common.previewNotice}</p>
+            <p lang="ur" dir="rtl" className="font-urdu">
+              {ur.common.previewNotice}
+            </p>
+          </div>
+        ) : null}
       </body>
     </html>
   );

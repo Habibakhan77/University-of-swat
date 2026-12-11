@@ -6,7 +6,6 @@ import { localeDirection, routing } from "@/i18n/routing";
 import { ThemeScript } from "@/components/theme/theme-script";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { PreviewBanner } from "@/components/layout/preview-banner";
 import { PageTransition } from "@/components/layout/page-transition";
 import { RevealObserver } from "@/components/ui/reveal-observer";
 import { AssistantLazy } from "@/components/assistant/assistant-lazy";
@@ -70,7 +69,6 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
         >
           {t("skipToContent")}
         </a>
-        {SNAPSHOT_MODE ? <PreviewBanner text={t("previewBanner")} /> : null}
         <ClientMessages>
           <SiteHeader locale={locale} chrome={chrome} />
           <main id="main" tabIndex={-1} className="flex-1 outline-none">
