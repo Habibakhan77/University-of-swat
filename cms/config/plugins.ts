@@ -27,6 +27,13 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
   'users-permissions': {
     config: {
       jwtManagement: 'refresh',
+      // /api/auth/* limiter: 5 attempts per identifier + IP every 5 minutes (Strapi's defaults, made explicit).
+      // The per-IP limit across identifiers is src/middlewares/auth-rate-limit.ts.
+      ratelimit: {
+        enabled: true,
+        interval: 5 * 60_000, // ms
+        max: 5,
+      },
       sessions: {
         httpOnly: true,
       },

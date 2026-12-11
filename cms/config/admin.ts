@@ -7,6 +7,13 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Admin => 
   auth: {
     secret: env('ADMIN_JWT_SECRET')!,
   },
+  // Strapi's own sign-in limiter: 5 attempts per email + IP every 5 minutes (its defaults, stated here so
+  // they are visible). A per-IP limit across emails is added by src/middlewares/auth-rate-limit.ts.
+  rateLimit: {
+    enabled: true,
+    interval: 5 * 60_000, // ms
+    max: 5,
+  },
   apiToken: {
     salt: env('API_TOKEN_SALT')!,
   },
