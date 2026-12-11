@@ -1,0 +1,13 @@
+{
+  "name": "uswat-website",
+  "private": true,
+  "description": "Repository-level scripts. The apps have their own package.json in frontend/ and cms/.",
+  "type": "module",
+  "scripts": {
+    "test:smoke": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/smoke.ts",
+    "typecheck:tests": "node frontend/node_modules/typescript/bin/tsc -p tests"
+  },
+  "engines": {
+    "node": ">=22.18 <23"
+  }
+}
