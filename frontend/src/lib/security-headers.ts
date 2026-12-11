@@ -59,7 +59,10 @@ export function securityHeaders(options: HeaderOptions): HeaderRule[] {
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     // The assistant's voice input uses the microphone on this site only; nothing else is allowed.
     { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=(), payment=(), usb=()" },
-    { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+    // No Cross-Origin-Opener-Policy: with "same-origin" Chrome swaps the page into a new process on navigation,
+    // and Lighthouse (PageSpeed Insights) then intermittently loses the trace (NO_NAVSTART, no performance
+    // score). Tested Dec 2026: 1 in 3 desktop runs failed on /, every run on /news; none without the header.
+    // The site opens no cross-origin popups, so the header protected little.
   ];
   // HSTS only in production: on localhost it would pin the browser to HTTPS for every local project.
   if (options.production) common.push({ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" });
