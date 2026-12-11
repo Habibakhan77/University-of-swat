@@ -16,8 +16,8 @@ export const inter = localFont({
 });
 
 /**
- * Noto Nastaliq Urdu (variable, weight 400–700), Urdu script only. Not preloaded: English pages never
- * download it; it loads only when Urdu text is rendered.
+ * Noto Nastaliq Urdu (variable, weight 400–700), Urdu script only (Google's "arabic" subset, as before). Not
+ * preloaded: it loads only when Urdu text is rendered. English pages never download it (see nastaliqLabel).
  */
 export const nastaliq = localFont({
   src: "../fonts/noto-nastaliq-urdu-arabic-wght.woff2",
@@ -25,8 +25,7 @@ export const nastaliq = localFont({
   style: "normal",
   display: "swap",
   preload: false,
-  // No metric-matched fallback: Arial's metrics say nothing about Nastaliq, and a fallback face here would
-  // catch Latin characters before the Nastaliq Latin family below.
+  // No metric-matched fallback: Arial's metrics say nothing about Nastaliq.
   adjustFontFallback: false,
   variable: "--font-nastaliq",
   declarations: [
@@ -39,26 +38,19 @@ export const nastaliq = localFont({
 });
 
 /**
- * The Latin letters and digits of Noto Nastaliq Urdu, for Latin text inside Urdu paragraphs (as Google's
- * stylesheet served them before). A separate family because each file needs its own unicode-range; the
- * browser downloads it only when such characters appear in Nastaliq text.
+ * The same Nastaliq, cut down to the four letters of "اردو": the language switcher shows that one word on every
+ * English page. With the full font (235 KB) English visitors downloaded all of Nastaliq for one word; this file is
+ * 2 KB (Google Fonts' `text=` subset, shaping kept). Urdu pages use the full font as before.
  */
-export const nastaliqLatin = localFont({
-  src: "../fonts/noto-nastaliq-urdu-latin-wght.woff2",
+export const nastaliqLabel = localFont({
+  src: "../fonts/noto-nastaliq-urdu-label-urdu.woff2",
   weight: "400 700",
   style: "normal",
   display: "swap",
   preload: false,
   adjustFontFallback: false,
-  variable: "--font-nastaliq-latin",
-  declarations: [
-    {
-      prop: "unicode-range",
-      value:
-        "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
-    },
-  ],
+  variable: "--font-nastaliq-label",
 });
 
 /** The CSS variables of the fonts every page can use, for the <html> element of each root layout. */
-export const fontVariables = `${inter.variable} ${nastaliq.variable} ${nastaliqLatin.variable}`;
+export const fontVariables = `${inter.variable} ${nastaliq.variable} ${nastaliqLabel.variable}`;

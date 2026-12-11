@@ -51,7 +51,7 @@ export function LanguageSwitcher({ labels, variant = "link", tone = "surface", c
         )}
       >
         <Languages aria-hidden className="size-3.5" strokeWidth={1.75} />
-        <span lang={other} className={other === "ur" ? "font-urdu text-[0.95em] leading-none" : undefined}>
+        <span lang={other} className={other === "ur" ? "font-urdu-label text-[0.95em] leading-none" : undefined}>
           {localeNames[other]}
         </span>
       </a>
